@@ -57,10 +57,10 @@ jobs:
 
       - run: dotnet restore wdc-cube.slnx
 
-      - name: Check formatting
-        run: dotnet format wdc-cube.slnx --verify-no-changes --no-restore
-
       - run: dotnet build wdc-cube.slnx --no-restore
+
+      - name: Check formatting # after the build: the analysis needs the source generator built
+        run: dotnet format wdc-cube.slnx --verify-no-changes --no-restore
 
       - run: dotnet test --solution wdc-cube.slnx --no-build
 

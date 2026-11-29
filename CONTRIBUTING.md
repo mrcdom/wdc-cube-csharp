@@ -9,7 +9,8 @@ to discuss it.
 - .NET 11 SDK (`global.json`). The libraries target `net10.0` and `net11.0`; both are built and tested.
 - `dotnet build wdc-cube.slnx` — warnings are errors.
 - `dotnet format wdc-cube.slnx` — formatting, import order and names follow `.editorconfig`; CI runs it with
-  `--verify-no-changes`.
+  `--verify-no-changes`. Build first: the samples' code comes partly from the source generator in `generators/`,
+  which has to be built.
 - `dotnet test --solution wdc-cube.slnx` — the tests run on the Microsoft Testing Platform (xUnit v3). To run one
   project or one class:
 
