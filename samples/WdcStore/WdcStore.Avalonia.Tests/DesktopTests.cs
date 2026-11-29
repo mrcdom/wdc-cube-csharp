@@ -145,6 +145,7 @@ public sealed class DesktopTests(StoreHttpFixture db) : IClassFixture<StoreHttpF
         try
         {
             var desktop = await Open();
+            Assert.Equal("WDC Store · Cube Avalonia", desktop.Window.Title);
             Assert.Contains(desktop.All<TextBlock>(), t => t.Text == "Entre para continuar" && t.IsEffectivelyVisible);
             Assert.Contains(desktop.All<TextBlock>(), t => t.Text == "Senha" && t.IsEffectivelyVisible);
 

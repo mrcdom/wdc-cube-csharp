@@ -69,8 +69,15 @@ cd samples/WdcStore/WdcStore.Avalonia
 dotnet run                     # or: dotnet run -- --server http://host:port   (or WDC_STORE_SERVER=...)
 ```
 
-No navigation bar on the desktop; Alt+←/→ walk back and forward. In production the server needs `Store:Jwt:Key` (Base64, 32 bytes or
-more); in Development a random key is used and the tokens die with the process.
+No navigation bar on the desktop; Alt+←/→ walk back and forward.
+
+### Keys outside Development
+
+Outside Development the server does not start without `Store:Jwt:Key` (Base64, 32 bytes or more), which signs the
+tokens, and `Store:History:Key` (Base64, 32 bytes), from which the address keys derive. Generate each with
+`openssl rand -base64 32` and pass them as environment variables (`Store__Jwt__Key`, `Store__History__Key`) or from
+a secret store, never in a tracked file. In Development random keys are used, and tokens and sealed addresses die
+with the process.
 
 ### Several instances
 

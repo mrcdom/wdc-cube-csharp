@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Wdc.Cube;
+using WdcStore.I18n;
 using WdcStore.Presentation.Modules;
 
 namespace WdcStore.Avalonia.Views;
@@ -18,6 +19,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(RootPresenter presenter, MemoryHistoryManager history)
     {
         InitializeComponent();
+        Title = $"{Messages.Current.Text(Texts.CommonAppName())} · Cube Avalonia";
         _history = history;
         Body.Content = presenter?.Scope;
         KeyDown += OnKey;

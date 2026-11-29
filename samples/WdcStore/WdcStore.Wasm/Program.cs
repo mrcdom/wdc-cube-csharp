@@ -3,6 +3,7 @@ using Microsoft.JSInterop;
 using Wdc.Cube.Blazor;
 using WdcStore.Blazor.Views;
 using WdcStore.Client;
+using WdcStore.I18n;
 using WdcStore.Presentation.Infra;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -16,7 +17,20 @@ builder.Services.AddSingleton<ISessionStore, SessionStorageStore>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddCubeViews(ViewCatalog.Register);
 
-await builder.Build().RunAsync();
+var host = builder.Build();
+
+// index.html is static: the document takes the language the texts are written in.
+try
+{
+    await host.Services.GetRequiredService<IJSRuntime>()
+        .InvokeVoidAsync("document.documentElement.setAttribute", "lang", Messages.Current.Language);
+}
+catch (JSException)
+{
+    // The page keeps the language of index.html.
+}
+
+await host.RunAsync();
 
 /// <summary>
 /// The tab's <c>sessionStorage</c>: survives F5, goes away with the tab. Plain (the Server host's Data Protection does
