@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace WdcStore.Domain.Users;
@@ -20,4 +22,7 @@ public sealed class UserCriteria : Criteria<UserCriteria, User, UserOrderBy>
     public TextCriterion<UserCriteria> Name { get; }
 
     public TextCriterion<UserCriteria> Roles { get; }
+
+    // <custom-code>
+    // </custom-code>
 }

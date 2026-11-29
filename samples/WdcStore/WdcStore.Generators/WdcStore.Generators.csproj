@@ -1,4 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- What samples/WdcStore/generate.cs writes from the sources in samples/WdcStore/Design: the code is here so the
-       tests can regenerate in memory and compare with what is in the repository. -->
+  <!--
+    What samples/WdcStore/generate.cs writes from its sources (the design tokens, the message catalogs and the
+    description of the entities): the code is here so the tests can generate in memory and compare with what is in the
+    repository.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Wdc.Generators/Wdc.Generators.csproj" />
+  </ItemGroup>
 </Project>

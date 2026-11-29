@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace WdcStore.Domain.Purchases;
@@ -14,16 +16,19 @@ public sealed class PurchaseItemCriteria : Criteria<PurchaseItemCriteria, Purcha
         Price = Comparable(ValueKinds.Decimal, "price");
     }
 
-    /// <summary>Items of the purchases of this user (virtual: through the purchase).</summary>
-    public Criterion<PurchaseItemCriteria, long?> UserId { get; }
-
     public ComparableCriterion<PurchaseItemCriteria, long?> PurchaseItemId { get; }
 
     public Criterion<PurchaseItemCriteria, long?> PurchaseId { get; }
 
     public Criterion<PurchaseItemCriteria, long?> ProductId { get; }
 
+    /// <summary>Items of the purchases of this user (virtual: through the purchase).</summary>
+    public Criterion<PurchaseItemCriteria, long?> UserId { get; }
+
     public ComparableCriterion<PurchaseItemCriteria, int?> Amount { get; }
 
     public ComparableCriterion<PurchaseItemCriteria, decimal?> Price { get; }
+
+    // <custom-code>
+    // </custom-code>
 }

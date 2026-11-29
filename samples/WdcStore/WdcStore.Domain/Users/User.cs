@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace WdcStore.Domain.Users;
@@ -5,11 +7,11 @@ namespace WdcStore.Domain.Users;
 public sealed class User : IKeyedEntity
 {
     public static readonly EntityModel<User> Model = EntityModel.For(() => new User())
-        .Key(ValueKinds.Int64, "id", u => u.Id, (u, v) => u.Id = v)
-        .Field(ValueKinds.String, "userName", u => u.UserName, (u, v) => u.UserName = v)
-        .Field(ValueKinds.String, "password", u => u.Password, (u, v) => u.Password = v, inDefaultProjection: false)
-        .Field(ValueKinds.String, "name", u => u.Name, (u, v) => u.Name = v)
-        .Field(ValueKinds.String, "roles", u => u.Roles, (u, v) => u.Roles = v)
+        .Key(ValueKinds.Int64, "id", u => u.Id, (u, value) => u.Id = value)
+        .Field(ValueKinds.String, "userName", u => u.UserName, (u, value) => u.UserName = value)
+        .Field(ValueKinds.String, "password", u => u.Password, (u, value) => u.Password = value, inDefaultProjection: false)
+        .Field(ValueKinds.String, "name", u => u.Name, (u, value) => u.Name = value)
+        .Field(ValueKinds.String, "roles", u => u.Roles, (u, value) => u.Roles = value)
         .Build();
 
     public long? Id { get; set; }
@@ -27,4 +29,7 @@ public sealed class User : IKeyedEntity
     public string? Roles { get; set; }
 
     object? IKeyedEntity.Key => Id;
+
+    // <custom-code>
+    // </custom-code>
 }

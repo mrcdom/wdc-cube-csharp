@@ -36,7 +36,7 @@ Demo users (the password is the login):
 | `WdcStore.Persistence` | `WdcStore.Domain`, `Wdc.Persistence.PostgreSql`, `Wdc.Persistence.SqlServer` | Mappings and SQL repositories, the DDL for PostgreSQL and SQL Server, the demo data and product images (`StoreDatabase`). |
 | `WdcStore.Presentation` | `WdcStore.Domain`, `Wdc.Cube`, `Wdc.Cube.Codec` | Places, keys, presenters, scopes, the session (`Infra/`). No view, no database. |
 | `WdcStore.Blazor.Views` | `WdcStore.Presentation`, `Wdc.Cube.Blazor` | Razor views, the host page and CSS, shared by both Blazor hosts. |
-| `WdcStore.Generators` | | The design tokens (`Design/tokens.json`) as CSS and as Avalonia resources, written by `generate.cs`. |
+| `WdcStore.Generators` | `Wdc.Generators` | What `generate.cs` writes: the design tokens, the message keys, and the entities, criteria and repositories described in `StoreModel.cs`. |
 | `WdcStore.I18n` | `Wdc.Cube` | The texts in en-US and pt-BR, the typed messages generated from them, and the translation. |
 | `WdcStore.Hosting` | `WdcStore.Persistence` | Health checks and metrics (OpenTelemetry), shared by the two web hosts. |
 | `WdcStore.Blazor` | `WdcStore.Blazor.Views`, `WdcStore.Persistence` | Blazor Server host: one application per circuit, repositories protected per circuit, image endpoint. |

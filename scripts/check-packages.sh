@@ -47,32 +47,17 @@ XML
 cat > "$work/Program.cs" <<'CS'
 using Wdc.Cube;
 using Wdc.Cube.Testing;
-using Wdc.Domain;
 using Wdc.Generators;
-using Wdc.Persistence;
 
 var dispatcher = new ManualDispatcher();
 var place = Place.Root.Child<CubeApplication>("check", _ => throw new NotSupportedException());
 
-// The generator, taken from its package: the model, the criteria and the mapping exist only if it ran.
-var generated = Item.Model.Fields.Count == 2 && new ItemCriteria().Criterions.Count == 1 && ItemRepository.Mapping.Model == Item.Model;
-Console.WriteLine(place.PathName == "check" && dispatcher.PendingCount == 0 && generated ? "packages ok" : "unexpected");
+// The writer, taken from its package: it renders a described entity.
+var model = new DomainModel();
+model.Entity("Item", "Items", "item", "it").Key("Id", FieldType.Int64).Ordering("ById", SortColumn.Asc("Id"));
+var files = model.Render(new CodeLayout("check", "domain", "Check.Domain", "persistence", "Check.Persistence"), _ => null);
 
-[Entity]
-public sealed partial class Item
-{
-    public long? Id { get; set; }
-
-    public string? Name { get; set; }
-}
-
-public sealed partial class ItemCriteria : Criteria<ItemCriteria, Item>
-{
-    public partial TextCriterion<ItemCriteria> Name { get; }
-}
-
-[SqlTable(typeof(Item), "item", "it")]
-public sealed partial class ItemRepository(Database database) : SqlRepository<Item, ItemCriteria, long>(database, Mapping);
+Console.WriteLine(place.PathName == "check" && dispatcher.PendingCount == 0 && files.Count == 5 ? "packages ok" : "unexpected");
 CS
 
 dotnet run --project "$work/Check.csproj"

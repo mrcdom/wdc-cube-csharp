@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace WdcStore.Domain.Purchases;
@@ -21,4 +23,7 @@ public sealed class PurchaseAmendmentLineCriteria
 
     /// <summary>Lines of errata of the purchases of this user (virtual: through the errata and its purchase).</summary>
     public Criterion<PurchaseAmendmentLineCriteria, long?> UserId { get; }
+
+    // <custom-code>
+    // </custom-code>
 }

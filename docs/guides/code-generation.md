@@ -1,142 +1,117 @@
-# Generating models, criteria and mappings
+# Generating entities, criteria and repositories
 
-`Wdc.Generators` writes, at compile time, the code that [SQL repositories](sql-repositories.md) otherwise write by
-hand: the entity model, the criteria, the table mapping and the translation of the criteria. What it generates is
-ordinary C#, with no reflection, and the hand-written form keeps working beside it.
+`Wdc.Generators` writes the code that [SQL repositories](sql-repositories.md) otherwise write by hand. You describe the
+entities in a small program; it writes ordinary C# files that live in your repository, made to be read. What runs is
+what you read: there are no attributes to interpret and nothing is generated during the build.
 
-The domain says nothing about storage. Tables, columns and relations are declared on the repositories.
+## Describe the model
 
-## Packages
-
-Add `Wdc.Generators` to the projects that hold the entities, the criteria and the repositories. It brings the
-attributes and the generator; it adds no other dependency.
-
-## Entities
-
-Mark the class with `[Entity]` and make it `partial`. Its properties are its fields:
+Reference `Wdc.Generators` from the program that generates (a console project or a
+[script](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)), not from the application. Nothing of it is
+needed at run time.
 
 ```csharp
-[Entity]
-public sealed partial class Purchase
+using Wdc.Generators;
+
+var model = new DomainModel();
+
+model.Entity("PurchaseAmendment", group: "Purchases", table: "purchase_amendment", alias: "pa")
+    .Key("Id", FieldType.Int64, generated: true)
+    .Field("Date", FieldType.Instant, column: "amend_date")
+    .Field("Reason", FieldType.Text, doc: "Why: required.")
+    .Reference("Purchase", to: "Purchase", column: "purchase_id")
+    .Reference("Author", to: "User", column: "author_id")
+    .Collection("Lines", of: "PurchaseAmendmentLine", column: "amendment_id", cascadeDelete: true)
+    .Filter("PurchaseId", Match.Equality, on: "Purchase")
+    .Filter("Date", Match.Comparable)
+    .CustomFilter("UserId", Match.Equality, FieldType.Int64)
+    .Ordering("OldestFirst", SortColumn.Asc("Id"))
+    .Ordering("NewestFirst", SortColumn.Desc("Id"));
+
+// Purchase, User and PurchaseAmendmentLine are described the same way.
+
+model.Write(new CodeLayout(
+    "Model.cs",                                   // named in the header of each file
+    "Shop.Domain", "Shop.Domain",                 // folder and namespace of the domain
+    "Shop.Persistence", "Shop.Persistence"));     // folder and namespace of the persistence
+```
+
+`Write` changes only the files that differ and returns their paths. `Render` returns the same content without writing:
+a test that compares it with the files on disk fails when someone forgets to generate.
+
+```csharp
+foreach (var file in model.Render(layout, File.ReadAllText))
 {
-    public long? Id { get; set; }
-
-    public DateTimeOffset? BuyDate { get; set; }
-
-    public User? User { get; set; }
-
-    public List<PurchaseItem>? Items { get; set; }
-
-    // A shortcut to the referenced key: computed from another property, so not a field.
-    public long? UserId => User?.Id;
+    Assert.Equal(file.Content, File.ReadAllText(file.Path).ReplaceLineEndings("\n"));
 }
 ```
 
-The generator adds `public static readonly EntityModel<Purchase> Model` and implements `IKeyedEntity`.
+## What is written
 
-- **A field** is a public property with a getter and a setter that holds its own value: automatic, or using the `field`
-  keyword. Fields are named in camel case (`buyDate`) and kept in declaration order.
-- **Not a field:** a property computed from others, with or without a setter. One that stores its value in a private
-  field written by hand gets the warning `WDCG006`: use `field` instead.
-- **Types:** the nullable scalars (`int?`, `long?`, `double?`, `decimal?`, `bool?`, `string?`, `DateTimeOffset?`,
-  `DateOnly?`, `Guid?`, an `enum?`, `byte[]?`), another entity (a reference) and `List<>` of an entity (a collection).
-  A field must be nullable: one left out of a projection is null.
-- **The key** is `Id`. A `byte[]` field is fetched only when a projection asks for it.
+For each entity:
 
-Exceptions are said on the class:
+| File | Where | What |
+|---|---|---|
+| `<Name>.cs` | domain, in the group's folder | The entity: its `Model` and properties. |
+| `<Name>Criteria.cs` | domain | The criteria: one property per filter. |
+| `<Name>OrderBy.cs` | domain | The orderings, as an enum. |
+| `I<Name>Repository.cs` | domain | The repository's contract. |
+| `<Name>Repository.cs` | persistence | The SQL repository: `Mapping` (table, columns, relations, orderings) and the conditions of the criteria. |
+
+[The store sample](../../samples/WdcStore) is generated this way: read its
+[description](../../samples/WdcStore/WdcStore.Generators/StoreModel.cs) beside a
+[generated repository](../../samples/WdcStore/WdcStore.Persistence/PurchaseRepository.cs).
+
+## Code written by hand
+
+Every generated class and interface has a custom area. What is between the two marks is kept, as it is, each time the
+file is generated:
 
 ```csharp
-[Entity(Key = nameof(Code), OutOfDefaultProjection = [nameof(Password)], Ignore = [nameof(Selected)])]
-public sealed partial class User { /* ... */ }
-```
-
-## Criteria
-
-What can be filtered is what the criteria class declares, as `partial` properties:
-
-```csharp
-public sealed partial class PurchaseCriteria : Criteria<PurchaseCriteria, Purchase, PurchaseOrderBy>
+public sealed class PurchaseAmendment : IKeyedEntity
 {
-    public partial ComparableCriterion<PurchaseCriteria, long?> PurchaseId { get; }
+    // ... generated: the model and the properties
 
-    public partial ComparableCriterion<PurchaseCriteria, DateTimeOffset?> BuyDate { get; }
-
-    public partial Criterion<PurchaseCriteria, long?> UserId { get; }
-
-    public partial TextCriterion<PurchaseCriteria> CustomerName { get; }
+    // <custom-code>
+    public long? PurchaseId => Purchase?.Id;
+    // </custom-code>
 }
 ```
 
-The generator writes the constructor and each property's body; the class declares no constructor of its own. The kind
-of value comes from the criterion's type, and the name on the wire is the property's in camel case (`purchaseId`).
+There go computed properties, methods of a repository's contract and their implementation, overrides such as `Insert`,
+and the conditions of custom filters.
 
-When a collection of an entity is projected, the projection can carry that entity's criteria. The generator finds the
-class that filters it; when there is more than one, name it in `[Entity(Criteria = typeof(...))]`.
+- **Outside the area, changes are lost** at the next generation. Change the description instead.
+- **The marks stay.** A file without exactly one pair of them, or a file that was not generated, is never written over:
+  generating fails, and nothing is written.
+- **Imports** are written above the type, so a namespace your code needs is part of the description:
+  `.Using(GeneratedType.Repository, "Wdc.Domain")`.
 
-## Repositories
+## The description
 
-`[SqlTable]` gives the entity, its table and the prefix of the table's aliases. The relations are declared beside it:
+- **`Key`, `Field`:** the property's name and type. The column is the name in snake case unless `column` says another.
+  A field left out of the default projection says `inDefaultProjection: false`. The types are those of `FieldType`, and
+  `FieldType.Enum(name, namespace)` for an enum you wrote.
+- **`Reference`, `Collection`:** the other entity, by name, and the column that holds the key: of this table in a
+  reference, of the other in a collection.
+- **`Filter`:** a criterion over the key, a value or a reference (`on`, the field of the same name when omitted).
+  `Match` says what it can ask. Only what is declared can be filtered.
+- **`CustomFilter`:** a criterion that is not a column. The repository calls `<Name>Condition(criteria, context)`, which
+  you write in its custom area; until you do, the project does not compile.
 
-```csharp
-[SqlTable(typeof(Purchase), "purchase", "pu", GeneratedKey = true)]
-[Reference(nameof(Purchase.User), "user_id")]
-[Collection(nameof(Purchase.Items), "purchase_id", CascadeDelete = true)]
-public sealed partial class PurchaseRepository(Database database)
-    : SqlRepository<Purchase, PurchaseCriteria, long>(database, Mapping), IPurchaseRepository
-{
-    private static partial IReadOnlyList<SortSpec> Sorting(PurchaseOrderBy order) => order switch
-    {
-        PurchaseOrderBy.NewestFirst => [SortSpec.Desc("id")],
-        _ => [SortSpec.Asc("id")],
-    };
+  ```csharp
+  private static ISqlFragment? UserIdCondition(PurchaseAmendmentCriteria criteria, FilterContext context)
+  {
+      // A subquery on the purchase's table; see "Translate the criteria" in the SQL repositories guide.
+  }
+  ```
 
-    private static partial ISqlFragment? CustomerNameCondition(PurchaseCriteria criteria, FilterContext t)
-    {
-        // A subquery on the user's table; see "Translate the criteria" in the SQL repositories guide.
-    }
-}
-```
+- **`Ordering`:** a name and the fields it sorts by. The first is the default.
+- **`Summary`, `MappingSummary`, `doc`:** the documentation comments of what is written.
 
-The generator adds `public static readonly EntityMapping<Purchase> Mapping`.
-
-- **Columns:** each scalar field in snake case (`buyDate` → `buy_date`). Another name:
-  `[Column(nameof(User.UserName), "login")]`. `GeneratedKey` says the database assigns the key.
-- **Relations:** `[Reference]` names the column of this table that holds the referenced key; `[Collection]`, the column
-  of the children's table that holds this key. The child's repository is the one with `[SqlTable]` for that entity;
-  name it in `Repository` when there are several, or when it is written by hand or in another project.
-- **Criteria translated for you:** one named like a scalar field, like a reference plus `Id` (`UserId` filters the
-  reference's column), or `Id` or the entity's name plus `Id` (the key). Under another name:
-  `[Criterion(nameof(TaskCriteria.TaskId), "id")]`.
-- **The rest is written by hand.** A criterion that is no column requires `<Name>Condition`, and a criteria with an
-  ordering requires `Sorting`. Both are `partial` methods that the compiler demands, so a criterion is never left
-  untranslated by forgetting. Return `null` when the criterion asks nothing (`FilterContext.Asks`).
-- `anyOf` groups are handled by the generated conditions.
-
-## Projects
-
-The entities may be in another project than the repositories. The domain project then needs the generator too: what it
-writes on each entity is how the repositories' project knows the entity's fields.
-
-## Diagnostics
-
-| Id | Meaning |
-|---|---|
-| `WDCG001` | The class must be `partial`, not nested and not generic. |
-| `WDCG002` | A property's type is not a field type. Ignore it, or change it. |
-| `WDCG003` | The entity has no key. |
-| `WDCG004` | An attribute names something that does not exist. |
-| `WDCG005` | A field is not nullable. |
-| `WDCG006` | Warning: a property with hand-written storage is not taken as a field. |
-| `WDCG007` | An entity cannot derive from a class. |
-| `WDCG008` | A criteria with partial criteria declares a constructor. |
-| `WDCG009` | A partial criterion has an unsupported type or a setter. |
-| `WDCG010` | `[SqlTable]` on a class that is not a repository of that entity. |
-| `WDCG011` | The repository's entity has no `[Entity]`. |
-| `WDCG012` | A reference or collection of the entity is not declared on the repository. |
-| `WDCG013` | No repository, or more than one, maps the child of a relation. |
-| `WDCG014` | More than one class filters the child of a collection. |
+Removing an entity from the description leaves its files: delete them.
 
 ## See also
 
-- [SQL repositories](sql-repositories.md): the same declarations written by hand, and how conditions are built.
+- [SQL repositories](sql-repositories.md): what the generated code does, and how conditions are built.
 - [Domain](../concepts/domain.md): models, projections, criteria.

@@ -33,6 +33,20 @@ public sealed class GeneratedFilesTests
         AssertInStep(Path.Combine("WdcStore.I18n", "Languages.cs"), MessageCatalog.Languages(catalogs.Keys));
     }
 
+    [Fact]
+    public void TheEntitiesCriteriaAndRepositories_AreGenerated()
+    {
+        // Over what is on disk, so the custom areas are the same: any other difference means the model moved on, or a
+        // file was changed by hand outside its custom area (generating would drop that change).
+        var files = StoreModel.Describe().Render(StoreModel.Layout(s_wdcStore), File.ReadAllText);
+
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            AssertInStep(Path.GetRelativePath(s_wdcStore, file.Path), file.Content);
+        }
+    }
+
     /// <summary>Every catalog of WdcStore.I18n, by language tag.</summary>
     internal static Dictionary<string, IReadOnlyDictionary<string, string>> Catalogs() =>
         Directory.GetFiles(Path.Combine(s_wdcStore, "WdcStore.I18n", "Catalog"), "messages.*.json").ToDictionary(

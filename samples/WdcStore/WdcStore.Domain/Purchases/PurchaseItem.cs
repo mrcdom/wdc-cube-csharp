@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 using WdcStore.Domain.Products;
 
@@ -6,11 +8,11 @@ namespace WdcStore.Domain.Purchases;
 public sealed class PurchaseItem : IKeyedEntity
 {
     public static readonly EntityModel<PurchaseItem> Model = EntityModel.For(() => new PurchaseItem())
-        .Key(ValueKinds.Int64, "id", i => i.Id, (i, v) => i.Id = v)
-        .Field(ValueKinds.Int32, "amount", i => i.Amount, (i, v) => i.Amount = v)
-        .Field(ValueKinds.Decimal, "price", i => i.Price, (i, v) => i.Price = v)
-        .Reference("purchase", i => i.Purchase, (i, v) => i.Purchase = v, () => Purchase.Model)
-        .Reference("product", i => i.Product, (i, v) => i.Product = v, () => Product.Model)
+        .Key(ValueKinds.Int64, "id", i => i.Id, (i, value) => i.Id = value)
+        .Field(ValueKinds.Int32, "amount", i => i.Amount, (i, value) => i.Amount = value)
+        .Field(ValueKinds.Decimal, "price", i => i.Price, (i, value) => i.Price = value)
+        .Reference("purchase", i => i.Purchase, (i, value) => i.Purchase = value, () => Purchase.Model)
+        .Reference("product", i => i.Product, (i, value) => i.Product = value, () => Product.Model)
         .Build();
 
     public long? Id { get; set; }
@@ -25,4 +27,7 @@ public sealed class PurchaseItem : IKeyedEntity
     public Product? Product { get; set; }
 
     object? IKeyedEntity.Key => Id;
+
+    // <custom-code>
+    // </custom-code>
 }

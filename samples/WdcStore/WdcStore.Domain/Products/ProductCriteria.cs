@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace WdcStore.Domain.Products;
@@ -19,4 +21,7 @@ public sealed class ProductCriteria : Criteria<ProductCriteria, Product, Product
     public ComparableCriterion<ProductCriteria, decimal?> Price { get; }
 
     public TextCriterion<ProductCriteria> Description { get; }
+
+    // <custom-code>
+    // </custom-code>
 }
