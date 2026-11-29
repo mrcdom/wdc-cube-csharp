@@ -2,21 +2,13 @@ using Wdc.Domain;
 
 namespace WdcStore.Domain.Products;
 
-public sealed class ProductCriteria : Criteria<ProductCriteria, Product, ProductOrderBy>
+public sealed partial class ProductCriteria : Criteria<ProductCriteria, Product, ProductOrderBy>
 {
-    public ProductCriteria()
-    {
-        ProductId = Comparable(ValueKinds.Int64, "productId");
-        Name = Text("name");
-        Price = Comparable(ValueKinds.Decimal, "price");
-        Description = Text("description");
-    }
+    public partial ComparableCriterion<ProductCriteria, long?> ProductId { get; }
 
-    public ComparableCriterion<ProductCriteria, long?> ProductId { get; }
+    public partial TextCriterion<ProductCriteria> Name { get; }
 
-    public TextCriterion<ProductCriteria> Name { get; }
+    public partial ComparableCriterion<ProductCriteria, decimal?> Price { get; }
 
-    public ComparableCriterion<ProductCriteria, decimal?> Price { get; }
-
-    public TextCriterion<ProductCriteria> Description { get; }
+    public partial TextCriterion<ProductCriteria> Description { get; }
 }

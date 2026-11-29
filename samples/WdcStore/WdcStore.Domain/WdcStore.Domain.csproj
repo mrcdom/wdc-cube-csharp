@@ -2,5 +2,8 @@
   <!-- WdcStore domain: entities, their models and criteria, repository contracts. Shared by server and clients. -->
   <ItemGroup>
     <ProjectReference Include="../../../src/Wdc.Domain/Wdc.Domain.csproj" />
+    <!-- As NuGet would bring Wdc.Generators: its attributes, and the generator. -->
+    <ProjectReference Include="../../../src/Wdc.Generators/Wdc.Generators.csproj" />
+    <ProjectReference Include="../../../generators/Wdc.Generators.Analyzer/Wdc.Generators.Analyzer.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 </Project>

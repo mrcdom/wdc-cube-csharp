@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="../MyCubeApp.Presentation/MyCubeApp.Presentation.csproj" />
     <PackageReference Include="Wdc.Cube.Blazor" />
+    <PackageReference Include="Wdc.Generators" />
     <PackageReference Include="Wdc.Persistence.PostgreSql" />
   </ItemGroup>
 </Project>

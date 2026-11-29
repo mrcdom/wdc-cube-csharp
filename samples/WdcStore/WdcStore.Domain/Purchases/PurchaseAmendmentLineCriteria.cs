@@ -2,23 +2,15 @@ using Wdc.Domain;
 
 namespace WdcStore.Domain.Purchases;
 
-public sealed class PurchaseAmendmentLineCriteria
+public sealed partial class PurchaseAmendmentLineCriteria
     : Criteria<PurchaseAmendmentLineCriteria, PurchaseAmendmentLine, PurchaseAmendmentLineOrderBy>
 {
-    public PurchaseAmendmentLineCriteria()
-    {
-        PurchaseAmendmentLineId = Comparable(ValueKinds.Int64, "purchaseAmendmentLineId");
-        PurchaseAmendmentId = Equality(ValueKinds.Int64, "purchaseAmendmentId");
-        ItemId = Equality(ValueKinds.Int64, "itemId");
-        UserId = Equality(ValueKinds.Int64, "userId");
-    }
+    public partial ComparableCriterion<PurchaseAmendmentLineCriteria, long?> PurchaseAmendmentLineId { get; }
 
-    public ComparableCriterion<PurchaseAmendmentLineCriteria, long?> PurchaseAmendmentLineId { get; }
+    public partial Criterion<PurchaseAmendmentLineCriteria, long?> PurchaseAmendmentId { get; }
 
-    public Criterion<PurchaseAmendmentLineCriteria, long?> PurchaseAmendmentId { get; }
-
-    public Criterion<PurchaseAmendmentLineCriteria, long?> ItemId { get; }
+    public partial Criterion<PurchaseAmendmentLineCriteria, long?> ItemId { get; }
 
     /// <summary>Lines of errata of the purchases of this user (virtual: through the errata and its purchase).</summary>
-    public Criterion<PurchaseAmendmentLineCriteria, long?> UserId { get; }
+    public partial Criterion<PurchaseAmendmentLineCriteria, long?> UserId { get; }
 }

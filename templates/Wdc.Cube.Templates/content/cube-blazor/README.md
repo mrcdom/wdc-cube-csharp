@@ -38,8 +38,9 @@ the keys of the destination: `new TaskKeys(App) { TaskId = 3 }.Flip()`.
 
 ## Next steps
 
-- **A new field** (a due date): the property and its line in `TaskItem.Model`, a column in `TaskRepository.Mapping`
-  and in the table (`TaskStore`), then the scope, the presenter that fills it and the view that draws it.
+- **A new field** (a due date): the property in `TaskItem` (the model and the column `due_date` follow from it) and the
+  column in the table (`TaskStore`), then the scope, the presenter that fills it and the view that draws it. To filter
+  by it, a `partial` criterion in `TaskCriteria`.
 - **A new screen**: a folder with its keys (a child of the place above), presenter and scope; its place in
   `TasksApp.AllPlaces`; and its view in `ViewCatalog`.
 - **Messages**: presenters put a `Message` in the scope (what happened); `Views/Texts.cs` says it in words.

@@ -2,28 +2,18 @@ using Wdc.Domain;
 
 namespace WdcStore.Domain.Purchases;
 
-public sealed class PurchaseItemCriteria : Criteria<PurchaseItemCriteria, PurchaseItem, PurchaseItemOrderBy>
+public sealed partial class PurchaseItemCriteria : Criteria<PurchaseItemCriteria, PurchaseItem, PurchaseItemOrderBy>
 {
-    public PurchaseItemCriteria()
-    {
-        PurchaseItemId = Comparable(ValueKinds.Int64, "purchaseItemId");
-        PurchaseId = Equality(ValueKinds.Int64, "purchaseId");
-        ProductId = Equality(ValueKinds.Int64, "productId");
-        UserId = Equality(ValueKinds.Int64, "userId");
-        Amount = Comparable(ValueKinds.Int32, "amount");
-        Price = Comparable(ValueKinds.Decimal, "price");
-    }
+    public partial ComparableCriterion<PurchaseItemCriteria, long?> PurchaseItemId { get; }
+
+    public partial Criterion<PurchaseItemCriteria, long?> PurchaseId { get; }
+
+    public partial Criterion<PurchaseItemCriteria, long?> ProductId { get; }
 
     /// <summary>Items of the purchases of this user (virtual: through the purchase).</summary>
-    public Criterion<PurchaseItemCriteria, long?> UserId { get; }
+    public partial Criterion<PurchaseItemCriteria, long?> UserId { get; }
 
-    public ComparableCriterion<PurchaseItemCriteria, long?> PurchaseItemId { get; }
+    public partial ComparableCriterion<PurchaseItemCriteria, int?> Amount { get; }
 
-    public Criterion<PurchaseItemCriteria, long?> PurchaseId { get; }
-
-    public Criterion<PurchaseItemCriteria, long?> ProductId { get; }
-
-    public ComparableCriterion<PurchaseItemCriteria, int?> Amount { get; }
-
-    public ComparableCriterion<PurchaseItemCriteria, decimal?> Price { get; }
+    public partial ComparableCriterion<PurchaseItemCriteria, decimal?> Price { get; }
 }

@@ -1,19 +1,11 @@
-using Wdc.Domain;
+using Wdc.Generators;
 using WdcStore.Domain.Users;
 
 namespace WdcStore.Domain.Purchases;
 
-public sealed class Purchase : IKeyedEntity
+[Entity]
+public sealed partial class Purchase
 {
-    public static readonly EntityModel<Purchase> Model = EntityModel.For(() => new Purchase())
-        .Key(ValueKinds.Int64, "id", p => p.Id, (p, v) => p.Id = v)
-        .Field(ValueKinds.Instant, "buyDate", p => p.BuyDate, (p, v) => p.BuyDate = v)
-        .Reference("user", p => p.User, (p, v) => p.User = v, () => User.Model)
-        .Collection("items", p => p.Items, (p, v) => p.Items = v, () => PurchaseItem.Model, () => new PurchaseItemCriteria())
-        .Collection("amendments", p => p.Amendments, (p, v) => p.Amendments = v, () => PurchaseAmendment.Model,
-            () => new PurchaseAmendmentCriteria())
-        .Build();
-
     public long? Id { get; set; }
 
     public DateTimeOffset? BuyDate { get; set; }
@@ -24,6 +16,4 @@ public sealed class Purchase : IKeyedEntity
 
     /// <summary>The errata of the purchase, written only by inserting them.</summary>
     public List<PurchaseAmendment>? Amendments { get; set; }
-
-    object? IKeyedEntity.Key => Id;
 }

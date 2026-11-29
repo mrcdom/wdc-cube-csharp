@@ -1,40 +1,26 @@
 using Wdc.Domain;
+using Wdc.Generators;
 using Wdc.Persistence;
 using WdcStore.Domain.Purchases;
 
 namespace WdcStore.Persistence;
 
 /// <summary>The lines of the errata: written only with their errata.</summary>
-public sealed class PurchaseAmendmentLineRepository(Database database)
+[SqlTable(typeof(PurchaseAmendmentLine), "purchase_amendment_line", "pl", GeneratedKey = true)]
+[Criterion(nameof(PurchaseAmendmentLineCriteria.PurchaseAmendmentId), "amendment_id")]
+[Reference(nameof(PurchaseAmendmentLine.Amendment), "amendment_id")]
+[Reference(nameof(PurchaseAmendmentLine.Product), "product_id")]
+public sealed partial class PurchaseAmendmentLineRepository(Database database)
     : SqlRepository<PurchaseAmendmentLine, PurchaseAmendmentLineCriteria, long>(database, Mapping), IPurchaseAmendmentLineRepository
 {
-    public static readonly EntityMapping<PurchaseAmendmentLine> Mapping =
-        EntityMapping.For(PurchaseAmendmentLine.Model, "purchase_amendment_line", "pl")
-            .Key("id", generated: true)
-            .Column("itemId", "item_id")
-            .Column("price")
-            .Column("amountBefore", "amount_before")
-            .Column("amountAfter", "amount_after")
-            .Reference("amendment", "amendment_id", () => PurchaseAmendmentRepository.Mapping)
-            .Reference("product", "product_id", () => ProductRepository.Mapping)
-            .Conditions<PurchaseAmendmentLineCriteria>(Conditions)
-            .Ordering<PurchaseAmendmentLineOrderBy>(o => o switch
-            {
-                PurchaseAmendmentLineOrderBy.NewestFirst => [SortSpec.Desc("id")],
-                _ => [SortSpec.Asc("id")],
-            })
-            .Build();
-
-    private static ISqlFragment? Conditions(PurchaseAmendmentLineCriteria criteria, FilterContext t) => Sql.And([
-        t.Translate("id", criteria.PurchaseAmendmentLineId),
-        t.Translate("amendment_id", criteria.PurchaseAmendmentId),
-        t.Translate("item_id", criteria.ItemId),
-        ExistsPurchaseOfUser(criteria, t),
-        t.AnyOf(criteria.AnyOf, g => Conditions(g, t)),
-    ]);
+    private static partial IReadOnlyList<SortSpec> Sorting(PurchaseAmendmentLineOrderBy order) => order switch
+    {
+        PurchaseAmendmentLineOrderBy.NewestFirst => [SortSpec.Desc("id")],
+        _ => [SortSpec.Asc("id")],
+    };
 
     /// <summary>Lines whose errata are of purchases of the user asked for: through the errata, then the purchase.</summary>
-    private static ISqlFragment? ExistsPurchaseOfUser(PurchaseAmendmentLineCriteria criteria, FilterContext t)
+    private static partial ISqlFragment? UserIdCondition(PurchaseAmendmentLineCriteria criteria, FilterContext t)
     {
         if (!FilterContext.Asks(criteria.UserId))
         {

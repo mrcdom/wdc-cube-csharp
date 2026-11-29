@@ -3,5 +3,6 @@
   <ItemGroup>
     <PackageReference Include="Wdc.Cube" />
     <PackageReference Include="Wdc.Domain" />
+    <PackageReference Include="Wdc.Generators" />
   </ItemGroup>
 </Project>

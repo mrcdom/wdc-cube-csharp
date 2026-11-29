@@ -32,8 +32,8 @@ Demo users (the password is the login):
 
 | Project | Depends on | What it holds |
 |---|---|---|
-| `WdcStore.Domain` | `Wdc.Domain` | Entities and their models, criteria, repository contracts, policies (`Security/`), password hashing, address keys. |
-| `WdcStore.Persistence` | `WdcStore.Domain`, `Wdc.Persistence.PostgreSql`, `Wdc.Persistence.SqlServer` | Mappings and SQL repositories, the DDL for PostgreSQL and SQL Server, the demo data and product images (`StoreDatabase`). |
+| `WdcStore.Domain` | `Wdc.Domain` | Entities (`[Entity]`), criteria, repository contracts, policies (`Security/`), password hashing, address keys. |
+| `WdcStore.Persistence` | `WdcStore.Domain`, `Wdc.Persistence.PostgreSql`, `Wdc.Persistence.SqlServer` | SQL repositories (`[SqlTable]`), the DDL for PostgreSQL and SQL Server, the demo data and product images (`StoreDatabase`). |
 | `WdcStore.Presentation` | `WdcStore.Domain`, `Wdc.Cube`, `Wdc.Cube.Codec` | Places, keys, presenters, scopes, the session (`Infra/`). No view, no database. |
 | `WdcStore.Blazor.Views` | `WdcStore.Presentation`, `Wdc.Cube.Blazor` | Razor views, the host page and CSS, shared by both Blazor hosts. |
 | `WdcStore.Generators` | | The design tokens (`Design/tokens.json`) as CSS and as Avalonia resources, written by `generate.cs`. |
@@ -182,8 +182,12 @@ the mapping declares the items as a collection the purchase owns:
 
 ```csharp
 // samples/WdcStore/WdcStore.Persistence/PurchaseRepository.cs
-.Collection("items", "purchase_id", () => PurchaseItemRepository.Mapping, cascadeDelete: true) // resolved lazily
+[Collection(nameof(Purchase.Items), "purchase_id", CascadeDelete = true)]
 ```
+
+The entities, the criteria and the repositories' mappings are [generated](../guides/code-generation.md): the domain
+says nothing about storage, and each repository says its table, its relations, its orderings and the criteria that are
+not columns.
 
 `PurchaseRepository.Insert` also refuses a purchase without `BuyDate`: a purchase is made when it is created. See
 [Persistence](../concepts/persistence.md#writes-in-cascade) and [Remote](../concepts/remote.md).

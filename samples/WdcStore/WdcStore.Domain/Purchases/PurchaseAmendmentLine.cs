@@ -1,4 +1,4 @@
-using Wdc.Domain;
+using Wdc.Generators;
 using WdcStore.Domain.Products;
 
 namespace WdcStore.Domain.Purchases;
@@ -7,18 +7,9 @@ namespace WdcStore.Domain.Purchases;
 /// One item corrected by an errata: the amount it had and the one it has now (0: removed). The item is kept by its
 /// key only, since a removed item no longer exists; the product and the price say what it was.
 /// </summary>
-public sealed class PurchaseAmendmentLine : IKeyedEntity
+[Entity]
+public sealed partial class PurchaseAmendmentLine
 {
-    public static readonly EntityModel<PurchaseAmendmentLine> Model = EntityModel.For(() => new PurchaseAmendmentLine())
-        .Key(ValueKinds.Int64, "id", l => l.Id, (l, v) => l.Id = v)
-        .Field(ValueKinds.Int64, "itemId", l => l.ItemId, (l, v) => l.ItemId = v)
-        .Field(ValueKinds.Decimal, "price", l => l.Price, (l, v) => l.Price = v)
-        .Field(ValueKinds.Int32, "amountBefore", l => l.AmountBefore, (l, v) => l.AmountBefore = v)
-        .Field(ValueKinds.Int32, "amountAfter", l => l.AmountAfter, (l, v) => l.AmountAfter = v)
-        .Reference("amendment", l => l.Amendment, (l, v) => l.Amendment = v, () => PurchaseAmendment.Model)
-        .Reference("product", l => l.Product, (l, v) => l.Product = v, () => Product.Model)
-        .Build();
-
     public long? Id { get; set; }
 
     /// <summary>The item corrected (of the amendment's purchase).</summary>
@@ -37,6 +28,4 @@ public sealed class PurchaseAmendmentLine : IKeyedEntity
 
     /// <summary>The item's product (filled in from the item).</summary>
     public Product? Product { get; set; }
-
-    object? IKeyedEntity.Key => Id;
 }
