@@ -36,6 +36,7 @@ How to do a given task, step by step.
 | [Blazor](guides/blazor.md) | Hosting a Cube application in Blazor Server and WebAssembly. |
 | [Avalonia](guides/avalonia.md) | Hosting a Cube application on the desktop, and testing it headless. |
 | [SQL repositories](guides/sql-repositories.md) | Writing a repository for a new entity, on PostgreSQL or SQL Server. |
+| [Code generation](guides/code-generation.md) | Generating entity models, criteria and mappings from the classes. |
 | [REST](guides/rest.md) | Serving repositories and transactions over HTTP, and calling them. |
 | [Roles and rules](guides/roles-and-rules.md) | Writing the data policy of an entity (rows, fields, writes per role) and keeping the business rules apart. |
 | [Sealed addresses](guides/sealed-addresses.md) | Encrypting the addresses, with a key per user. |

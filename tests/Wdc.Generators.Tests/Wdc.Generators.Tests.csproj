@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The generator, run by the compiler on Sample/, and by a driver on code with mistakes. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Wdc.Persistence/Wdc.Persistence.csproj" />
+    <ProjectReference Include="../../src/Wdc.Generators/Wdc.Generators.csproj" />
+    <!-- As an analyzer, for Sample/; and as a library, for the tests that drive it. -->
+    <ProjectReference Include="../../generators/Wdc.Generators.Analyzer/Wdc.Generators.Analyzer.csproj" OutputItemType="Analyzer" SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
