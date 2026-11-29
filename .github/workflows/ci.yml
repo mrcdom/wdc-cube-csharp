@@ -89,17 +89,17 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Start the compose setup
-        working-directory: samples/Shopping/docker
+        working-directory: samples/WdcStore/docker
         run: |
-          printf 'SHOPPING_DB_PASSWORD=%s\nSHOPPING_JWT_KEY=%s\nSHOPPING_HISTORY_KEY=%s\n' \
+          printf 'WDC_STORE_DB_PASSWORD=%s\nWDC_STORE_JWT_KEY=%s\nWDC_STORE_HISTORY_KEY=%s\n' \
             "$(openssl rand -hex 24)" "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" > .env
           docker compose up -d --build --wait
 
       - name: Check it end to end
-        working-directory: samples/Shopping/docker
+        working-directory: samples/WdcStore/docker
         run: dotnet build check.cs && dotnet run --no-build check.cs
 
       - name: Compose logs
         if: failure()
-        working-directory: samples/Shopping/docker
+        working-directory: samples/WdcStore/docker
         run: docker compose logs --no-color > compose.log; tail -300 compose.log

@@ -1,7 +1,0 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="Shopping.Avalonia.Views.MainWindow"
-        Title="Shopping · Cube Avalonia" Width="1100" Height="760" MinWidth="420" MinHeight="480"
-        Background="{StaticResource Bg}">
-  <ContentControl x:Name="Body" />
-</Window>

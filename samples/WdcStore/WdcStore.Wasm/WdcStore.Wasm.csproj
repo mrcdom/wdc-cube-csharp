@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <!-- The WdcStore demo in the browser: the presentation runs in WebAssembly and talks to
+       WdcStore.Server through WdcStore.Client. Served by WdcStore.Server, same origin. -->
+  <PropertyGroup>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WdcStore.Blazor.Views/WdcStore.Blazor.Views.csproj" />
+    <ProjectReference Include="../WdcStore.Client/WdcStore.Client.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+</Project>

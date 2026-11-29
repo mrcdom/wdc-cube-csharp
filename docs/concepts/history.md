@@ -165,8 +165,8 @@ The codec does not create, store or transport keys. Where they come from is up t
 
 ### Per-user keys
 
-In the Shopping sample, each user gets an address key on login, derived on the server from a master key
-(`HKDF-SHA256(master, "wdc-shopping-history:" + userId)`): nothing is stored, the same user always gets the same key,
+In the WdcStore sample, each user gets an address key on login, derived on the server from a master key
+(`HKDF-SHA256(master, "wdc-store-history:" + userId)`): nothing is stored, the same user always gets the same key,
 and a link sealed for one user does not open for another (it opens the place without its parameters). The key travels
 with the session, so a reload resumes the session — and installs the codec — before `KickStart` reads the address:
 

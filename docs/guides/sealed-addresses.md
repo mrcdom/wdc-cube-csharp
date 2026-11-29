@@ -25,8 +25,8 @@ With a codec installed, the history writes `home/product?_e=AQBa4-iu...` instead
 ## 1. Reference the codec
 
 `Wdc.Cube.Codec` is a separate project so that an application that never seals an address does not carry a cipher.
-It depends only on `Wdc.Cube`. Reference it from the project that installs the codec; in Shopping that is the
-presentation (`Shopping.Presentation`), because the application presenter decides when to seal.
+It depends only on `Wdc.Cube`. Reference it from the project that installs the codec; in WdcStore that is the
+presentation (`WdcStore.Presentation`), because the application presenter decides when to seal.
 
 The public types are:
 
@@ -55,18 +55,18 @@ after the change rewrites it anyway.
 ## 3. Give each user their own key
 
 A single key for the whole application hides the parameters, but a link sealed for one user then opens for every
-other user. Shopping gives each user a key of their own, derived at login. Nothing is stored, the same user always
+other user. WdcStore gives each user a key of their own, derived at login. Nothing is stored, the same user always
 gets the same key (so their bookmarks keep working), and a link copied to another user does not open for them.
 
 **Derive the key from a master key.** The host keeps one master key and derives each user's key from it with
 HKDF-SHA256:
 
 ```csharp
-// samples/Shopping/Shopping.Domain/Users/HistoryKeys.cs
+// samples/WdcStore/WdcStore.Domain/Users/HistoryKeys.cs
 public static string Derive(byte[] master, long userId)
 {
     ArgumentNullException.ThrowIfNull(master);
-    var info = Encoding.UTF8.GetBytes("wdc-shopping-history:" + userId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    var info = Encoding.UTF8.GetBytes("wdc-store-history:" + userId.ToString(System.Globalization.CultureInfo.InvariantCulture));
     var key = HKDF.DeriveKey(HashAlgorithmName.SHA256, master, 32, salt: [], info: info);
     return Convert.ToBase64String(key).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 }
@@ -75,15 +75,15 @@ public static string Derive(byte[] master, long userId)
 **Hand it out with the login.** The key goes into the session the login opens (`Subject.HistoryKey`):
 
 - In Blazor Server, `LocalAuthentication` receives a function that derives it (`historyKeyOf`), wired in
-  `Shopping.Blazor/Program.cs` with `HistoryKeys.Derive(historyMaster, id)`.
-- On the REST server, the login and refresh answers carry it as `historyKey` (`Shopping.Server/AuthRoutes.cs`), and
-  `RemoteAuthentication` in `Shopping.Client` reads it into the `Subject`. The desktop app gets its key this way.
+  `WdcStore.Blazor/Program.cs` with `HistoryKeys.Derive(historyMaster, id)`.
+- On the REST server, the login and refresh answers carry it as `historyKey` (`WdcStore.Server/AuthRoutes.cs`), and
+  `RemoteAuthentication` in `WdcStore.Client` reads it into the `Subject`. The desktop app gets its key this way.
 
 **Install it whenever the session changes.** `RootPresenter` installs the codec when a session is resumed (before
 `KickStart`, so a reload on a sealed address opens), when the user logs in, and removes it on logout:
 
 ```csharp
-// samples/Shopping/Shopping.Presentation/Modules/RootPresenter.cs
+// samples/WdcStore/WdcStore.Presentation/Modules/RootPresenter.cs
 public Task Start() => InvokeAsync(async () =>
 {
     // The session first: with it comes the key that opens a sealed address (F5 on one).
@@ -98,7 +98,7 @@ public Task Start() => InvokeAsync(async () =>
 ```
 
 ```csharp
-// samples/Shopping/Shopping.Presentation/Modules/RootPresenter.cs
+// samples/WdcStore/WdcStore.Presentation/Modules/RootPresenter.cs
 private void InstallCodec(Subject? subject)
 {
     if (subject?.HistoryKey is not { } key)
@@ -121,7 +121,7 @@ private void InstallCodec(Subject? subject)
 `SignIn` calls `InstallCodec(subject)`, and `LoginPresenter` flips to home right after, which writes the first
 sealed address. `SignOut` calls `InstallCodec(null)`, so the login screen's address is plain.
 
-**Configure the master key.** Both Shopping hosts read it from `Shopping:History:Key`: Base64, 32 bytes. Outside
+**Configure the master key.** Both WdcStore hosts read it from `Store:History:Key`: Base64, 32 bytes. Outside
 Development the host refuses to start without it. In Development a random key is generated at startup, so sealed
 links stop opening when the process restarts. Generate a key with any cryptographic random source, for example:
 
@@ -139,11 +139,11 @@ open on another.
 bit, sealed under a key version no longer offered, or not Base64url at all. The history then drops the parameters
 and writes a trace warning; no exception reaches the application. The place in the path opens in its default state.
 
-In Shopping, a product link copied from one user and opened by another lands on the product place without a product
+In WdcStore, a product link copied from one user and opened by another lands on the product place without a product
 id, which sends the reader back to home:
 
 ```csharp
-// samples/Shopping/Shopping.Presentation.Tests/SealedAddressTestsBase.cs
+// samples/WdcStore/WdcStore.Presentation.Tests/SealedAddressTestsBase.cs
 var beotrano = await Shop.LoggedIn(db, "beotrano");
 var opened = await Shop.Start(db, sealedLink, beotrano.Session);
 
@@ -154,7 +154,7 @@ Two related cases:
 
 - **No codec installed.** A sealed address opened with no codec (a reader who is not logged in, or a WebAssembly
   client) is not decoded at all: the envelope arrives as a parameter named `_e` that no presenter reads, so again
-  the place opens without its parameters. In Shopping the home guard sends a reader with no session to the login;
+  the place opens without its parameters. In WdcStore the home guard sends a reader with no session to the login;
   after the login, they land on home, not on the link.
 - **A plain address with a codec installed.** It is read as it is. The next address the application writes is
   sealed.
@@ -182,7 +182,7 @@ history.Codec = new AesHistoryCodec(
   it out in.
 
 With per-user keys, rotate the *master* key: derive each user's key from the new master as the current version, and
-from the old master as the previous one. Shopping does not rotate; it hands out a single key per user, which
+from the old master as the previous one. WdcStore does not rotate; it hands out a single key per user, which
 `InstallCodec` installs as version 1. Rotating there would mean handing out both keys at login and building the
 codec with the constructor above.
 
@@ -201,7 +201,7 @@ codec with the constructor above.
 ## 7. WebAssembly
 
 .NET on WebAssembly has no AES. Constructing `AesHistoryCodec` in the browser throws `PlatformNotSupportedException`.
-Catch it and leave addresses plain, as `InstallCodec` does. `Shopping.Wasm` therefore runs with plain addresses,
+Catch it and leave addresses plain, as `InstallCodec` does. `WdcStore.Wasm` therefore runs with plain addresses,
 even though its login receives a key, and it cannot open an address sealed by the Blazor Server host.
 
 ## 8. Compatibility with the TypeScript version
@@ -231,7 +231,7 @@ address. It also checks the AES-SIV primitive against the RFC 5297 test vector.
 - `EncodedToken` is the same address as it travelled, sealed when a codec is installed.
 
 ```csharp
-// samples/Shopping/Shopping.Presentation.Tests/SealedAddressTestsBase.cs
+// samples/WdcStore/WdcStore.Presentation.Tests/SealedAddressTestsBase.cs
 Assert.Equal($"home/product?pr-id={productId}", shop.History.Token); // the state...
 Assert.StartsWith("home/product?_e=", shop.History.EncodedToken, StringComparison.Ordinal); // ...the address
 Assert.DoesNotContain("pr-id", shop.History.EncodedToken, StringComparison.Ordinal);
@@ -241,7 +241,7 @@ Assert.Equal(productId, reloaded.PresenterOf<ProductPresenter>(ProductKeys.Place
 ```
 
 The same tests run with the key derived in process (`SealedAddressTests`) and with the key handed out by the server's
-login (`SealedAddressHttpTests`). `Shopping.Blazor.Tests/ShoppingPageTests.cs` checks the sealed address in the
+login (`SealedAddressHttpTests`). `WdcStore.Blazor.Tests/StorePageTests.cs` checks the sealed address in the
 rendered page.
 
 ## See also
@@ -249,4 +249,4 @@ rendered page.
 - [History](../concepts/history.md): addresses, Back and Forward, and the codec contract.
 - [Navigation](../concepts/navigation.md): what a flip guarantees when a presenter redirects.
 - [Roles and rules](roles-and-rules.md): enforcing who reaches what, which sealing does not do.
-- [The Shopping sample](../samples/shopping.md)
+- [The WdcStore sample](../samples/wdc-store.md)

@@ -5,21 +5,21 @@ Blazor host draws; only the host changes. It brings three pieces: `AvaloniaPrese
 runs the presentation on Avalonia's UI thread; `ScopeViewLocator`, a data template that picks the control for each
 scope type; and `ScopeView`, the base class of those controls, which confirms each render after Avalonia has laid out
 and drawn the frame. With no address bar, the history is a `MemoryHistoryManager`, which still gives the application
-Back, Forward and deep links. This guide follows `samples/Shopping/Shopping.Avalonia`, the Shopping app on the
-desktop, talking to `Shopping.Server` over HTTP. For the reasons behind the pieces, see
+Back, Forward and deep links. This guide follows `samples/WdcStore/WdcStore.Avalonia`, the WdcStore app on the
+desktop, talking to `WdcStore.Server` over HTTP. For the reasons behind the pieces, see
 [Update cycle](../concepts/update-cycle.md), [Dispatcher](../concepts/dispatcher.md) and
 [History](../concepts/history.md).
 
 ## 1. The project
 
 ```xml
-<!-- samples/Shopping/Shopping.Avalonia/Shopping.Avalonia.csproj -->
+<!-- samples/WdcStore/WdcStore.Avalonia/WdcStore.Avalonia.csproj -->
 <PropertyGroup>
   <OutputType>WinExe</OutputType>
   <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 </PropertyGroup>
 <ItemGroup>
-  <ProjectReference Include="../Shopping.Client/Shopping.Client.csproj" />
+  <ProjectReference Include="../WdcStore.Client/WdcStore.Client.csproj" />
   <ProjectReference Include="../../../src/Wdc.Cube.Avalonia/Wdc.Cube.Avalonia.csproj" />
   <PackageReference Include="Avalonia.Desktop" />
   <PackageReference Include="Avalonia.Themes.Fluent" />
@@ -27,7 +27,7 @@ desktop, talking to `Shopping.Server` over HTTP. For the reasons behind the piec
 </ItemGroup>
 ```
 
-`Shopping.Client` brings the presentation and the repositories over HTTP; an application with its data in process
+`WdcStore.Client` brings the presentation and the repositories over HTTP; an application with its data in process
 would reference its presentation project directly. `AvaloniaUseCompiledBindingsByDefault` makes every binding a
 compiled one (section 4).
 
@@ -36,8 +36,8 @@ compiled one (section 4).
 The application presenter is built with two host-specific arguments: Avalonia's dispatcher and an in-memory history.
 
 ```csharp
-// samples/Shopping/Shopping.Avalonia/App.axaml.cs
-internal static (RootPresenter Presenter, MemoryHistoryManager History) Compose(ShoppingClient client, string address = "",
+// samples/WdcStore/WdcStore.Avalonia/App.axaml.cs
+internal static (RootPresenter Presenter, MemoryHistoryManager History) Compose(StoreClient client, string address = "",
     Microsoft.Extensions.Logging.ILogger? logger = null)
 {
     var history = new MemoryHistoryManager(address);
@@ -57,7 +57,7 @@ internal static (RootPresenter Presenter, MemoryHistoryManager History) Compose(
 The application is started once the framework is ready, and released on shutdown:
 
 ```csharp
-// samples/Shopping/Shopping.Avalonia/App.axaml.cs
+// samples/WdcStore/WdcStore.Avalonia/App.axaml.cs
 public override void Initialize()
 {
     AvaloniaXamlLoader.Load(this);
@@ -69,7 +69,7 @@ public override void OnFrameworkInitializationCompleted()
     if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
     {
         Http = new HttpClient { BaseAddress = ServerAddress, Timeout = TimeSpan.FromSeconds(30) };
-        var (presenter, history) = Compose(new ShoppingClient(Http));
+        var (presenter, history) = Compose(new StoreClient(Http));
         desktop.MainWindow = new MainWindow(presenter, history);
         desktop.ShutdownRequested += (_, _) => presenter.Release();
         _ = presenter.Start();
@@ -83,12 +83,12 @@ public override void OnFrameworkInitializationCompleted()
 application's root scope in a `ContentControl`:
 
 ```xml
-<!-- samples/Shopping/Shopping.Avalonia/Views/MainWindow.axaml -->
+<!-- samples/WdcStore/WdcStore.Avalonia/Views/MainWindow.axaml -->
 <ContentControl x:Name="Body" />
 ```
 
 ```csharp
-// samples/Shopping/Shopping.Avalonia/Views/MainWindow.axaml.cs
+// samples/WdcStore/WdcStore.Avalonia/Views/MainWindow.axaml.cs
 Body.Content = presenter?.Scope;
 ```
 
@@ -97,7 +97,7 @@ Body.Content = presenter?.Scope;
 `ScopeViewLocator` is an `IDataTemplate` that matches any `Scope`. Register a factory for each scope type:
 
 ```csharp
-// samples/Shopping/Shopping.Avalonia/Views/ViewCatalog.cs
+// samples/WdcStore/WdcStore.Avalonia/Views/ViewCatalog.cs
 public static ScopeViewLocator Create() => new ScopeViewLocator()
     .Register<RootScope>(() => new RootView())
     .Register<LoginScope>(() => new LoginView())
@@ -130,13 +130,13 @@ A view is a `UserControl` that derives from `ScopeView` instead. Its `DataContex
 locator; declare its type with `x:DataType` so bindings are compiled and checked at build time:
 
 ```xml
-<!-- samples/Shopping/Shopping.Avalonia/Views/RootView.axaml -->
+<!-- samples/WdcStore/WdcStore.Avalonia/Views/RootView.axaml -->
 <cube:ScopeView xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:cube="using:Wdc.Cube.Avalonia"
-                xmlns:m="using:Shopping.Presentation.Modules"
-                xmlns:v="using:Shopping.Avalonia.Views"
-                x:Class="Shopping.Avalonia.Views.RootView"
+                xmlns:m="using:WdcStore.Presentation.Modules"
+                xmlns:v="using:WdcStore.Avalonia.Views"
+                x:Class="WdcStore.Avalonia.Views.RootView"
                 x:DataType="m:RootScope">
   <Panel Background="{StaticResource Bg}">
     <ContentControl Content="{Binding Body}" />
@@ -152,7 +152,7 @@ The code-behind exposes the scope with its type and calls the scope's actions fr
 draws: it never loads, navigates or computes what another view technology would compute the same way.
 
 ```csharp
-// samples/Shopping/Shopping.Avalonia/Views/CartView.axaml.cs
+// samples/WdcStore/WdcStore.Avalonia/Views/CartView.axaml.cs
 public sealed partial class CartView : ScopeView
 {
     public CartView() => InitializeComponent();
@@ -185,7 +185,7 @@ frame: the scope counts as clean only once the screen shows it.
   view, and redraws on its own when one of its properties changes:
 
   ```xml
-  <!-- samples/Shopping/Shopping.Avalonia/Views/CartView.axaml -->
+  <!-- samples/WdcStore/WdcStore.Avalonia/Views/CartView.axaml -->
   <ItemsControl x:Name="LinesList" ItemsSource="{Binding Lines}" />
   ```
 
@@ -193,14 +193,14 @@ frame: the scope counts as clean only once the screen shows it.
   `x:DataType`. The handler finds the row from the button's `DataContext`:
 
   ```xml
-  <!-- samples/Shopping/Shopping.Avalonia/Views/ProductsPanelView.axaml -->
+  <!-- samples/WdcStore/WdcStore.Avalonia/Views/ProductsPanelView.axaml -->
   <ItemsControl.ItemTemplate>
     <DataTemplate x:DataType="m:ProductCard">
       <Button Classes="product-card" Margin="0,0,12,12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Click="OnOpen">
   ```
 
   ```csharp
-  // samples/Shopping/Shopping.Avalonia/Views/ProductsPanelView.axaml.cs
+  // samples/WdcStore/WdcStore.Avalonia/Views/ProductsPanelView.axaml.cs
   private void OnOpen(object? sender, RoutedEventArgs e)
   {
       if (sender is Button { DataContext: ProductCard card })
@@ -217,19 +217,19 @@ What is being typed belongs to the text box until the presenter needs it. Two pa
 - **Send on submit.** `LoginView` and `AdminView` read `TextBox.Text` when the user presses Enter or the button,
   and pass it to the action. When the presenter can change the value too (a filter restored from the address),
   the view listens to the scope's `PropertyChanged` for that property and writes it into the box
-  (`samples/Shopping/Shopping.Avalonia/Views/AdminView.axaml.cs`).
+  (`samples/WdcStore/WdcStore.Avalonia/Views/AdminView.axaml.cs`).
 - **Send while typing.** `AmendView` calls the typing action from `TextChanged`, and writes the scope's value back
   into the box only when it differs, with a flag so that writing it does not call the action again
-  (`samples/Shopping/Shopping.Avalonia/Views/AmendView.axaml.cs`).
+  (`samples/WdcStore/WdcStore.Avalonia/Views/AmendView.axaml.cs`).
 
 ## 5. Back and Forward
 
 `MemoryHistoryManager` records an entry each time the address changes. `GoBack()` and `GoForward()` move between
-them and the application flips to the stored address; both return `false` when there is nowhere to go. The Shopping
+them and the application flips to the stored address; both return `false` when there is nowhere to go. The WdcStore
 window has no navigation bar and maps Alt+Left and Alt+Right:
 
 ```csharp
-// samples/Shopping/Shopping.Avalonia/Views/MainWindow.axaml.cs
+// samples/WdcStore/WdcStore.Avalonia/Views/MainWindow.axaml.cs
 private void OnKey(object? sender, KeyEventArgs e)
 {
     if (e.KeyModifiers == KeyModifiers.Alt && e.Key is Key.Left or Key.Right)
@@ -247,26 +247,26 @@ For Back and Forward buttons, enable them from `CanGoBack` and `CanGoForward`, a
 ## 6. Run it
 
 ```bash
-cd samples/Shopping/Shopping.Server
+cd samples/WdcStore/WdcStore.Server
 dotnet run -f net11.0          # the API the desktop app talks to
 
-cd samples/Shopping/Shopping.Avalonia
-dotnet run                     # or: dotnet run -- --server http://host:port   (or SHOPPING_SERVER=...)
+cd samples/WdcStore/WdcStore.Avalonia
+dotnet run                     # or: dotnet run -- --server http://host:port   (or WDC_STORE_SERVER=...)
 ```
 
-See the [Shopping README](https://github.com/mrcdom/wdc-cube-csharp/blob/main/samples/Shopping/README.md) for the database settings the server needs.
+See the [WdcStore README](https://github.com/mrcdom/wdc-cube-csharp/blob/main/samples/WdcStore/README.md) for the database settings the server needs.
 
 ## 7. Headless tests
 
-`samples/Shopping/Shopping.Avalonia.Tests` runs the real desktop app, with its styles and view catalog, in
+`samples/WdcStore/WdcStore.Avalonia.Tests` runs the real desktop app, with its styles and view catalog, in
 Avalonia's headless mode (`Avalonia.Headless`), drawn with Skia so frames can be captured as images. It clicks, types
-and reads the controls, against `Shopping.Server` in memory. The presentation logic itself is covered by
+and reads the controls, against `WdcStore.Server` in memory. The presentation logic itself is covered by
 [presenter tests](testing-presenters.md); these tests prove that the views draw the scopes and drive the actions.
 
 **Build the headless app** from the real `App`:
 
 ```csharp
-// samples/Shopping/Shopping.Avalonia.Tests/TestAppBuilder.cs
+// samples/WdcStore/WdcStore.Avalonia.Tests/TestAppBuilder.cs
 public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
     .UseSkia()
     .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
@@ -277,7 +277,7 @@ public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
 would bind to the overload that returns at the first `await`, and the test would pass without running.
 
 ```csharp
-// samples/Shopping/Shopping.Avalonia.Tests/DesktopTests.cs
+// samples/WdcStore/WdcStore.Avalonia.Tests/DesktopTests.cs
 private static readonly Lazy<HeadlessUnitTestSession> s_session = new(() => HeadlessUnitTestSession.StartNew(typeof(TestAppBuilder)));
 
 public static Task Run(Func<Task> test) => s_session.Value.Dispatch(async () =>
@@ -291,7 +291,7 @@ public static Task Run(Func<Task> test) => s_session.Value.Dispatch(async () =>
 application:
 
 ```csharp
-var (presenter, history) = App.Compose(new ShoppingClient(http), logger: _log);
+var (presenter, history) = App.Compose(new StoreClient(http), logger: _log);
 var window = new MainWindow(presenter, history) { Width = 1100, Height = 760 };
 window.Show();
 var desktop = new Desktop(window, presenter, history, _log);
@@ -323,7 +323,7 @@ Other helpers in the same file: clicks are raised as `Button.ClickEvent`, typing
 `desktop.History.GoBack()`, and `Window.CaptureRenderedFrame()` saves a PNG of the frame for inspection. End each
 test with `presenter.Release()` and `window.Close()`.
 
-These tests use the Shopping database (through `ShoppingHttpFixture`, shared with the presentation tests) and are
+These tests use the WdcStore database (through `StoreHttpFixture`, shared with the presentation tests) and are
 skipped with the reason when its connection string is not set.
 
 ## See also

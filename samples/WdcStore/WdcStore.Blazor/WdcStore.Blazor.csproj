@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The WdcStore demo drawn with Blazor (interactive server: presenters run on the server, one application per
+       circuit). The presentation is untouched. -->
+  <PropertyGroup>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WdcStore.Blazor.Views/WdcStore.Blazor.Views.csproj" />
+    <ProjectReference Include="../WdcStore.Persistence/WdcStore.Persistence.csproj" />
+    <ProjectReference Include="../WdcStore.Hosting/WdcStore.Hosting.csproj" />
+  </ItemGroup>
+</Project>

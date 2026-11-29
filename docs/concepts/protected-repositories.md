@@ -102,10 +102,10 @@ internal sealed class OwnPurchases : IRowScope<Purchase, PurchaseCriteria>
 {
     public static readonly OwnPurchases Scope = new();
 
-    public void Restrict(PurchaseCriteria group, Actor actor) => group.UserId.Eq(ShoppingPolicies.IdOf(actor));
+    public void Restrict(PurchaseCriteria group, Actor actor) => group.UserId.Eq(StorePolicies.IdOf(actor));
 
     public ValueTask<bool> Covers(Purchase row, Actor actor, CancellationToken cancellationToken) =>
-        ValueTask.FromResult(row.User?.Id == ShoppingPolicies.IdOf(actor));
+        ValueTask.FromResult(row.User?.Id == StorePolicies.IdOf(actor));
 
     public Purchase? Projection() => new() { User = new User { Id = Mark.Int64 } };
 }
@@ -221,7 +221,7 @@ The repositories of the store are the *trusted inside*. Nothing protects them, a
 acting yet, or where a rule needs the truth rather than the actor's view:
 
 - **Login.** `LocalAuthentication` reads the user (with the password hash) through the store, then sets
-  `ActorSource.Current`. `ShoppingTokens` does the same on the server.
+  `ActorSource.Current`. `StoreTokens` does the same on the server.
 - **Seeding.** Demo data is written through the store.
 - **Row checks and business rules** read, and sometimes write, through the store.
 
@@ -232,11 +232,11 @@ example to relax a rule for a maintenance role.
 
 What a session gets is always protected. A host never hands the store, or the business rules, to a presenter.
 
-## The Shopping sample
+## The WdcStore sample
 
 ### Who reaches what
 
-`ShoppingPolicies` builds the data policy of each of the six entities. The policies refer to each other (a purchase
+`StorePolicies` builds the data policy of each of the six entities. The policies refer to each other (a purchase
 reads its items through the items' policy), so they are built together:
 
 | Role | Reads | Writes |
@@ -254,7 +254,7 @@ reads its items through the items' policy), so they are built together:
 
 ### The business rules
 
-`ShoppingRules.Wrap(store, actors, time)` wraps the store with what is not about access:
+`StoreRules.Wrap(store, actors, time)` wraps the store with what is not about access:
 
 - **Users.** The password is stored as its hash, whoever writes it.
 - **Price.** An item takes the price of its product, never one of its own: on insert (alone or in cascade with its
@@ -275,12 +275,12 @@ reads its items through the items' policy), so they are built together:
 ### Wiring a session
 
 ```csharp
-public static ShoppingRepositories Protect(ShoppingRepositories store, IActorSource actors, TimeProvider? time = null)
+public static StoreRepositories Protect(StoreRepositories store, IActorSource actors, TimeProvider? time = null)
 {
-    var policies = new ShoppingPolicies(store);
-    var ruled = ShoppingRules.Wrap(store, actors, time ?? TimeProvider.System);
+    var policies = new StorePolicies(store);
+    var ruled = StoreRules.Wrap(store, actors, time ?? TimeProvider.System);
     var protection = new Protection(actors, store.Transactions);
-    return new ShoppingRepositories(
+    return new StoreRepositories(
         new ProtectedUserRepository(ruled.Users, policies.Users, protection),
         new ProtectedProductRepository(ruled.Products, policies.Products, protection),
         new ProtectedPurchaseRepository(ruled.Purchases, policies.Purchases, protection),
@@ -300,14 +300,14 @@ In Blazor Server, one actor and one set of protected repositories per circuit:
 
 ```csharp
 builder.Services.AddScoped<ActorSource>();
-builder.Services.AddScoped(sp => ShoppingProtection.Protect(store.Repositories, sp.GetRequiredService<ActorSource>()));
+builder.Services.AddScoped(sp => StoreProtection.Protect(store.Repositories, sp.GetRequiredService<ActorSource>()));
 ```
 
 On the REST server, one per request, with the actor read from the JWT; see [Remote repositories](remote.md).
 
 ## Testing the rules
 
-`SecurityTestsBase` and `ErrataTestsBase` in `Shopping.Presentation.Tests` are written once and run twice: in process (`SecurityTests`, as Blazor Server runs them) and through the HTTP server (`SecurityHttpTests`). They log in as demo users and assert on the raw store, for example that a disjunctive criteria does not widen a customer's reach, or that a purchase made keeps its date for `Customer` and `Admin` alike.
+`SecurityTestsBase` and `ErrataTestsBase` in `WdcStore.Presentation.Tests` are written once and run twice: in process (`SecurityTests`, as Blazor Server runs them) and through the HTTP server (`SecurityHttpTests`). They log in as demo users and assert on the raw store, for example that a disjunctive criteria does not widen a customer's reach, or that a purchase made keeps its date for `Customer` and `Admin` alike.
 
 ## See also
 

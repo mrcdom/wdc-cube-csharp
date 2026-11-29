@@ -31,7 +31,7 @@ scripts/check-template.sh out 0.1.0    # its tests use TEST_POSTGRES, else WDC_T
 
 ### Databases
 
-The persistence and Shopping tests run against real databases, each test run in a throwaway schema. Without a
+The persistence and WdcStore tests run against real databases, each test run in a throwaway schema. Without a
 connection string they are skipped, with the reason.
 
 ```bash
@@ -69,7 +69,7 @@ check it by hand.
 - **Each change that a user of the packages can notice gets a line in [`CHANGELOG.md`](CHANGELOG.md)**, under
   *Unreleased*, saying whether it breaks anything and what to do.
 - **Tests come with the change.** Behavior visible to an application is tested through the presentation (without a
-  view) and, when data is involved, both in process and through HTTP, as the Shopping tests do.
+  view) and, when data is involved, both in process and through HTTP, as the WdcStore tests do.
 
 ## Documentation
 

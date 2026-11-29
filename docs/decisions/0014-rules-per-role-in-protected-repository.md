@@ -45,7 +45,7 @@ presentation behaved. The rules of an application's roles must hold in every cas
 - Presenters do not check permissions; they react to the exceptions the repositories raise (401, 403, 404, 400 over
   HTTP).
 - The same security tests run in process and through HTTP.
-- In the Shopping sample, `Super` relaxes the rules on completed purchases while every application role, including
+- In the WdcStore sample, `Super` relaxes the rules on completed purchases while every application role, including
   administrators, must go through an audited correction.
 
 See [Protected repositories](../concepts/protected-repositories.md).

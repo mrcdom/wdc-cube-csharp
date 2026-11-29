@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The WdcStore demo as a desktop app: the same presentation, drawn by Avalonia, with the
+       repositories and the login through the WdcStore server. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net11.0</TargetFramework>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WdcStore.Client/WdcStore.Client.csproj" />
+    <ProjectReference Include="../../../src/Wdc.Cube.Avalonia/Wdc.Cube.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WdcStore.Avalonia.Tests" />
+  </ItemGroup>
+</Project>

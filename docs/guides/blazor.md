@@ -18,9 +18,9 @@ step, using the samples. For why scopes, slots and addresses work the way they d
 | Host | Views | `Program.cs`, the root components, services. |
 
 The small samples (`samples/GettingStarted/Contacts.Blazor`, `samples/Tutorial/Tutorial.Blazor`) keep views and host
-in one project. Shopping splits them so that two hosts share the views: `Shopping.Blazor.Views` is a Razor class
-library (`Microsoft.NET.Sdk.Razor`, with `<SupportedPlatform Include="browser" />`) used by both `Shopping.Blazor`
-(server) and `Shopping.Wasm` (WebAssembly).
+in one project. WdcStore splits them so that two hosts share the views: `WdcStore.Blazor.Views` is a Razor class
+library (`Microsoft.NET.Sdk.Razor`, with `<SupportedPlatform Include="browser" />`) used by both `WdcStore.Blazor`
+(server) and `WdcStore.Wasm` (WebAssembly).
 
 ## 2. Write the views
 
@@ -28,7 +28,7 @@ A view is a component that inherits `ScopeView<TScope>`. It reads the scope's pr
 scope's actions from event handlers. Where a presenter publishes a child scope, the view puts a `ViewSlot`:
 
 ```razor
-@* samples/Shopping/Shopping.Blazor.Views/RootView.razor *@
+@* samples/WdcStore/WdcStore.Blazor.Views/RootView.razor *@
 @inherits ScopeView<RootScope>
 
 <div class="root">
@@ -61,7 +61,7 @@ What `ScopeView<TScope>` does for you:
 - **A child view by name** fits a scope whose type is fixed, such as a panel that is always there:
 
   ```razor
-  @* samples/Shopping/Shopping.Blazor.Views/HomeView.razor *@
+  @* samples/WdcStore/WdcStore.Blazor.Views/HomeView.razor *@
   @if (Scope.Products is { } products)
   {
       <ProductsPanelView Scope="products" />
@@ -96,7 +96,7 @@ the typed value; without it, a render that lands between two keystrokes writes t
 jumps.
 
 A value the presenter needs only on submit (a login form, a password) can stay in the view as plain fields and be
-passed to the action when the form is sent; `samples/Shopping/Shopping.Blazor.Views/LoginView.razor` does this.
+passed to the action when the form is sent; `samples/WdcStore/WdcStore.Blazor.Views/LoginView.razor` does this.
 
 ## 3. Register the views
 
@@ -104,7 +104,7 @@ passed to the action when the form is sent; `samples/Shopping/Shopping.Blazor.Vi
 `ScopeView<TScope>`). Keep the list in one place, the view catalog:
 
 ```csharp
-// samples/Shopping/Shopping.Blazor.Views/ViewCatalog.cs
+// samples/WdcStore/WdcStore.Blazor.Views/ViewCatalog.cs
 public static class ViewCatalog
 {
     public static void Register(ViewRegistry views)
@@ -143,10 +143,10 @@ application, not the router, that turns `home/product?pr-id=7` into a screen. `C
 application, starts it and draws its root scope:
 
 ```razor
-@* samples/Shopping/Shopping.Blazor.Views/Pages/Shell.razor *@
+@* samples/WdcStore/WdcStore.Blazor.Views/Pages/Shell.razor *@
 @page "/"
 @page "/{*path}"
-@inject ShoppingRepositories Repositories
+@inject StoreRepositories Repositories
 @inject ISessionStore Session
 @inject IAuthentication Authentication
 @inject TimeProvider Time
@@ -170,7 +170,7 @@ application, starts it and draws its root scope:
   renderer dispatcher, adapted with `BlazorPresentation.CreateDispatcher`) and `History` (a
   `NavigationHistoryManager` over Blazor's `NavigationManager`).
 - `Start` runs once, after the application is created; it is usually `app => app.KickStart(RootKeys.Place)`, or an
-  entry point of your own that calls it (`app.Start()` in Shopping and GettingStarted).
+  entry point of your own that calls it (`app.Start()` in WdcStore and GettingStarted).
 - `ChildContent` receives the application as `context`; `<ViewSlot Scope="context.Scope" />` draws its root scope.
 - When the component goes away (the circuit closes, the page unloads), `CubeHost` releases the application on its
   dispatcher and stops following the address.
@@ -181,9 +181,9 @@ application, starts it and draws its root scope:
 Changing the address must not reload the page. Render the router interactively, from the root component:
 
 ```razor
-@* samples/Shopping/Shopping.Blazor/Components/App.razor (body) *@
+@* samples/WdcStore/WdcStore.Blazor/Components/App.razor (body) *@
 <body>
-    <Shopping.Blazor.Views.Routes @rendermode="Interactive" />
+    <WdcStore.Blazor.Views.Routes @rendermode="Interactive" />
     <script src="_framework/blazor.web.js"></script>
 </body>
 
@@ -196,13 +196,13 @@ The server samples turn prerendering off. `CubeHost` creates the application whe
 with prerendering it would also be created for the static pass, which has no interactive circuit and no browser
 storage, and then again for the interactive one.
 
-When the pages live in a separate library, as `Shell` does in Shopping, tell the endpoint about that assembly:
+When the pages live in a separate library, as `Shell` does in WdcStore, tell the endpoint about that assembly:
 
 ```csharp
-// samples/Shopping/Shopping.Blazor/Program.cs
+// samples/WdcStore/WdcStore.Blazor/Program.cs
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
-    .AddAdditionalAssemblies(typeof(Shopping.Blazor.Views.Pages.Shell).Assembly); // the pages live with the shared views
+    .AddAdditionalAssemblies(typeof(WdcStore.Blazor.Views.Pages.Shell).Assembly); // the pages live with the shared views
 ```
 
 ## 5. Blazor Server or WebAssembly
@@ -210,24 +210,24 @@ app.MapRazorComponents<App>()
 The views, the view catalog and the host page are the same in both models. What changes is where the presenters run,
 and therefore the lifetime of the services and where the data comes from.
 
-| | Interactive server (`Shopping.Blazor`) | WebAssembly (`Shopping.Wasm`) |
+| | Interactive server (`WdcStore.Blazor`) | WebAssembly (`WdcStore.Wasm`) |
 |---|---|---|
 | Presenters run | On the server, one application per circuit | In the browser, one application per page |
 | Dispatcher | The circuit's renderer dispatcher | The browser's single thread |
 | Per-user services | `AddScoped` (one per circuit, like the application) | `AddSingleton` is fine: one user per process |
-| Data and login | In process: repositories protected for the circuit's actor | Through HTTP, with `Shopping.Client`, to the server that served the page |
+| Data and login | In process: repositories protected for the circuit's actor | Through HTTP, with `WdcStore.Client`, to the server that served the page |
 | Session storage | `ProtectedSessionStorage` (encrypted by ASP.NET Data Protection) | `sessionStorage` through JS interop |
 | Sealed addresses | Yes | No: .NET on WebAssembly has no AES |
 
 In Blazor Server, anything that belongs to one user must be scoped, not a singleton, or two circuits would share it:
 
 ```csharp
-// samples/Shopping/Shopping.Blazor/Program.cs
+// samples/WdcStore/WdcStore.Blazor/Program.cs
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddSingleton(store);
 // Each circuit is a session: its own actor, set by the login, and the repositories protected for it.
 builder.Services.AddScoped<ActorSource>();
-builder.Services.AddScoped(sp => ShoppingProtection.Protect(store.Repositories, sp.GetRequiredService<ActorSource>()));
+builder.Services.AddScoped(sp => StoreProtection.Protect(store.Repositories, sp.GetRequiredService<ActorSource>()));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ISessionStore, BrowserSessionStore>(); // one per circuit, like the application
 ```
@@ -235,12 +235,12 @@ builder.Services.AddScoped<ISessionStore, BrowserSessionStore>(); // one per cir
 In WebAssembly the root component is the router itself, and the data goes through a client of the server:
 
 ```csharp
-// samples/Shopping/Shopping.Wasm/Program.cs
+// samples/WdcStore/WdcStore.Wasm/Program.cs
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<Routes>("#app");
 
 // The presentation runs here; the data and the login are on the server that served this page (same origin).
-var client = new ShoppingClient(new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+var client = new StoreClient(new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddSingleton(client.Repositories);
 builder.Services.AddSingleton<IAuthentication>(client.Authentication);
 builder.Services.AddSingleton<ISessionStore, SessionStorageStore>();
@@ -254,10 +254,10 @@ The server that hosts the WebAssembly app must also answer every path, with `ind
 reload reaches the application instead of a 404:
 
 ```csharp
-// samples/Shopping/Shopping.Server/Program.cs
+// samples/WdcStore/WdcStore.Server/Program.cs
 app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();
-app.MapShoppingApi();
+app.MapStoreApi();
 app.MapFallbackToFile("index.html");
 ```
 
@@ -283,12 +283,12 @@ A reload creates a new application (a new circuit, or a new WebAssembly page) at
 rebuilds the screen: that is what `PublishParameters` is for. What the address must not carry, such as who is logged
 in, needs storage that survives the reload and goes away with the tab: the browser's session storage.
 
-The framework does not define this storage. Shopping declares its own contract in the presentation,
+The framework does not define this storage. WdcStore declares its own contract in the presentation,
 `ISessionStore` (`Get`, `Set`, `Remove`), and each host provides it:
 
-- `Shopping.Blazor` uses `BrowserSessionStore` (`samples/Shopping/Shopping.Blazor/Infra/BrowserSessionStore.cs`),
+- `WdcStore.Blazor` uses `BrowserSessionStore` (`samples/WdcStore/WdcStore.Blazor/Infra/BrowserSessionStore.cs`),
   over `ProtectedSessionStorage`; a value it cannot read (an old key, a tampered value) reads as absent.
-- `Shopping.Wasm` uses `SessionStorageStore` (in its `Program.cs`), calling `sessionStorage.getItem`, `setItem` and
+- `WdcStore.Wasm` uses `SessionStorageStore` (in its `Program.cs`), calling `sessionStorage.getItem`, `setItem` and
   `removeItem` through `IJSRuntime`; when the browser refuses to store, the session lives on in memory.
 - Tests and the desktop app use `MemorySessionStore`.
 
@@ -296,7 +296,7 @@ The application reads the session **before** it reads the address, because the s
 means (a guard) and how to read it (a codec):
 
 ```csharp
-// samples/Shopping/Shopping.Presentation/Modules/RootPresenter.cs
+// samples/WdcStore/WdcStore.Presentation/Modules/RootPresenter.cs
 public Task Start() => InvokeAsync(async () =>
 {
     // The session first: with it comes the key that opens a sealed address (F5 on one).
@@ -318,7 +318,7 @@ turns prerendering off.
 To make the query part of the address unreadable and tamper-proof, install an `IHistoryCodec` on the history, such
 as `AesHistoryCodec` from the optional `Wdc.Cube.Codec` package. In Blazor the history is `CubeHostContext.History`;
 the application reaches it as `History`. Install the codec before `KickStart`, as `Start` above does, and catch
-`PlatformNotSupportedException` so that WebAssembly falls back to plain addresses. Shopping gives each user a key at
+`PlatformNotSupportedException` so that WebAssembly falls back to plain addresses. WdcStore gives each user a key at
 login and installs it in `InstallCodec`. The [Sealing addresses](sealed-addresses.md) guide walks through the setup, and
 [History: sealed addresses](../concepts/history.md#sealed-addresses) explains the format and the keys.
 
@@ -376,4 +376,4 @@ clean only after the component rendered.
 - [Remote](../concepts/remote.md): the data through HTTP, for WebAssembly.
 - [Testing presenters](testing-presenters.md) and [Hosting in Avalonia](avalonia.md).
 - Samples: [`samples/GettingStarted`](https://github.com/mrcdom/wdc-cube-csharp/tree/main/samples/GettingStarted), [`samples/Tutorial`](https://github.com/mrcdom/wdc-cube-csharp/blob/main/samples/Tutorial/README.md),
-  [`samples/Shopping`](https://github.com/mrcdom/wdc-cube-csharp/blob/main/samples/Shopping/README.md).
+  [`samples/WdcStore`](https://github.com/mrcdom/wdc-cube-csharp/blob/main/samples/WdcStore/README.md).

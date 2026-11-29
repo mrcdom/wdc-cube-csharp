@@ -35,7 +35,7 @@ rotation. .NET has no AES-SIV, and on WebAssembly it has no AES at all.
   stay plain.
 - Each side reads what the other compresses, but compressed output may differ between implementations (compression
   levels); this only affects long addresses.
-- As an example of key management, the Shopping sample derives a key per user at login, so a link sealed for one user
+- As an example of key management, the WdcStore sample derives a key per user at login, so a link sealed for one user
   opens for another without its parameters.
 
 See [History](../concepts/history.md#sealed-addresses).

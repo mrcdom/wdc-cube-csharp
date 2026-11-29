@@ -211,7 +211,7 @@ The two forms render the same way; they differ in organization and lifecycle. Ch
   superseding an older one), or appears on more than one screen. Forgetting its `Release()` lets a pending load
   write into a scope that is gone, so the owner releases it from its own `Release()`.
 
-In the Shopping sample, the cart lines are segments; the products and purchases panels of the home screen are child
+In the WdcStore sample, the cart lines are segments; the products and purchases panels of the home screen are child
 presenters: one loads the products, superseding an older load with a newer one, and the other pages the purchases.
 
 ## Scopes and scope slots
@@ -268,8 +268,8 @@ Scope.ErrorMessage = Message.Of("login.tooManyAttempts", ("seconds", 30));
 - An argument is a string, or another message translated in the same language (a date, written by the catalog's own
   pattern). `Message.Of` writes a number invariantly and `null` as an empty text.
 - Two messages with the same key and arguments are equal, so setting the same one again does not redraw.
-- The catalog, the languages and the translation belong to the application. The Shopping sample keeps them in
-  `Shopping.I18n`, with a typed factory per key generated from its catalogs (`Texts.LoginTooManyAttempts(seconds)`).
+- The catalog, the languages and the translation belong to the application. The WdcStore sample keeps them in
+  `WdcStore.I18n`, with a typed factory per key generated from its catalogs (`Texts.LoginTooManyAttempts(seconds)`).
 
 ## Actions
 

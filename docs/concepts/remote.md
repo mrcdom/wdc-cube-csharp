@@ -46,7 +46,7 @@ POST /api/repo/product/fetch
 
 ```csharp
 new RepositoryRpc<Purchase, PurchaseCriteria, long>("/api/repo/purchase", Purchase.Model, () => new PurchaseCriteria(),
-    c => c.RequestServices.GetRequiredService<ShoppingRepositories>().Purchases).Map(app);
+    c => c.RequestServices.GetRequiredService<StoreRepositories>().Purchases).Map(app);
 ```
 
 Routes under the base path:
@@ -178,29 +178,29 @@ sequenceDiagram
     R-->>C: 200 {"items":[…]} (or {"error"} with 401/403/404…)
 ```
 
-## The Shopping sample
+## The WdcStore sample
 
 ### Server
 
-`ShoppingApi.AddShoppingApi` builds the protected repositories once per request, for the actor in the token:
+`StoreApi.AddStoreApi` builds the protected repositories once per request, for the actor in the token:
 
 ```csharp
-services.AddScoped(sp => ShoppingProtection.Protect(store.Repositories,
+services.AddScoped(sp => StoreProtection.Protect(store.Repositories,
     new ActorSource(sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User is { } user
-        ? ShoppingTokens.ActorOf(user)
+        ? StoreTokens.ActorOf(user)
         : null)));
 services.AddSingleton<ITransactionService>(store.Database);
 services.AddSingleton<IDetachedTransactionSource>(store.Database);
 services.AddCubeRest();
 ```
 
-- `ShoppingTokens.ActorOf` reads the `sub` claim as the user id and the `role` claims as roles; no valid token, no actor.
-- `MapShoppingApi` adds authentication, a guard that answers 401 for any `/api` route without a session (except `/api/auth` and product images), the auth routes, `MapRemoteTransactions()`, and one `RepositoryRpc` per entity under `/api/repo/<entity>`.
-- `AuthRoutes` serves a challenge login: `GET /api/auth/challenge` returns a nonce, salt and iterations; the client proves the password with a digest (the password never leaves the client); `login` and `refresh` return an access token and a refresh token; `logout` revokes the refresh token. `ShoppingTokens` reads users through the raw store, since nobody is acting yet.
+- `StoreTokens.ActorOf` reads the `sub` claim as the user id and the `role` claims as roles; no valid token, no actor.
+- `MapStoreApi` adds authentication, a guard that answers 401 for any `/api` route without a session (except `/api/auth` and product images), the auth routes, `MapRemoteTransactions()`, and one `RepositoryRpc` per entity under `/api/repo/<entity>`.
+- `AuthRoutes` serves a challenge login: `GET /api/auth/challenge` returns a nonce, salt and iterations; the client proves the password with a digest (the password never leaves the client); `login` and `refresh` return an access token and a refresh token; `logout` revokes the refresh token. `StoreTokens` reads users through the raw store, since nobody is acting yet.
 
 ### Client
 
-`ShoppingClient` assembles the same `ShoppingRepositories` the presentation gets locally, with remote parts, and wires the token hooks to `RemoteAuthentication`:
+`StoreClient` assembles the same `StoreRepositories` the presentation gets locally, with remote parts, and wires the token hooks to `RemoteAuthentication`:
 
 ```csharp
 var options = new RestClientOptions
@@ -210,7 +210,7 @@ var options = new RestClientOptions
 };
 Rest = new RestClient(http, options);
 Authentication = new RemoteAuthentication(http, Rest, _credentials);
-Repositories = new ShoppingRepositories(
+Repositories = new StoreRepositories(
     new RemoteUserRepository(Rest), new RemoteProductRepository(Rest), new RemotePurchaseRepository(Rest),
     new RemotePurchaseItemRepository(Rest), new RemotePurchaseAmendmentRepository(Rest),
     new RemotePurchaseAmendmentLineRepository(Rest), new RemoteTransactionService(Rest));
@@ -218,13 +218,13 @@ Repositories = new ShoppingRepositories(
 
 ### What changes for the presentation
 
-Nothing. `RootPresenter` receives `ShoppingRepositories` and an `IAuthentication` in every host:
+Nothing. `RootPresenter` receives `StoreRepositories` and an `IAuthentication` in every host:
 
 - **Blazor Server**: protected repositories over the database, `LocalAuthentication`.
-- **WebAssembly** (`Shopping.Wasm`): `new ShoppingClient(new HttpClient { BaseAddress = … })`, registering `client.Repositories` and `client.Authentication`; the server that serves the page is the API.
-- **Desktop** (`Shopping.Avalonia`): the same `ShoppingClient`, pointed at the server's address, with the Avalonia dispatcher.
+- **WebAssembly** (`WdcStore.Wasm`): `new StoreClient(new HttpClient { BaseAddress = … })`, registering `client.Repositories` and `client.Authentication`; the server that serves the page is the API.
+- **Desktop** (`WdcStore.Avalonia`): the same `StoreClient`, pointed at the server's address, with the Avalonia dispatcher.
 
-The presentation tests prove it. Each `*TestsBase` class in `Shopping.Presentation.Tests` runs twice: once in process, once through `ShoppingHttpFixture`, which starts the real Shopping server in memory (`TestServer`) over the same database and connects each application instance as a new `ShoppingClient`. `SecurityHttpTests`, `ErrataHttpTests`, `BuyingHttpTests`, `HomeHttpTests`, `SessionHttpTests` and the others are one-line subclasses. At the framework level, `PostgreSqlHttpRepositoryTests` and `SqlServerHttpRepositoryTests` run the whole repository contract through the routes, and `RestContractTests` checks the wire, the limits and the remote transactions.
+The presentation tests prove it. Each `*TestsBase` class in `WdcStore.Presentation.Tests` runs twice: once in process, once through `StoreHttpFixture`, which starts the real WdcStore server in memory (`TestServer`) over the same database and connects each application instance as a new `StoreClient`. `SecurityHttpTests`, `ErrataHttpTests`, `BuyingHttpTests`, `HomeHttpTests`, `SessionHttpTests` and the others are one-line subclasses. At the framework level, `PostgreSqlHttpRepositoryTests` and `SqlServerHttpRepositoryTests` run the whole repository contract through the routes, and `RestContractTests` checks the wire, the limits and the remote transactions.
 
 ## See also
 
