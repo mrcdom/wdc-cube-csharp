@@ -7,8 +7,8 @@ token that tells each request who is acting, and on the other side `RestClient`,
 written against `IRepository` and `ITransactionService` runs unchanged on either side. It is a how-to; for the wire
 format, the error table and the transaction rules, read [Remote](../concepts/remote.md).
 
-The examples come from the Shopping sample: the server in `samples/Shopping/Shopping.Server`, the client in
-`samples/Shopping/Shopping.Client`. The framework's tests of the wire, limits and remote transactions are in
+The examples come from the WdcStore sample: the server in `samples/WdcStore/WdcStore.Server`, the client in
+`samples/WdcStore/WdcStore.Client`. The framework's tests of the wire, limits and remote transactions are in
 `tests/Wdc.Persistence.Tests/RestContractTests.cs`; `RestTestHost.cs` next to it is a minimal server.
 
 ## Projects and packages
@@ -27,7 +27,7 @@ criteria are what encode and decode the bodies, so the client needs nothing else
 On the server, register the transaction service, the source of detached transactions, and `AddCubeRest`:
 
 ```csharp
-// samples/Shopping/Shopping.Server/ShoppingApi.cs
+// samples/WdcStore/WdcStore.Server/StoreApi.cs
 services.AddSingleton<ITransactionService>(store.Database);
 services.AddSingleton<IDetachedTransactionSource>(store.Database);
 services.AddCubeRest();
@@ -70,11 +70,11 @@ services.AddCubeRest(
 [protected repositories](../concepts/protected-repositories.md) built for the actor the request authenticated:
 
 ```csharp
-// samples/Shopping/Shopping.Server/ShoppingApi.cs
+// samples/WdcStore/WdcStore.Server/StoreApi.cs
 services.AddHttpContextAccessor();
-services.AddScoped(sp => ShoppingProtection.Protect(store.Repositories,
+services.AddScoped(sp => StoreProtection.Protect(store.Repositories,
     new ActorSource(sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User is { } user
-        ? ShoppingTokens.ActorOf(user)
+        ? StoreTokens.ActorOf(user)
         : null)));
 ```
 
@@ -86,14 +86,14 @@ A request with no valid token gets an `ActorSource` with nobody, so every protec
 One `RepositoryRpc` per entity, then the transaction routes:
 
 ```csharp
-// samples/Shopping/Shopping.Server/ShoppingApi.cs
+// samples/WdcStore/WdcStore.Server/StoreApi.cs
 new RepositoryRpc<Product, ProductCriteria, long>("/api/repo/product", Product.Model, () => new ProductCriteria(),
     c => Of(c).Products).Map(app);
 new RepositoryRpc<Purchase, PurchaseCriteria, long>("/api/repo/purchase", Purchase.Model, () => new PurchaseCriteria(),
     c => Of(c).Purchases).Map(app);
 // ... one per entity
 
-private static ShoppingRepositories Of(HttpContext context) => context.RequestServices.GetRequiredService<ShoppingRepositories>();
+private static StoreRepositories Of(HttpContext context) => context.RequestServices.GetRequiredService<StoreRepositories>();
 ```
 
 ```csharp
@@ -117,10 +117,10 @@ app.MapRemoteTransactions(); // POST /api/tx/begin, commit, rollback; GET /api/t
 
 ## 4. Authenticate with JWT
 
-The Shopping server validates bearer tokens with ASP.NET Core's JWT handler and keeps the claims as issued:
+The WdcStore server validates bearer tokens with ASP.NET Core's JWT handler and keeps the claims as issued:
 
 ```csharp
-// samples/Shopping/Shopping.Server/ShoppingApi.cs
+// samples/WdcStore/WdcStore.Server/StoreApi.cs
 services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
     o.MapInboundClaims = false; // keep "sub" and "role" as issued
@@ -129,7 +129,7 @@ services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(
         ValidIssuer = auth.Issuer,
         ValidAudience = auth.Issuer,
         IssuerSigningKey = auth.SigningKey,
-        RoleClaimType = ShoppingTokens.RoleClaim,
+        RoleClaimType = StoreTokens.RoleClaim,
         NameClaimType = "name",
         ClockSkew = TimeSpan.FromSeconds(30),
     };
@@ -146,17 +146,17 @@ services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(
 
 - `MapInboundClaims = false` keeps `sub` as `sub`. `RestServerOptions.DefaultOwner` reads the user from
   `ClaimTypes.NameIdentifier` or `sub`, so either works for the owner of a remote transaction; the sample's
-  `ShoppingTokens.ActorOf` reads `sub` and the `role` claims.
+  `StoreTokens.ActorOf` reads `sub` and the `role` claims.
 - The challenge is silenced so that the 401 body is the contract's `{"error":…}`, written by a small middleware
   instead. It lets through only the login routes and the product images:
 
 ```csharp
-// samples/Shopping/Shopping.Server/ShoppingApi.cs
-public static WebApplication MapShoppingApi(this WebApplication app)
+// samples/WdcStore/WdcStore.Server/StoreApi.cs
+public static WebApplication MapStoreApi(this WebApplication app)
 {
     app.UseAuthentication();
     app.Use(RequireAuthentication);
-    app.MapShoppingAuth();
+    app.MapStoreAuth();
     app.MapRemoteTransactions();
     // ... the image routes
     MapRepositories(app);
@@ -179,9 +179,9 @@ private static async Task RequireAuthentication(HttpContext context, RequestDele
 }
 ```
 
-- The signing key is read from configuration (`Shopping:Jwt:Key`, Base64) by `ShoppingApi.AuthOptions`; outside
+- The signing key is read from configuration (`Store:Jwt:Key`, Base64) by `StoreApi.AuthOptions`; outside
   Development a missing key stops the server. Keep it in a secret store, not in `appsettings.json`.
-- Issuing tokens is the application's business. The sample's `AuthRoutes` and `ShoppingTokens` serve a challenge
+- Issuing tokens is the application's business. The sample's `AuthRoutes` and `StoreTokens` serve a challenge
   login (`/api/auth/challenge`, `login`, `refresh`, `logout`) that issues a short-lived access token and a refresh
   token, reading users through the raw store since nobody is acting yet.
 - No `UseAuthorization` or `[Authorize]` is needed for the repository routes: the policies of the protected
@@ -193,14 +193,14 @@ On the client, one `RestClient` over an `HttpClient` whose `BaseAddress` is the 
 subclass per entity:
 
 ```csharp
-// samples/Shopping/Shopping.Client/RemotePurchaseRepository.cs
+// samples/WdcStore/WdcStore.Client/RemotePurchaseRepository.cs
 public sealed class RemotePurchaseRepository(RestClient client)
     : RemoteRepository<Purchase, PurchaseCriteria, long>(client, "/api/repo/purchase", Purchase.Model, () => new PurchaseCriteria()),
         IPurchaseRepository;
 ```
 
 ```csharp
-// samples/Shopping/Shopping.Client/ShoppingClient.cs
+// samples/WdcStore/WdcStore.Client/StoreClient.cs
 var options = new RestClientOptions
 {
     AccessToken = _ => ValueTask.FromResult(_credentials.AccessToken),
@@ -208,7 +208,7 @@ var options = new RestClientOptions
 };
 Rest = new RestClient(http, options);
 Authentication = new RemoteAuthentication(http, Rest, _credentials);
-Repositories = new ShoppingRepositories(
+Repositories = new StoreRepositories(
     new RemoteUserRepository(Rest),
     new RemoteProductRepository(Rest),
     new RemotePurchaseRepository(Rest),
@@ -231,8 +231,8 @@ Repositories = new ShoppingRepositories(
 Register what the presentation needs, as the WebAssembly host does:
 
 ```csharp
-// samples/Shopping/Shopping.Wasm/Program.cs
-var client = new ShoppingClient(new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+// samples/WdcStore/WdcStore.Wasm/Program.cs
+var client = new StoreClient(new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddSingleton(client.Repositories);
 builder.Services.AddSingleton<IAuthentication>(client.Authentication);
 ```
@@ -369,8 +369,8 @@ if (app.Environment.IsDevelopment())
 - The document is the one ASP.NET builds, so the host's own endpoints stay in it. A read-only repository
   (`Writes = false`) shows no write routes; `.ExcludeFromDescription()` on the group that `Map` returns leaves a
   repository out.
-- Authentication is the host's: add its security scheme with a transformer of your own. The Shopping server
-  (`ShoppingOpenApi`) declares its bearer token and serves the document and the page in development only.
+- Authentication is the host's: add its security scheme with a transformer of your own. The WdcStore server
+  (`StoreOpenApi`) declares its bearer token and serves the document and the page in development only.
 - Everything is read from the models, with no reflection; on `net10.0` the document is OpenAPI 3.1, on `net11.0`
   3.2.
 
@@ -430,4 +430,4 @@ Assert.Equal("no-store", answer.Header("Cache-Control"));
 - [Protected repositories](../concepts/protected-repositories.md) and [Writing roles and rules](roles-and-rules.md).
 - [Writing a SQL repository](sql-repositories.md): the repositories served here.
 - [Trimming and AOT](trimming-and-aot.md): publishing the WebAssembly and desktop clients.
-- [The Shopping sample](../samples/shopping.md)
+- [The WdcStore sample](../samples/wdc-store.md)

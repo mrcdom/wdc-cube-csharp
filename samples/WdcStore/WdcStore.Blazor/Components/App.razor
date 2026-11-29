@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="@WdcStore.I18n.Messages.Current.Language">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <title>WDC Store · Cube Blazor</title>
+    <link rel="stylesheet" href="_content/WdcStore.Blazor.Views/app.css" />
+    <HeadOutlet @rendermode="Interactive" />
+</head>
+<body>
+    <WdcStore.Blazor.Views.Routes @rendermode="Interactive" />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>
+
+@code {
+    private static readonly IComponentRenderMode Interactive = new InteractiveServerRenderMode(prerender: false);
+}

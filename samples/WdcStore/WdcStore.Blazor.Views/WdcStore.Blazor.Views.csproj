@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- The WdcStore views in Blazor, shared by the two hosts: interactive server (WdcStore.Blazor) and
+       WebAssembly (WdcStore.Wasm). The host brings the services: repositories, login, session storage. -->
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WdcStore.Presentation/WdcStore.Presentation.csproj" />
+    <ProjectReference Include="../../../src/Wdc.Cube.Blazor/Wdc.Cube.Blazor.csproj" />
+  </ItemGroup>
+</Project>

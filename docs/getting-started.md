@@ -23,7 +23,7 @@ tab: the same screen comes back. Back and Forward work. None of that is written 
 | `Contacts.Blazor` | `Contacts.Presentation`, `Wdc.Cube.Blazor` | The host and the views. |
 | `Contacts.Tests` | `Contacts.Presentation`, `Wdc.Cube.Testing` | The app driven without a view. |
 
-The presentation knows nothing about Blazor: the same project could be drawn by Avalonia (see the Shopping sample).
+The presentation knows nothing about Blazor: the same project could be drawn by Avalonia (see the WdcStore sample).
 Until the packages are published, reference the projects of this repository.
 
 The data comes from a small contract the presenters use, `IContactBook` (`All()` and `Find(id)`), with an in-memory
@@ -503,5 +503,5 @@ dotnet test --project samples/GettingStarted/Contacts.Tests/Contacts.Tests.cspro
 - [Update cycle](concepts/update-cycle.md): how scope changes reach the screen.
 - [Navigation](concepts/navigation.md): what a navigation guarantees when a presenter refuses or fails.
 - [History](concepts/history.md): addresses, Back/Forward, sealed addresses.
-- The [Shopping sample](https://github.com/mrcdom/wdc-cube-csharp/blob/main/samples/Shopping/README.md): a complete app with login, database, rules per role, and
+- The [WdcStore sample](https://github.com/mrcdom/wdc-cube-csharp/blob/main/samples/WdcStore/README.md): a complete app with login, database, rules per role, and
   three hosts (Blazor Server, WebAssembly, Avalonia).

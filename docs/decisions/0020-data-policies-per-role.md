@@ -57,8 +57,8 @@ for partial reads, at its REST boundary.
 
 - A client that asks for a field it may not read gets a 403 instead of an empty value: asking for a password is an
   error, not a no-op.
-- The Shopping sample declares the access of its six entities as data policies (`ShoppingPolicies`). Its business
-  rules moved to repositories between the protected ones and the store (`ShoppingRules`).
+- The WdcStore sample declares the access of its six entities as data policies (`StorePolicies`). Its business
+  rules moved to repositories between the protected ones and the store (`StoreRules`).
 - The REST server no longer fills a missing projection before calling the repository: the repository chooses it.
 
 See [Protected repositories](../concepts/protected-repositories.md) and [Roles and rules](../guides/roles-and-rules.md).

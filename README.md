@@ -121,7 +121,7 @@ The documentation below, with the API reference, is also published as a site:
   - [`samples/GettingStarted`](samples/GettingStarted): the app of the tutorial.
   - [`samples/Tutorial`](samples/Tutorial/README.md): a page frame, a restricted area, a list with a detail dialog
     and TodoMVC, in Blazor.
-  - [`samples/Shopping`](samples/Shopping/README.md): login, catalogue, cart, purchase, receipt and an
+  - [`samples/WdcStore`](samples/WdcStore/README.md): login, catalogue, cart, purchase, receipt and an
     administration area, on PostgreSQL or SQL Server; in Blazor Server, Blazor WebAssembly and Avalonia, locally or
     through its server.
 

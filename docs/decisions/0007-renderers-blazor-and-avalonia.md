@@ -40,7 +40,7 @@ Kotlin implementation solves with a protocol of its own: presenters running on a
 
 ## Consequences
 
-- The same presentation project runs in Blazor Server, Blazor WebAssembly and Avalonia; the Shopping sample does so.
+- The same presentation project runs in Blazor Server, Blazor WebAssembly and Avalonia; the WdcStore sample does so.
 - Each renderer bridge implements the render handshake ([0006](0006-scope-render-handshake.md)); without
   `MarkRendered` the desktop tests hang.
 - Desktop views are tested with Avalonia's headless mode, which can also capture frames.

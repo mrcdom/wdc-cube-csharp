@@ -2,20 +2,20 @@
 
 One instance of a host needs nothing in this guide. It is for putting several behind one address, for capacity or so
 that one can stop while the others serve. It says what the instances must share, what each one keeps in its own
-memory, and how requests must be routed so that each one reaches the instance holding what it needs. The Shopping
+memory, and how requests must be routed so that each one reaches the instance holding what it needs. The WdcStore
 sample runs this way in a compose setup (two instances of each host, nginx, PostgreSQL, Prometheus), and the CI
 checks it on every push.
 
 ## What every instance shares
 
-- **The database.** The data, and also what makes a sign-in outlive an instance. In Shopping, these are the
+- **The database.** The data, and also what makes a sign-in outlive an instance. In WdcStore, these are the
   challenges in flight, the refresh tokens, the failed sign-ins per user name, and the Blazor Server host's
   [Data Protection](https://learn.microsoft.com/aspnet/core/security/data-protection/introduction) key ring (see
-  [Sign-in](../samples/shopping.md#sign-in)). So a challenge issued by one instance is answered on another, a
+  [Sign-in](../samples/wdc-store.md#sign-in)). So a challenge issued by one instance is answered on another, a
   refresh token is spent once whichever instance gets it, and failed attempts spread over the instances count
   together.
-- **The configuration**, keys included. In Shopping these are `Shopping:Jwt:Key`, which signs the access tokens, and
-  `Shopping:History:Key`, from which each user's address key derives. Instances with different keys reject each
+- **The configuration**, keys included. In WdcStore these are `Store:Jwt:Key`, which signs the access tokens, and
+  `Store:History:Key`, from which each user's address key derives. Instances with different keys reject each
   other's tokens and sealed addresses.
 - **The same version** of the application: the address format, the JSON on the wire and the scopes a view draws must
   agree.
@@ -45,14 +45,14 @@ Two rules cover the table:
 
 ## Health checks
 
-Each Shopping host answers:
+Each WdcStore host answers:
 
 - `GET /health/live`: 200 while the process serves requests. Restart the instance if it stops answering.
 - `GET /health/ready`: 503 while the database does not answer within 3 seconds. Take the instance out of rotation
   meanwhile.
 
 They are ASP.NET's [health checks](https://learn.microsoft.com/aspnet/core/host-and-deploy/health-checks), mapped by
-`ShoppingOperations.MapShoppingHealth`. nginx open source never calls them: it takes an instance out only after
+`StoreOperations.MapStoreHealth`. nginx open source never calls them: it takes an instance out only after
 connection errors. The compose setup uses `/health/ready` for each container's health and for the start order.
 
 ## Metrics
@@ -64,7 +64,7 @@ The framework publishes its numbers on `System.Diagnostics.Metrics`, with no dep
 | `Wdc.Rest.Server` | `wdc.remote.transactions.open`, and `wdc.remote.transactions` by `event` (`begun`, `committed`, `rolledback`, `reaped`, `refused`) |
 | `Wdc.Cube.Blazor` | `wdc.cube.applications.live`: the Cube applications alive in the host's circuits |
 
-Shopping adds `shopping.signins` by `outcome` (`ok`, `refused`, `throttled`) on its meter `Shopping`. It exports them
+WdcStore adds `store.signins` by `outcome` (`ok`, `refused`, `throttled`) on its meter `WdcStore`. It exports them
 all with OpenTelemetry, along with ASP.NET's own meters and the runtime's, but only when `OTEL_EXPORTER_OTLP_ENDPOINT`
 is set:
 
@@ -72,7 +72,7 @@ is set:
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(r => r.AddService(builder.Environment.ApplicationName, serviceInstanceId: Environment.MachineName))
     .WithMetrics(m => m
-        .AddMeter(ShoppingMetrics.MeterName, RestServerMetrics.MeterName)
+        .AddMeter(StoreMetrics.MeterName, RestServerMetrics.MeterName)
         .AddAspNetCoreInstrumentation()
         .AddRuntimeInstrumentation()
         .AddOtlpExporter());
@@ -85,15 +85,15 @@ The standard OpenTelemetry variables configure the exporter:
 The compose setup sends them straight to Prometheus, whose OTLP receiver is on (`--web.enable-otlp-receiver`). So no
 collector is needed, and no `/metrics` route is exposed. Each series carries the service name as `job` and the
 instance as `instance`, and the names follow Prometheus's conventions: `wdc_remote_transactions_total`,
-`shopping_signins_total`, `http_server_request_duration_seconds`.
+`store_signins_total`, `http_server_request_duration_seconds`.
 
 ## The compose setup
 
-[`samples/Shopping/docker`](https://github.com/mrcdom/wdc-cube-csharp/tree/main/samples/Shopping/docker) runs
+[`samples/WdcStore/docker`](https://github.com/mrcdom/wdc-cube-csharp/tree/main/samples/WdcStore/docker) runs
 everything above:
 - PostgreSQL;
-- two instances of `Shopping.Server`, the REST API with the WebAssembly app;
-- two instances of `Shopping.Blazor`;
+- two instances of `WdcStore.Server`, the REST API with the WebAssembly app;
+- two instances of `WdcStore.Blazor`;
 - nginx in front of each pair, with the two routing rules and the `/api/auth` limit per address;
 - Prometheus.
 
@@ -115,7 +115,7 @@ When an instance stops, what it held in memory is gone:
 
 - **Limit requests per address at the proxy**, where every instance's traffic passes, as the compose setup's
   `nginx.conf` does with `limit_req`. Behind a proxy, every client reaches the instances from the proxy's address, so
-  their own per-address limit would count all clients together. Turn it off (`Shopping:Auth:RequestsPerMinute` = 0),
+  their own per-address limit would count all clients together. Turn it off (`Store:Auth:RequestsPerMinute` = 0),
   or configure [forwarded headers](https://learn.microsoft.com/aspnet/core/host-and-deploy/proxy-load-balancer) so the
   instances see the client's address.
 - **TLS** at the proxy, and HTTPS redirection and HSTS in the hosts.
@@ -128,4 +128,4 @@ When an instance stops, what it held in memory is gone:
 - [Remote](../concepts/remote.md): remote transactions and what the client sees.
 - [REST](rest.md): headers, limits and the meters of the server.
 - [Blazor](blazor.md): hosting a Cube application in Blazor Server.
-- [A walk through Shopping](../samples/shopping.md).
+- [A walk through WdcStore](../samples/wdc-store.md).

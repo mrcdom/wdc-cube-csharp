@@ -149,8 +149,8 @@ queued on the dispatcher run, round after round, until nothing is pending. Asser
   database or HTTP call, the continuation is queued only when the answer arrives.
 - Never replace it with a fixed sleep.
 
-When presenters do real I/O, wait on what the screen says instead. The Shopping harness
-(`samples/Shopping/Shopping.Presentation.Tests/Harness/Shop.cs`) settles until no scope shows a loading state, with a
+When presenters do real I/O, wait on what the screen says instead. The WdcStore harness
+(`samples/WdcStore/WdcStore.Presentation.Tests/Harness/Shop.cs`) settles until no scope shows a loading state, with a
 deadline:
 
 ```csharp
@@ -237,11 +237,11 @@ var (app, _) = await Start("contacts/contact?ct-id=3");
 Assert.Equal("Grace Hopper", Assert.IsType<ContactDetailScope>(List(app).Detail).Name);
 ```
 
-With a codec, `Token` stays readable for assertions and `EncodedToken` is what a reload would see. The Shopping
+With a codec, `Token` stays readable for assertions and `EncodedToken` is what a reload would see. The WdcStore
 sample checks both, then reloads from the sealed form with the same session store:
 
 ```csharp
-// samples/Shopping/Shopping.Presentation.Tests/SealedAddressTestsBase.cs
+// samples/WdcStore/WdcStore.Presentation.Tests/SealedAddressTestsBase.cs
 Assert.Equal($"home/product?pr-id={productId}", shop.History.Token); // the state...
 Assert.StartsWith("home/product?_e=", shop.History.EncodedToken, StringComparison.Ordinal); // ...the address
 Assert.DoesNotContain("pr-id", shop.History.EncodedToken, StringComparison.Ordinal);
@@ -346,22 +346,22 @@ awaiting, since an `await` would wait for work that only the test itself can run
 ## 10. One test suite, locally and through HTTP
 
 An application whose data comes through repository contracts can run its presentation in process (Blazor Server)
-or as a client of a server (WebAssembly, desktop). The Shopping sample runs the **same tests** against both, without
+or as a client of a server (WebAssembly, desktop). The WdcStore sample runs the **same tests** against both, without
 changing a line of them.
 
 ```mermaid
 flowchart LR
-    B["HomeTestsBase<br/>(the tests)"] --> L["HomeTests<br/>ShoppingDatabaseFixture"]
-    B --> H["HomeHttpTests<br/>ShoppingHttpFixture"]
+    B["HomeTestsBase<br/>(the tests)"] --> L["HomeTests<br/>StoreDatabaseFixture"]
+    B --> H["HomeHttpTests<br/>StoreHttpFixture"]
     L --> R1["protected repositories<br/>+ local login"]
-    H --> S["Shopping server in memory<br/>(TestServer)"] --> R2["remote repositories<br/>+ JWT login"]
+    H --> S["WdcStore server in memory<br/>(TestServer)"] --> R2["remote repositories<br/>+ JWT login"]
 ```
 
 **The tests live in an abstract base class** that takes the fixture in its constructor:
 
 ```csharp
-// samples/Shopping/Shopping.Presentation.Tests/HomeTestsBase.cs
-public abstract class HomeTestsBase(ShoppingDatabaseFixture db)
+// samples/WdcStore/WdcStore.Presentation.Tests/HomeTestsBase.cs
+public abstract class HomeTestsBase(StoreDatabaseFixture db)
 {
     [Fact]
     public async Task ProductsPanel_ListsTheCatalogueByName_WithPrices()
@@ -376,35 +376,35 @@ public abstract class HomeTestsBase(ShoppingDatabaseFixture db)
 **Each way of connecting is a one-line sealed class** that picks the fixture:
 
 ```csharp
-// samples/Shopping/Shopping.Presentation.Tests/HomeTests.cs
-public sealed class HomeTests(ShoppingDatabaseFixture db) : HomeTestsBase(db), IClassFixture<ShoppingDatabaseFixture>;
+// samples/WdcStore/WdcStore.Presentation.Tests/HomeTests.cs
+public sealed class HomeTests(StoreDatabaseFixture db) : HomeTestsBase(db), IClassFixture<StoreDatabaseFixture>;
 
-// samples/Shopping/Shopping.Presentation.Tests/HomeHttpTests.cs
-/// <summary>The same, with the repositories and the login through the Shopping server.</summary>
-public sealed class HomeHttpTests(ShoppingHttpFixture db) : HomeTestsBase(db), IClassFixture<ShoppingHttpFixture>;
+// samples/WdcStore/WdcStore.Presentation.Tests/HomeHttpTests.cs
+/// <summary>The same, with the repositories and the login through the WdcStore server.</summary>
+public sealed class HomeHttpTests(StoreHttpFixture db) : HomeTestsBase(db), IClassFixture<StoreHttpFixture>;
 ```
 
-**The fixture decides how the application connects.** `ShoppingDatabaseFixture` creates a throwaway schema and its
+**The fixture decides how the application connects.** `StoreDatabaseFixture` creates a throwaway schema and its
 virtual `Connect()` returns what the application needs, built the way the Blazor Server host builds it:
 
 ```csharp
-// samples/Shopping/Shopping.Presentation.Tests/Harness/ShoppingDatabaseFixture.cs
-public virtual (ShoppingRepositories Repositories, IAuthentication Authentication) Connect()
+// samples/WdcStore/WdcStore.Presentation.Tests/Harness/StoreDatabaseFixture.cs
+public virtual (StoreRepositories Repositories, IAuthentication Authentication) Connect()
 {
     var actors = new ActorSource();
-    return (ShoppingProtection.Protect(Store!.Repositories, actors),
+    return (StoreProtection.Protect(Store!.Repositories, actors),
         new LocalAuthentication(Store.Repositories, actors, id => Domain.Users.HistoryKeys.Derive(HistoryMaster, id)));
 }
 ```
 
-`ShoppingHttpFixture` derives from it, starts the real server in memory over the same schema, and overrides
+`StoreHttpFixture` derives from it, starts the real server in memory over the same schema, and overrides
 `Connect()` so that each application instance is a new HTTP client of that server:
 
 ```csharp
-// samples/Shopping/Shopping.Presentation.Tests/HttpHarness/ShoppingHttpFixture.cs
-public override (ShoppingRepositories Repositories, IAuthentication Authentication) Connect()
+// samples/WdcStore/WdcStore.Presentation.Tests/HttpHarness/StoreHttpFixture.cs
+public override (StoreRepositories Repositories, IAuthentication Authentication) Connect()
 {
-    var client = new Client.ShoppingClient(Server.GetTestClient());
+    var client = new Client.StoreClient(Server.GetTestClient());
     return (client.Repositories, client.Authentication);
 }
 
@@ -414,9 +414,9 @@ protected override async Task OnReady()
     builder.WebHost.UseTestServer();
     builder.Logging.ClearProviders();
     builder.Services.AddSingleton(TimeProvider.System);
-    builder.Services.AddShoppingApi(Store!, new Server.ShoppingAuthOptions());
+    builder.Services.AddStoreApi(Store!, new Server.StoreAuthOptions());
     _server = builder.Build();
-    _server.MapShoppingApi();
+    _server.MapStoreApi();
     await _server.StartAsync();
 }
 ```
@@ -425,8 +425,8 @@ protected override async Task OnReady()
 of the two it got:
 
 ```csharp
-// samples/Shopping/Shopping.Presentation.Tests/Harness/Shop.cs
-private Shop(ShoppingDatabaseFixture fixture, string address, ISessionStore session)
+// samples/WdcStore/WdcStore.Presentation.Tests/Harness/Shop.cs
+private Shop(StoreDatabaseFixture fixture, string address, ISessionStore session)
 {
     History = new TestHistoryManager(address);
     Session = session;
@@ -443,7 +443,7 @@ To apply the pattern to your own application:
 3. Add one `sealed` class per fixture, each with its own `IClassFixture<...>`.
 4. Wait on what the screen shows (section 4), not on timings: a call through HTTP is slower than a local one.
 
-The Shopping tests need a database. Without the connection string variable the fixture reads (`WDC_TEST_POSTGRES`,
+The WdcStore tests need a database. Without the connection string variable the fixture reads (`WDC_TEST_POSTGRES`,
 exported by `source scripts/test-env.sh`), they are skipped with the reason, through `Assert.SkipWhen` in
 `Shop.Start`.
 

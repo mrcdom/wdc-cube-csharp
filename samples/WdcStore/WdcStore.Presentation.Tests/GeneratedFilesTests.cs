@@ -1,0 +1,69 @@
+using WdcStore.Generators;
+
+namespace WdcStore.Presentation.Tests;
+
+/// <summary>
+/// What samples/WdcStore/generate.cs writes is in step with its sources: run the script after editing one (the message
+/// says which file is behind).
+/// </summary>
+public sealed class GeneratedFilesTests
+{
+    private static readonly string s_wdcStore = Path.Combine(RepositoryRoot(), "samples", "WdcStore");
+
+    /// <summary>The folder of the WdcStore sample in the repository.</summary>
+    internal static string WdcStore => s_wdcStore;
+
+    [Fact]
+    public void TheDesignTokens_AreGenerated()
+    {
+        var tokens = File.ReadAllText(Path.Combine(s_wdcStore, "Design", "tokens.json"));
+
+        AssertInStep(Path.Combine("WdcStore.Blazor.Views", "wwwroot", "tokens.css"), DesignTokens.Css(tokens));
+        AssertInStep(Path.Combine("WdcStore.Avalonia", "Tokens.axaml"), DesignTokens.Axaml(tokens));
+    }
+
+    [Fact]
+    public void TheMessageKeysFactoriesAndLanguages_AreGenerated()
+    {
+        var catalogs = Catalogs();
+        var reference = catalogs[MessageCatalog.DefaultLanguage];
+
+        AssertInStep(Path.Combine("WdcStore.I18n", "MessageKeys.cs"), MessageCatalog.Keys(reference));
+        AssertInStep(Path.Combine("WdcStore.I18n", "Texts.cs"), MessageCatalog.Factories(reference));
+        AssertInStep(Path.Combine("WdcStore.I18n", "Languages.cs"), MessageCatalog.Languages(catalogs.Keys));
+    }
+
+    /// <summary>Every catalog of WdcStore.I18n, by language tag.</summary>
+    internal static Dictionary<string, IReadOnlyDictionary<string, string>> Catalogs() =>
+        Directory.GetFiles(Path.Combine(s_wdcStore, "WdcStore.I18n", "Catalog"), "messages.*.json").ToDictionary(
+            f => Path.GetFileName(f)["messages.".Length..^".json".Length],
+            f => MessageCatalog.Read(File.ReadAllText(f)));
+
+    [Fact]
+    public void AColorWithAlpha_IsWrittenInTheOrderOfEachRenderer()
+    {
+        const string Tokens = """{"color": {"$type": "color", "toast": {"$value": "#333333E6"}}}""";
+
+        Assert.Contains("--toast: #333333E6;", DesignTokens.Css(Tokens), StringComparison.Ordinal);
+        Assert.Contains("<Color x:Key=\"ToastColor\">#E6333333</Color>", DesignTokens.Axaml(Tokens), StringComparison.Ordinal);
+    }
+
+    private static void AssertInStep(string relativePath, string expected)
+    {
+        var actual = File.ReadAllText(Path.Combine(s_wdcStore, relativePath)).ReplaceLineEndings("\n");
+        Assert.True(actual == expected, $"{relativePath} is out of date: run samples/WdcStore/generate.cs.");
+    }
+
+    private static string RepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "wdc-cube.slnx")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new InvalidOperationException("The repository root (wdc-cube.slnx) was not found above the test's folder.");
+    }
+}

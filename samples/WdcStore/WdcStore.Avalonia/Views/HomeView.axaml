@@ -1,0 +1,44 @@
+<cube:ScopeView xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:cube="using:Wdc.Cube.Avalonia"
+                xmlns:m="using:WdcStore.Presentation.Modules.Home"
+                xmlns:v="using:WdcStore.Avalonia.Views"
+                x:Class="WdcStore.Avalonia.Views.HomeView"
+                x:DataType="m:HomeScope">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="{StaticResource Primary}" Padding="16,8">
+      <DockPanel>
+        <Button DockPanel.Dock="Left" Classes="logo" Padding="4,4" Click="OnHome">
+          <TextBlock FontSize="{StaticResource FontSizeLg}" FontWeight="{StaticResource FontWeightBold}" Foreground="{StaticResource OnPrimary}"><Run Text="🛍 " /><Run Text="{v:T common.appName}" /></TextBlock>
+        </Button>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
+          <Panel>
+            <Button x:Name="CartButton" Classes="onPrimary" Click="OnCart" ToolTip.Tip="{v:T home.cart}">
+              <TextBlock Text="🛒" />
+            </Button>
+            <Border Background="{StaticResource Error}" CornerRadius="10" Padding="6,0" Margin="0,-6,-6,0"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False"
+                    IsVisible="{Binding CartCount, Converter={x:Static v:Is.Positive}}">
+              <TextBlock x:Name="CartBadge" Text="{Binding CartCount}" Foreground="{StaticResource OnPrimary}" FontSize="11" />
+            </Border>
+          </Panel>
+          <Button x:Name="AdminButton" Classes="onPrimary" Click="OnAdmin" IsVisible="{Binding ShowAdmin}">
+            <TextBlock Text="{v:T admin.title}" FontWeight="{StaticResource FontWeightSemibold}" />
+          </Button>
+          <Button Classes="onPrimary" Click="OnExit"><TextBlock Text="{v:T home.signOut}" FontWeight="{StaticResource FontWeightSemibold}" /></Button>
+        </StackPanel>
+        <TextBlock x:Name="Greeting" Text="{Binding Greeting, Converter={StaticResource T}}" Foreground="{StaticResource OnPrimary}" VerticalAlignment="Center"
+                   Margin="12,0" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+    <ScrollViewer>
+      <Panel MaxWidth="1100" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+        <ContentControl Content="{Binding Content}" IsVisible="{Binding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Grid ColumnDefinitions="3*,16,2*" IsVisible="{Binding Content, Converter={x:Static ObjectConverters.IsNull}}">
+          <ContentControl Grid.Column="0" Content="{Binding Products}" VerticalAlignment="Top" />
+          <ContentControl Grid.Column="2" Content="{Binding Purchases}" VerticalAlignment="Top" />
+        </Grid>
+      </Panel>
+    </ScrollViewer>
+  </DockPanel>
+</cube:ScopeView>

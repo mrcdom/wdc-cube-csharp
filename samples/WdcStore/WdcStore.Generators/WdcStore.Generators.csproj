@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What samples/WdcStore/generate.cs writes from the sources in samples/WdcStore/Design: the code is here so the
+       tests can regenerate in memory and compare with what is in the repository. -->
+</Project>

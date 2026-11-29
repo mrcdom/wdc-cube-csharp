@@ -44,7 +44,7 @@ Keep the Kotlin wire, so a client of one implementation can talk to a server of 
 - `Wdc.Rest` (shared wire), `Wdc.Rest.Server` (ASP.NET Core endpoints) and `Wdc.Rest.Client` (`RestClient`,
   `RemoteRepository`, `RemoteTransactionService`).
 - Repository and transaction routes interoperate with the Kotlin implementation. Login does not necessarily: the
-  Shopping sample, for example, uses a challenge login over salted password hashes that differs from the Kotlin
+  WdcStore sample, for example, uses a challenge login over salted password hashes that differs from the Kotlin
   sample's.
 - The whole repository contract runs through the routes in the test suite, on both databases.
 

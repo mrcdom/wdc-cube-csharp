@@ -43,7 +43,7 @@ Nothing in `Wdc.Domain` discovers members at run time. Everything the codecs, th
 is handed over as delegates when the model is declared:
 
 ```csharp
-// samples/Shopping/Shopping.Domain/Purchases/PurchaseItem.cs
+// samples/WdcStore/WdcStore.Domain/Purchases/PurchaseItem.cs
 public static readonly EntityModel<PurchaseItem> Model = EntityModel.For(() => new PurchaseItem())
     .Key(ValueKinds.Int64, "id", i => i.Id, (i, v) => i.Id = v)
     .Field(ValueKinds.Int32, "amount", i => i.Amount, (i, v) => i.Amount = v)
@@ -75,7 +75,7 @@ repositories, the SQL layer or the REST layer.
 JSON your application writes outside the repositories (a session record, a settings file, an auth answer) is yours.
 Either:
 
-- write it with `Utf8JsonWriter` and read it with `Utf8JsonReader` or `JsonDocument`, as the Shopping client's
+- write it with `Utf8JsonWriter` and read it with `Utf8JsonReader` or `JsonDocument`, as the WdcStore client's
   `RemoteAuthentication` and the server's `AuthRoutes` do; or
 - use System.Text.Json source generation: a `partial class … : JsonSerializerContext` with `[JsonSerializable(typeof(T))]`,
   and the `JsonSerializer` overloads that take its `JsonTypeInfo<T>`.
@@ -84,7 +84,7 @@ A call such as `JsonSerializer.Serialize(value)` without type information is fla
 
 ### Blazor WebAssembly
 
-The WebAssembly SDK trims on publish without any setting. For `samples/Shopping/Shopping.Wasm` in Release, the
+The WebAssembly SDK trims on publish without any setting. For `samples/WdcStore/WdcStore.Wasm` in Release, the
 evaluated defaults are:
 
 | Property | Value | Effect |
@@ -104,43 +104,43 @@ dotnet msbuild path/to/YourApp.Wasm.csproj -p:Configuration=Release \
 What to do:
 
 - Register every view through `ViewRegistry.Register<TScope, TView>()` (with `AddCubeViews`), as
-  `samples/Shopping/Shopping.Blazor.Views/ViewCatalog.cs` does. Do not build component types from names.
+  `samples/WdcStore/WdcStore.Blazor.Views/ViewCatalog.cs` does. Do not build component types from names.
 - Keep your own assemblies trim-safe even though `partial` mode keeps them whole: it is what lets you move to
   `<TrimMode>full</TrimMode>` for a smaller download, and to mark your own libraries `<IsTrimmable>true</IsTrimmable>`.
 - Look at the warnings at least once (next section): with the defaults above you will not see them.
 
 ### Avalonia
 
-Avalonia bindings written as `{Binding Name}` resolve the property by reflection unless they are compiled. The Shopping
+Avalonia bindings written as `{Binding Name}` resolve the property by reflection unless they are compiled. The WdcStore
 desktop app compiles them all:
 
 ```xml
-<!-- samples/Shopping/Shopping.Avalonia/Shopping.Avalonia.csproj -->
+<!-- samples/WdcStore/WdcStore.Avalonia/WdcStore.Avalonia.csproj -->
 <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 ```
 
 ```xml
-<!-- samples/Shopping/Shopping.Avalonia/Views/CartView.axaml -->
+<!-- samples/WdcStore/WdcStore.Avalonia/Views/CartView.axaml -->
 <cube:ScopeView xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:cube="using:Wdc.Cube.Avalonia"
-                xmlns:m="using:Shopping.Presentation.Modules.Home.Cart"
-                xmlns:v="using:Shopping.Avalonia.Views"
-                x:Class="Shopping.Avalonia.Views.CartView"
+                xmlns:m="using:WdcStore.Presentation.Modules.Home.Cart"
+                xmlns:v="using:WdcStore.Avalonia.Views"
+                x:Class="WdcStore.Avalonia.Views.CartView"
                 x:DataType="m:CartScope">
 ```
 
 - Give every view and every `DataTemplate` an `x:DataType` (the scope, or the value type a list shows), so each
   binding is checked at build time against the scope's properties.
 - Register views with factories, `ScopeViewLocator.Register<TScope>(() => new CartView())`, as
-  `samples/Shopping/Shopping.Avalonia/Views/ViewCatalog.cs` does, instead of a locator that finds a view by its type
+  `samples/WdcStore/WdcStore.Avalonia/Views/ViewCatalog.cs` does, instead of a locator that finds a view by its type
   name.
 
 ### Servers
 
 `Wdc.Rest.Server` is marked AOT-compatible, and its endpoints read and write the bodies themselves. The rest of an
 ASP.NET Core server (authentication, your own minimal-API endpoints, configuration binding) follows ASP.NET Core's own
-trimming and AOT support. The Shopping server is not published trimmed.
+trimming and AOT support. The WdcStore server is not published trimmed.
 
 ## How to check
 
@@ -184,5 +184,5 @@ trimming and AOT support. The Shopping server is not published trimmed.
 - [Exposing repositories over HTTP](rest.md): the client a WebAssembly or desktop app uses.
 - [Writing a SQL repository](sql-repositories.md)
 - [Hosting in Blazor](blazor.md) and [Hosting in Avalonia](avalonia.md): view registration in each host.
-- [The Shopping sample](../samples/shopping.md)
+- [The WdcStore sample](../samples/wdc-store.md)
 - [Contributing](https://github.com/mrcdom/wdc-cube-csharp/blob/main/CONTRIBUTING.md): the conventions behind these guarantees.

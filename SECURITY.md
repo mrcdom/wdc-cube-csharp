@@ -20,16 +20,16 @@ get an answer as soon as possible; a fix for a package goes out in its next vers
 These are accepted in the samples, which keep their infrastructure small; a report is welcome when it shows a way
 to make one of them worse than described.
 
-- **Shopping, per-address limit of the login routes:** counted in the memory of each instance, by the client address
+- **WdcStore, per-address limit of the login routes:** counted in the memory of each instance, by the client address
   the server sees. Behind a proxy that address is the proxy's: let the proxy limit (and set
-  `Shopping:Auth:RequestsPerMinute` to 0, as the compose setup in `samples/Shopping/docker` does), or configure
+  `Store:Auth:RequestsPerMinute` to 0, as the compose setup in `samples/WdcStore/docker` does), or configure
   forwarded headers. The limit on failed sign-ins per user name is
   in the database and holds across instances.
-- **Shopping, data protection keys:** the Blazor Server host keeps its key ring in the database without an XML
+- **WdcStore, data protection keys:** the Blazor Server host keeps its key ring in the database without an XML
   encryptor, so whoever reads that table can read the session storage of the browsers.
-- **Shopping, development mode:** without `Shopping:Jwt:Key` and `Shopping:History:Key`, the server signs tokens and
+- **WdcStore, development mode:** without `Store:Jwt:Key` and `Store:History:Key`, the server signs tokens and
   seals addresses with random keys that die with the process; outside development it refuses to start without them.
-- **Shopping, stored password hash:** the login digest is checked with the stored PBKDF2 hash as its key, so a
+- **WdcStore, stored password hash:** the login digest is checked with the stored PBKDF2 hash as its key, so a
   leaked database is enough to sign in as any user. Fine for a sample; a real application must not reuse it.
 - **Remote transactions** (`Wdc.Rest.Server`) live in the memory of the instance that began them; with several
   instances, a client's requests must reach the same one.

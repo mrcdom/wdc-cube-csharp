@@ -20,7 +20,7 @@ Contents:
 6. [Repository routes](#repository-routes)
 7. [Errors](#errors)
 8. [Transactions](#transactions)
-9. [Authentication in the Shopping sample](#authentication-in-the-shopping-sample)
+9. [Authentication in the WdcStore sample](#authentication-in-the-wdcstore-sample)
 10. [Sealed addresses](#sealed-addresses)
 11. [Compatibility notes](#compatibility-notes)
 
@@ -558,15 +558,15 @@ The C# `RemoteTransactionService` follows this procedure; another client should 
 
 After-commit tasks run on the client after a successful commit; their failures do not undo it.
 
-## Authentication in the Shopping sample
+## Authentication in the WdcStore sample
 
 The framework does not define authentication: the repository routes only need the server to know who the request
 acts for, and the default owner of a remote transaction reads the user from the authenticated principal. What
-follows is **the convention of the Shopping sample** (`samples/Shopping`), shown as a working example.
+follows is **the convention of the WdcStore sample** (`samples/WdcStore`), shown as a working example.
 
 - **Bearer tokens.** Every route under `/api` requires `Authorization: Bearer <access token>`, except `/api/auth/*`
   and `GET /api/repo/product/{id}/image`. Without a valid token: 401 `{"error":"Authentication required."}`.
-- **Access token**: a JWT signed with HMAC-SHA256. `iss` and `aud` are the configured issuer (`wdc-shopping` by
+- **Access token**: a JWT signed with HMAC-SHA256. `iss` and `aud` are the configured issuer (`wdc-store` by
   default). Claims: `sub` (the user id), `name`, one `role` claim per role, `iat`, `nbf`, `exp`. It lives 15 minutes;
   30 seconds of clock skew are tolerated.
 - **Refresh token**: 32 random bytes in Base64, kept in the server's memory, valid for 8 hours and **single-use**:

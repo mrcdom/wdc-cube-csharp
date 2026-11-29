@@ -6,8 +6,8 @@
 
 ```csharp
 var dataSource = NpgsqlDataSource.Create(connectionString);
-Database database = PostgreSql.CreateDatabase(dataSource, schema: "shopping");
-// or: Database database = SqlServer.CreateDatabase(connectionString, schema: "shopping");
+Database database = PostgreSql.CreateDatabase(dataSource, schema: "store");
+// or: Database database = SqlServer.CreateDatabase(connectionString, schema: "store");
 
 var products = new ProductRepository(database);
 var purchases = new PurchaseRepository(database);
@@ -215,7 +215,7 @@ public override Task<bool> Insert(Purchase bean, Purchase? projection = null,
 ```
 
 - Validation in an override applies both to direct calls and to cascades that reach this entity.
-- An override may change how the entity is written: the Shopping amendment repository calls `base.Insert(bean, null, …)` so an amendment is always written whole, whatever projection arrives.
+- An override may change how the entity is written: the WdcStore amendment repository calls `base.Insert(bean, null, …)` so an amendment is always written whole, whatever projection arrives.
 - Extra operations compose the inherited ones: `ProductRepository.FetchImage` is `FetchById(id, new Product { Image = Mark.Bytes })`.
 
 ## See also

@@ -9,7 +9,7 @@ This guide shows how to protect an entity's data:
 It is a how-to. For how a protected repository applies the rules, and why they live in the repository rather than in
 the presenters, read [Protected repositories](../concepts/protected-repositories.md) first.
 
-The examples come from the Shopping sample (`samples/Shopping/Shopping.Domain/Security`) and from the framework's
+The examples come from the WdcStore sample (`samples/WdcStore/WdcStore.Domain/Security`) and from the framework's
 tests (`tests/Wdc.Domain.Tests/Policy`, `tests/Wdc.Persistence.Tests/DataPolicyRepositoryTests.cs`). The framework
 types are in the `Wdc.Domain` namespace.
 
@@ -19,7 +19,7 @@ A data policy is one object per entity, built from the entity's model and a crit
 `Build()`:
 
 ```csharp
-// samples/Shopping/Shopping.Domain/Security/ProductPolicy.cs
+// samples/WdcStore/WdcStore.Domain/Security/ProductPolicy.cs
 private static readonly string[] s_fields = ["name", "price", "description", "image"];
 
 public static DataPolicy<Product, ProductCriteria> Build() =>
@@ -78,13 +78,13 @@ A criterion that maps to no field fails `Build()`.
 `Rows(scope)` limits a grant to the rows an `IRowScope` reaches. The scope says it twice, and both must agree:
 
 ```csharp
-// samples/Shopping/Shopping.Domain/Security/PurchaseItemPolicy.cs
-internal sealed class OwnItems(ShoppingRepositories store) : IRowScope<PurchaseItem, PurchaseItemCriteria>
+// samples/WdcStore/WdcStore.Domain/Security/PurchaseItemPolicy.cs
+internal sealed class OwnItems(StoreRepositories store) : IRowScope<PurchaseItem, PurchaseItemCriteria>
 {
-    public void Restrict(PurchaseItemCriteria group, Actor actor) => group.UserId.Eq(ShoppingPolicies.IdOf(actor));
+    public void Restrict(PurchaseItemCriteria group, Actor actor) => group.UserId.Eq(StorePolicies.IdOf(actor));
 
     public async ValueTask<bool> Covers(PurchaseItem row, Actor actor, CancellationToken cancellationToken) =>
-        await Owners.OfPurchase(store, row.Purchase, cancellationToken) == ShoppingPolicies.IdOf(actor);
+        await Owners.OfPurchase(store, row.Purchase, cancellationToken) == StorePolicies.IdOf(actor);
 
     public PurchaseItem? Projection() => new() { Purchase = new Purchase { User = new User { Id = Mark.Int64 } } };
 }
@@ -113,7 +113,7 @@ A reference or a collection is one field of the grant (`Read("user")`). What is 
 policy of the entity it points to, row by row. So an entity has one set of rules wherever it appears:
 
 ```csharp
-// samples/Shopping/Shopping.Domain/Security/PurchasePolicy.cs
+// samples/WdcStore/WdcStore.Domain/Security/PurchasePolicy.cs
 DataPolicy.For(Purchase.Model, () => new PurchaseCriteria())
     .Reference("user", () => all.Users)
     .Collection("items", inverse: "purchase", () => all.Items)
@@ -121,8 +121,8 @@ DataPolicy.For(Purchase.Model, () => new PurchaseCriteria())
 ```
 
 - Every reference and collection of the model needs its policy, or `Build()` fails.
-- The policies refer to each other, so they are given as functions and built together. In Shopping,
-  `ShoppingPolicies` builds the six and hands each one the others.
+- The policies refer to each other, so they are given as functions and built together. In WdcStore,
+  `StorePolicies` builds the six and hands each one the others.
 - `inverse` names the reference of each child that points back to its owner. A child of a new row is checked as a
   row of it.
 
@@ -158,7 +158,7 @@ Put it in repositories that wrap the store and implement the same contract, betw
 the store:
 
 ```csharp
-// samples/Shopping/Shopping.Domain/Security/Rules/PurchaseItemRules.cs
+// samples/WdcStore/WdcStore.Domain/Security/Rules/PurchaseItemRules.cs
 public override async Task<bool> Insert(PurchaseItem bean, PurchaseItem? projection = null, CancellationToken cancellationToken = default)
 {
     if (bean.Purchase?.Id is not { } purchaseId)
@@ -186,10 +186,10 @@ public override async Task<bool> Insert(PurchaseItem bean, PurchaseItem? project
 
 A maintenance role needs to fix what the application's roles may not touch.
 - **In the policy:** it gets the grants (`Update`, `Delete`) the others lack.
-- **In the business rules:** the rules that may be relaxed check who acts. `ShoppingRules` is built per session with
+- **In the business rules:** the rules that may be relaxed check who acts. `StoreRules` is built per session with
   the `IActorSource`, and `Permissions.Maintains(actor)` is true for `Super`.
 
-Relax only what maintenance needs: in Shopping, a purchase made changes for `Super`, but an item's price still comes
+Relax only what maintenance needs: in WdcStore, a purchase made changes for `Super`, but an item's price still comes
 from its product.
 
 ## 10. Model a correction as its own operation
@@ -198,7 +198,7 @@ When a record must not change, but mistakes in it must be fixable by people who 
 update. Add an entity whose insertion **is** the correction, and let its rules apply it. The record of the correction
 (who, when, why, what) comes for free, because it is the entity.
 
-In Shopping, `Admin` and `Manager` correct a purchase by inserting a `PurchaseAmendment` (an errata) with one
+In WdcStore, `Admin` and `Manager` correct a purchase by inserting a `PurchaseAmendment` (an errata) with one
 `PurchaseAmendmentLine` per item corrected. Their grants allow creating errata, not updating items.
 `PurchaseAmendmentRules.Insert` then works in five steps:
 
@@ -222,7 +222,7 @@ When an application repository has members beyond `IRepository`, subclass `Prote
 policy. `FetchImage` reads the image as the product's field it is:
 
 ```csharp
-// samples/Shopping/Shopping.Domain/Security/ProtectedProductRepository.cs
+// samples/WdcStore/WdcStore.Domain/Security/ProtectedProductRepository.cs
 public async Task<byte[]?> FetchImage(long productId, CancellationToken cancellationToken = default)
 {
     var product = await FetchById(productId, new Product { Image = Mark.Bytes }, cancellationToken)
@@ -253,7 +253,7 @@ Test through the repositories a session gets, and assert on the store:
   name, rows as groups, fields per row, masks, writes, declaration errors.
 - **Protected repositories on a database.** `tests/Wdc.Persistence.Tests/DataPolicyRepositoryTests.cs` covers reads,
   reach, and the children of an insert, an update and a delete.
-- **The application.** `Shopping.Presentation.Tests/SecurityTestsBase.cs` and `ErrataTestsBase.cs` log in as demo
+- **The application.** `WdcStore.Presentation.Tests/SecurityTestsBase.cs` and `ErrataTestsBase.cs` log in as demo
   users and try what each role may and may not do. Each runs in process and through the HTTP server, so the rules are
   shown to hold over the wire too.
 
@@ -279,4 +279,4 @@ Cover, for each rule:
 - [Persistence](../concepts/persistence.md): writes in cascade and the cascade guard.
 - [Transactions](../concepts/transactions.md): the transaction the rules run in.
 - [Remote](../concepts/remote.md): the same rules behind REST routes.
-- [The Shopping sample](../samples/shopping.md)
+- [The WdcStore sample](../samples/wdc-store.md)

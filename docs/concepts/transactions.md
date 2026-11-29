@@ -97,7 +97,7 @@ the response comes from `Run`. The base class says whether a transaction is open
 | `Delete` | `ResourceDelete<T>` (DELETE, idempotent) | `Run` opens a `Required` one around `Delete`. |
 
 ```csharp
-public sealed class AmendmentCreate(ShoppingRepositories repositories, PurchaseAmendment errata)
+public sealed class AmendmentCreate(StoreRepositories repositories, PurchaseAmendment errata)
     : ResourceCreate<bool>(repositories.Transactions)
 {
     protected override Task<bool> Create(CancellationToken cancellationToken) =>
