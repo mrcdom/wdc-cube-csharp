@@ -47,10 +47,32 @@ XML
 cat > "$work/Program.cs" <<'CS'
 using Wdc.Cube;
 using Wdc.Cube.Testing;
+using Wdc.Domain;
+using Wdc.Generators;
+using Wdc.Persistence;
 
 var dispatcher = new ManualDispatcher();
 var place = Place.Root.Child<CubeApplication>("check", _ => throw new NotSupportedException());
-Console.WriteLine(place.PathName == "check" && dispatcher.PendingCount == 0 ? "packages ok" : "unexpected");
+
+// The generator, taken from its package: the model, the criteria and the mapping exist only if it ran.
+var generated = Item.Model.Fields.Count == 2 && new ItemCriteria().Criterions.Count == 1 && ItemRepository.Mapping.Model == Item.Model;
+Console.WriteLine(place.PathName == "check" && dispatcher.PendingCount == 0 && generated ? "packages ok" : "unexpected");
+
+[Entity]
+public sealed partial class Item
+{
+    public long? Id { get; set; }
+
+    public string? Name { get; set; }
+}
+
+public sealed partial class ItemCriteria : Criteria<ItemCriteria, Item>
+{
+    public partial TextCriterion<ItemCriteria> Name { get; }
+}
+
+[SqlTable(typeof(Item), "item", "it")]
+public sealed partial class ItemRepository(Database database) : SqlRepository<Item, ItemCriteria, long>(database, Mapping);
 CS
 
 dotnet run --project "$work/Check.csproj"

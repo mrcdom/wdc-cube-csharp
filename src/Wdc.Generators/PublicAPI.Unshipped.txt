@@ -1,0 +1,43 @@
+#nullable enable
+Wdc.Generators.CollectionAttribute
+Wdc.Generators.CollectionAttribute.CascadeDelete.get -> bool
+Wdc.Generators.CollectionAttribute.CascadeDelete.set -> void
+Wdc.Generators.CollectionAttribute.CollectionAttribute(string! property, string! column) -> void
+Wdc.Generators.CollectionAttribute.Column.get -> string!
+Wdc.Generators.CollectionAttribute.Property.get -> string!
+Wdc.Generators.CollectionAttribute.Repository.get -> System.Type?
+Wdc.Generators.CollectionAttribute.Repository.set -> void
+Wdc.Generators.ColumnAttribute
+Wdc.Generators.ColumnAttribute.Column.get -> string!
+Wdc.Generators.ColumnAttribute.ColumnAttribute(string! property, string! column) -> void
+Wdc.Generators.ColumnAttribute.Property.get -> string!
+Wdc.Generators.CriterionAttribute
+Wdc.Generators.CriterionAttribute.Column.get -> string!
+Wdc.Generators.CriterionAttribute.Criterion.get -> string!
+Wdc.Generators.CriterionAttribute.CriterionAttribute(string! criterion, string! column) -> void
+Wdc.Generators.EntityAttribute
+Wdc.Generators.EntityAttribute.Criteria.get -> System.Type?
+Wdc.Generators.EntityAttribute.Criteria.set -> void
+Wdc.Generators.EntityAttribute.EntityAttribute() -> void
+Wdc.Generators.EntityAttribute.Ignore.get -> string![]!
+Wdc.Generators.EntityAttribute.Ignore.set -> void
+Wdc.Generators.EntityAttribute.Key.get -> string?
+Wdc.Generators.EntityAttribute.Key.set -> void
+Wdc.Generators.EntityAttribute.OutOfDefaultProjection.get -> string![]!
+Wdc.Generators.EntityAttribute.OutOfDefaultProjection.set -> void
+Wdc.Generators.EntityShapeAttribute
+Wdc.Generators.EntityShapeAttribute.EntityShapeAttribute(params string![]! fields) -> void
+Wdc.Generators.EntityShapeAttribute.Fields.get -> string![]!
+Wdc.Generators.ReferenceAttribute
+Wdc.Generators.ReferenceAttribute.Column.get -> string!
+Wdc.Generators.ReferenceAttribute.Property.get -> string!
+Wdc.Generators.ReferenceAttribute.ReferenceAttribute(string! property, string! column) -> void
+Wdc.Generators.ReferenceAttribute.Repository.get -> System.Type?
+Wdc.Generators.ReferenceAttribute.Repository.set -> void
+Wdc.Generators.SqlTableAttribute
+Wdc.Generators.SqlTableAttribute.Alias.get -> string!
+Wdc.Generators.SqlTableAttribute.Entity.get -> System.Type!
+Wdc.Generators.SqlTableAttribute.GeneratedKey.get -> bool
+Wdc.Generators.SqlTableAttribute.GeneratedKey.set -> void
+Wdc.Generators.SqlTableAttribute.SqlTableAttribute(System.Type! entity, string! table, string! alias) -> void
+Wdc.Generators.SqlTableAttribute.Table.get -> string!

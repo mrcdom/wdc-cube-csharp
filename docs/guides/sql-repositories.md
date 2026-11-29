@@ -10,6 +10,9 @@ The examples come from the WdcStore sample: the domain in `samples/WdcStore/WdcS
 schema in `samples/WdcStore/WdcStore.Persistence`. The framework's own contract tests are in
 `tests/Wdc.Persistence.Tests/RepositoryContractTests.cs`.
 
+The model, the criteria and the mapping below can also be [generated](code-generation.md); this guide writes them by
+hand, which shows what each one says.
+
 ## Projects and packages
 
 | Layer | References | Contains |
@@ -412,6 +415,7 @@ await repositories.Transactions.Required(async _ =>
 
 ## See also
 
+- [Code generation](code-generation.md): the model, criteria and mapping from the classes.
 - [Persistence](../concepts/persistence.md): reads in one statement, writes in cascade, dialects, the cascade guard.
 - [Domain](../concepts/domain.md): models, projections, criteria and the repository contract.
 - [Transactions](../concepts/transactions.md): propagations, rollback rules, detached transactions.
