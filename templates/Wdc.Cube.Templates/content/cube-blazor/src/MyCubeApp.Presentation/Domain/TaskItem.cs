@@ -1,3 +1,5 @@
+// Generated from generate.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace MyCubeApp.Domain;
@@ -5,11 +7,10 @@ namespace MyCubeApp.Domain;
 /// <summary>A task to do.</summary>
 public sealed class TaskItem : IKeyedEntity
 {
-    /// <summary>Its fields, as the repositories read and write them: no reflection involved.</summary>
     public static readonly EntityModel<TaskItem> Model = EntityModel.For(() => new TaskItem())
-        .Key(ValueKinds.Int64, "id", t => t.Id, (t, v) => t.Id = v)
-        .Field(ValueKinds.String, "title", t => t.Title, (t, v) => t.Title = v)
-        .Field(ValueKinds.Boolean, "done", t => t.Done, (t, v) => t.Done = v)
+        .Key(ValueKinds.Int64, "id", i => i.Id, (i, value) => i.Id = value)
+        .Field(ValueKinds.String, "title", i => i.Title, (i, value) => i.Title = value)
+        .Field(ValueKinds.Boolean, "done", i => i.Done, (i, value) => i.Done = value)
         .Build();
 
     public long? Id { get; set; }
@@ -19,4 +20,7 @@ public sealed class TaskItem : IKeyedEntity
     public bool? Done { get; set; }
 
     object? IKeyedEntity.Key => Id;
+
+    // <custom-code>
+    // </custom-code>
 }

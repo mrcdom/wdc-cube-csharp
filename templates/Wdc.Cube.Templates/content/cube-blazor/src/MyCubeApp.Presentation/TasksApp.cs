@@ -17,7 +17,7 @@ public sealed class TasksApp : ApplicationPresenter<RootScope>
 
     public static Message UnexpectedError { get; } = new("app.unexpectedError");
 
-    public TasksApp(HistoryManager history, ITaskRepository tasks, PresentationDispatcher? dispatcher = null,
+    public TasksApp(HistoryManager history, ITaskItemRepository tasks, PresentationDispatcher? dispatcher = null,
         ILogger? logger = null)
         : base(new RootScope(), history, AllPlaces, logger, dispatcher)
     {
@@ -25,7 +25,7 @@ public sealed class TasksApp : ApplicationPresenter<RootScope>
         Tasks = tasks;
     }
 
-    public ITaskRepository Tasks { get; }
+    public ITaskItemRepository Tasks { get; }
 
     /// <summary>Starts from the address; an empty one shows the list.</summary>
     public Task Start() => InvokeAsync(async () =>

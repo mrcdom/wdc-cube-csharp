@@ -16,7 +16,7 @@ public sealed class TestDatabase : IAsyncDisposable
 
     private TestDatabase(TaskStore store) => _store = store;
 
-    public ITaskRepository Tasks => _store.Tasks;
+    public ITaskItemRepository Tasks => _store.Tasks;
 
     public static async Task<TestDatabase> Create()
     {

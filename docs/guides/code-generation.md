@@ -60,7 +60,8 @@ For each entity:
 
 [The store sample](../../samples/WdcStore) is generated this way: read its
 [description](../../samples/WdcStore/WdcStore.Generators/StoreModel.cs) beside a
-[generated repository](../../samples/WdcStore/WdcStore.Persistence/PurchaseRepository.cs).
+[generated repository](../../samples/WdcStore/WdcStore.Persistence/PurchaseRepository.cs). A project made by
+`dotnet new cube-blazor` too, from a script with one entity (`generate.cs`, run with `dotnet run generate.cs`).
 
 ## Code written by hand
 

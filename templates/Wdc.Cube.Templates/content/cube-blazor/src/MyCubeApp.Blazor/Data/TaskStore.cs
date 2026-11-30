@@ -19,12 +19,12 @@ public sealed class TaskStore : IAsyncDisposable
     {
         _dataSource = dataSource;
         Database = database;
-        Tasks = new TaskRepository(database);
+        Tasks = new TaskItemRepository(database);
     }
 
     public Database Database { get; }
 
-    public ITaskRepository Tasks { get; }
+    public ITaskItemRepository Tasks { get; }
 
     /// <param name="connectionString">An Npgsql connection string.</param>
     /// <param name="schema">Letters, digits and underscores: it goes into the DDL as it is.</param>

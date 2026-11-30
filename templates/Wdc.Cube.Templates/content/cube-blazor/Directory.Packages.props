@@ -10,6 +10,7 @@
     <PackageVersion Include="Wdc.Cube.Blazor" Version="$(WdcVersion)" />
     <PackageVersion Include="Wdc.Cube.Testing" Version="$(WdcVersion)" />
     <PackageVersion Include="Wdc.Domain" Version="$(WdcVersion)" />
+    <PackageVersion Include="Wdc.Generators" Version="$(WdcVersion)" />
     <PackageVersion Include="Wdc.Persistence.PostgreSql" Version="$(WdcVersion)" />
     <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />

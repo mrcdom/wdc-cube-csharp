@@ -95,7 +95,7 @@ public sealed class TaskListPresenter : CubePresenter<TasksApp, TaskListScope>
     /// </summary>
     private async Task LoadTasks()
     {
-        var tasks = await App.Tasks.Fetch(new TaskCriteria().WithOrderBy(TaskOrderBy.OldestFirst));
+        var tasks = await App.Tasks.Fetch(new TaskItemCriteria().WithOrderBy(TaskItemOrderBy.OldestFirst));
         var ids = tasks.Select(t => t.Id!.Value).ToHashSet();
         foreach (var gone in _rows.Keys.Where(id => !ids.Contains(id)).ToList())
         {

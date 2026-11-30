@@ -46,6 +46,14 @@ check() {
     dotnet new cube-blazor --debug:custom-hive "$hive" -n "$2" -o "$app" --Framework "$1"
     cp "$work/nuget.config" "$app/nuget.config"
     dotnet build "$app/$2.slnx"
+    # The generated files are those the description writes: running it changes nothing.
+    local written
+    written="$(cd "$app" && dotnet run generate.cs)"
+    if [ -n "$written" ]; then
+        echo "check-template: generate.cs changed files of the template:" >&2
+        echo "$written" >&2
+        exit 1
+    fi
     if [ "${3:-}" = format ]; then
         dotnet format "$app/$2.slnx" --verify-no-changes --no-restore
     fi
