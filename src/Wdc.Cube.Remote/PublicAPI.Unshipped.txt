@@ -3,7 +3,7 @@ Wdc.Cube.Remote.FormWriter
 Wdc.Cube.Remote.FormWriter.Boolean(string! name, bool value) -> Wdc.Cube.Remote.FormWriter!
 Wdc.Cube.Remote.FormWriter.Decimal(string! name, decimal value) -> Wdc.Cube.Remote.FormWriter!
 Wdc.Cube.Remote.FormWriter.Double(string! name, double value) -> Wdc.Cube.Remote.FormWriter!
-Wdc.Cube.Remote.FormWriter.FormWriter(System.Func<string!, string!>? cipher = null) -> void
+Wdc.Cube.Remote.FormWriter.FormWriter() -> void
 Wdc.Cube.Remote.FormWriter.Int32(string! name, int value) -> Wdc.Cube.Remote.FormWriter!
 Wdc.Cube.Remote.FormWriter.Int64(string! name, long value) -> Wdc.Cube.Remote.FormWriter!
 Wdc.Cube.Remote.FormWriter.Secret(string! name, string? value) -> Wdc.Cube.Remote.FormWriter!
@@ -136,3 +136,8 @@ override Wdc.Cube.Remote.BrowserScopeWire.Write(Wdc.Cube.Remote.BrowserScope! sc
 static Wdc.Cube.Remote.BrowserAlert.operator !=(Wdc.Cube.Remote.BrowserAlert? left, Wdc.Cube.Remote.BrowserAlert? right) -> bool
 static Wdc.Cube.Remote.BrowserAlert.operator ==(Wdc.Cube.Remote.BrowserAlert? left, Wdc.Cube.Remote.BrowserAlert? right) -> bool
 static Wdc.Cube.Remote.RemoteProtocol.Versions.get -> System.Collections.Generic.IReadOnlyList<int>!
+Wdc.Cube.Remote.FormSecret
+Wdc.Cube.Remote.FormSecret.FormSecret(string! text) -> void
+Wdc.Cube.Remote.FormSecret.Text.get -> string!
+const Wdc.Cube.Remote.RemoteProtocol.InvalidSessionClose = 4001 -> int
+override Wdc.Cube.Remote.FormSecret.ToString() -> string!

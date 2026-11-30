@@ -16,6 +16,11 @@ public static class RemoteProtocol
     /// <summary>The <c>error</c> of the answer to a client whose version the host does not speak.</summary>
     public const string Unsupported = "unsupported-protocol";
 
+    /// <summary>
+    /// The close status of a socket whose session id the host did not make: the page must start over, with a new id.
+    /// </summary>
+    public const int InvalidSessionClose = 4001;
+
     /// <summary>The cookie the page gets its session id in.</summary>
     public const string SessionCookie = "app_id";
 

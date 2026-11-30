@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace Wdc.Cube.Remote.Server.Tests.App;
+namespace Wdc.Cube.Remote.Conformance;
 
 /// <summary>
 /// The application the shared host fixtures run against, and a place of its own (<c>other</c>) to try addresses on.

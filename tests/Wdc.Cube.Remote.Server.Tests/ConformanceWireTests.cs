@@ -1,16 +1,14 @@
-using System.Runtime.CompilerServices;
+using Wdc.Cube.Remote.Conformance;
 
 namespace Wdc.Cube.Remote.Server.Tests;
 
 /// <summary>The wires of the conformance application are those its description writes.</summary>
 public sealed class ConformanceWireTests
 {
-    private static string Folder([CallerFilePath] string here = "") => Path.GetDirectoryName(here)!;
-
     [Fact]
     public void TheWires_AreInStepWithTheDescription()
     {
-        var layout = ConformanceScopes.Layout(Folder());
+        var layout = ConformanceScopes.Layout();
         if (Environment.GetEnvironmentVariable("WDC_REGENERATE") == "1")
         {
             ConformanceScopes.Describe().Write(layout);

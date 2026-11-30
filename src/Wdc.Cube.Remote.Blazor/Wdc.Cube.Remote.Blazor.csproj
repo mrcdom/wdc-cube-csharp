@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- The client of remote views in the browser (Blazor WebAssembly): the host runs the presenters, this draws their
+       scopes with the application's Blazor views and sends their actions back as events. -->
+  <PropertyGroup>
+    <Description>Cube remote views client for Blazor WebAssembly: the scopes of a remote host drawn by the application's Blazor views (bridge protocol, compatible with the Kotlin version).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Wdc.Cube.Remote/Wdc.Cube.Remote.csproj" />
+    <ProjectReference Include="../Wdc.Cube.Blazor/Wdc.Cube.Blazor.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wdc.Cube.Remote.Blazor.Tests" />
+    <InternalsVisibleTo Include="Wdc.Cube.Remote.Server.Tests" />
+  </ItemGroup>
+</Project>
