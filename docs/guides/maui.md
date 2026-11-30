@@ -9,7 +9,8 @@ presentation is the same project a Blazor or Avalonia host draws; only the host 
 - `ScopeViewCatalog`, which says which component draws each scope type.
 
 With no address bar, the history is a `MemoryHistoryManager`, which still gives the application Back, Forward and deep
-links. For the reasons behind the pieces, see [Update cycle](../concepts/update-cycle.md),
+links. This guide follows `samples/WdcStore/WdcStore.Maui`, the WdcStore app on Android and iOS, talking to
+`WdcStore.Server` over HTTP. For the reasons behind the pieces, see [Update cycle](../concepts/update-cycle.md),
 [Dispatcher](../concepts/dispatcher.md) and [History](../concepts/history.md).
 
 ## 1. The project
@@ -40,35 +41,28 @@ MauiReactor 4 is built for MAUI 10 and runs on MAUI 11 unchanged; an app on .NET
 
 ## 2. Compose the application
 
-The application presenter is built with two host-specific arguments: MAUI's dispatcher and an in-memory history. The
-page that hosts the application builds it on its first render, when MAUI's application and dispatcher exist:
+The application presenter is built with two host-specific arguments: MAUI's dispatcher and an in-memory history. It is
+built on first use, when MAUI's application and its dispatcher exist:
 
 ```csharp
-public static class MauiProgram
-{
-    public static MauiApp CreateMauiApp()
-    {
-        var builder = MauiApp.CreateBuilder();
-        builder.UseMauiReactorApp<MainPage>();
-        return builder.Build();
-    }
-}
+// samples/WdcStore/WdcStore.Maui/StoreApp.cs
+public static MemoryHistoryManager History { get; } = new();
 
-public sealed class MainPage : Component
+public static RootPresenter Presenter
 {
-    private static readonly ScopeViewCatalog Views = ViewCatalog.Create();
-    private static RootPresenter? s_presenter;
-
-    public override VisualNode Render()
+    get
     {
         if (s_presenter is null)
         {
+            var http = new HttpClient { BaseAddress = ServerAddress, Timeout = TimeSpan.FromSeconds(30) };
+            var client = new StoreClient(http);
             var dispatcher = MauiPresentation.CreateDispatcher(Microsoft.Maui.Controls.Application.Current!.Dispatcher);
-            s_presenter = new RootPresenter(new MemoryHistoryManager(), service, dispatcher);
-            _ = s_presenter.Start(); // the first navigation
+            s_presenter = new RootPresenter(History, client.Repositories, new SecureSessionStore(),
+                dispatcher: dispatcher, logger: new DeviceLog("WdcStore"), authentication: client.Authentication);
+            _ = s_presenter.Start();
         }
 
-        return new ContentPage { Views.Render(s_presenter.Scope) };
+        return s_presenter;
     }
 }
 ```
@@ -76,7 +70,40 @@ public sealed class MainPage : Component
 - `MauiPresentation.CreateDispatcher` posts to MAUI's dispatcher. Presenters, flushes and views share the UI thread,
   and an `await` in a presenter comes back to it through MAUI's synchronization context. Do not use
   `ConfigureAwait(false)` in presentation code.
-- `MemoryHistoryManager(address)` starts at `address`: empty for the default face, or a deep link.
+- The session store is the device's secure storage (`SecureStorage`: Keychain on iOS, Keystore on Android), so the app
+  reopens signed in.
+- The logger writes to the device's log (logcat, the system log): a failed action is reported there.
+
+The only page draws the application's scope; the navigation is the application's, not MAUI's:
+
+```csharp
+// samples/WdcStore/WdcStore.Maui/MainPage.cs
+public sealed class MainPage : Component
+{
+    private static readonly ScopeViewCatalog s_views = ViewCatalog.Create();
+
+    public override VisualNode Render() => new ContentPage
+    {
+        s_views.Render(StoreApp.Presenter.Scope),
+    }
+    .BackgroundColor(StoreTokens.Bg);
+}
+```
+
+```csharp
+// samples/WdcStore/WdcStore.Maui/MauiProgram.cs
+builder.UseMauiReactorApp<MainPage>(unhandledExceptionAction: e => Console.Error.WriteLine($"WdcStore: a view failed to draw: {e.ExceptionObject}"));
+builder.ConfigureLifecycleEvents(events =>
+{
+#if ANDROID
+    events.AddAndroid(android => android.OnBackPressed(_ => StoreApp.History.GoBack()));
+#endif
+});
+```
+
+- MauiReactor catches an exception thrown while drawing and leaves the screen as it was; the handler says why.
+- The system's Back on Android walks the history; `GoBack()` returns `false` with nothing behind, and Android does
+  what it does (closes the app).
 
 ## 3. The catalog
 
@@ -119,9 +146,40 @@ public sealed class CartView : ScopeComponent<CartScope>
   `OnActionFailure`, as on every host.
 - **Children:** `Slot(scope)` draws a child scope with its view (nothing for `null`); `Item(scope)` draws a row of a
   list. A child redraws on its own: a change to a child does not redraw the parent.
-- **No state of its own.** MauiReactor builds a new component object at each render of the parent, reuses a
+- **No state in fields.** MauiReactor builds a new component object at each render of the parent, reuses a
   component when its slot receives another scope, and a `CollectionView` recycles its cells. The component follows the
-  scope it draws now, so all of that is correct as long as the view keeps nothing outside the scope.
+  scope it draws now; what only the view knows goes in its local state (below).
+- **Names.** MauiReactor's `Component` has a factory method per control (`Stepper()`, `Entry()`, `Tab()`...). A helper
+  of yours with one of those names, imported with `using static`, loses to the inherited method: give it another name.
+
+### State only the view knows
+
+The text being typed before it is sent, a quantity picked, the tab chosen: none of it belongs to the presenter.
+`ScopeComponent<TScope, TLocal>` keeps it in `Local`, for as long as the view draws the same scope; another scope
+starts it anew. `UpdateLocal` changes it and redraws:
+
+```csharp
+// samples/WdcStore/WdcStore.Maui/Views/ProductView.cs
+public sealed class ProductView : ScopeComponent<ProductScope, ProductView.Chosen>
+{
+    public sealed class Chosen
+    {
+        public int Quantity { get; set; } = 1;
+    }
+
+    protected override VisualNode Draw() => Card(
+        // ...
+        QuantityPicker(Local.Quantity,
+            () => UpdateLocal(c => c.Quantity = Math.Max(1, c.Quantity - 1)),
+            () => UpdateLocal(c => c.Quantity++),
+            "quantity"),
+        Primary("🛒 " + T(MessageKeys.ProductAddToCart), () => _ = Scope.OnAddToCart(Local.Quantity)));
+}
+```
+
+Text being typed is written to `Local` as it changes (`OnTextChanged(text => Local.UserName = text)`), with no redraw,
+and sent on the action (`LoginView`). Text the presenter follows as it is typed goes to the scope instead
+(`AmendView`: `OnTextChanged(text => _ = Scope.OnChangeReason(text))`).
 
 ### Lists
 
@@ -166,9 +224,19 @@ Assert.Equal("$10.00", host!.Find<Microsoft.Maui.Controls.Label>("total").Text);
 ```
 
 `tests/Wdc.Cube.Maui.Tests` uses this setup. What only the device shows (layout, gestures, the system's Back) is
-checked on an emulator or simulator.
+checked on an emulator or simulator. There, an `AutomationId` is the view's `resource-id` on Android
+(`<package>:id/<AutomationId>`), which `adb shell uiautomator dump` lists.
 
-## 6. Trimming
+## 6. The server from Android
+
+Recent Android versions keep apps off the local network without a permission of their own, the emulator's
+`10.0.2.2` (the machine) included: a connection there just times out. In development, point the app at
+`http://localhost:<port>` and forward the device's port to the machine with `adb reverse tcp:<port> tcp:<port>`.
+Plain HTTP needs a network security configuration that allows it for `localhost` only
+(`Platforms/Android/Resources/xml/network_security_config.xml`); iOS allows it to the local network with
+`NSAllowsLocalNetworking` in `Info.plist`.
+
+## 7. Trimming
 
 The package is marked trimmable and AOT compatible, and MauiReactor builds with no trimming warnings: an iOS app
 published with `TrimMode=full` gives none. See [Trimming and AOT](trimming-and-aot.md).

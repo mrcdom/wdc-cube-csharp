@@ -2,8 +2,8 @@
 #:property TargetFrameworks=net11.0
 #:property PublishAot=false
 
-// Writes what the WdcStore sample generates from its sources: the design tokens (Design/tokens.json) for the web views
-// and for Avalonia; the keys, typed messages and languages of the catalogs (WdcStore.I18n/Catalog); and the entities,
+// Writes what the WdcStore sample generates from its sources: the design tokens (Design/tokens.json) for the web views,
+// Avalonia and MAUI; the keys, typed messages and languages of the catalogs (WdcStore.I18n/Catalog); and the entities,
 // criteria and repositories described in WdcStore.Generators/StoreModel.cs; and the wires of the scopes described in
 // WdcStore.Generators/StoreScopes.cs. Run it after editing a source, from this folder:
 //     dotnet build generate.cs && dotnet run --no-build generate.cs
@@ -20,6 +20,7 @@ foreach (var path in StoreModel.Describe().Write(StoreModel.Layout(here))
 var tokens = File.ReadAllText(Path.Combine(here, "Design", "tokens.json"));
 Write(Path.Combine(here, "WdcStore.Blazor.Views", "wwwroot", "tokens.css"), DesignTokens.Css(tokens));
 Write(Path.Combine(here, "WdcStore.Avalonia", "Tokens.axaml"), DesignTokens.Axaml(tokens));
+Write(Path.Combine(here, "WdcStore.Maui", "StoreTokens.cs"), DesignTokens.CSharp(tokens, "WdcStore.Maui"));
 
 var i18n = Path.Combine(here, "WdcStore.I18n");
 var catalogs = Directory.GetFiles(Path.Combine(i18n, "Catalog"), "messages.*.json")

@@ -1,5 +1,9 @@
 #nullable enable
 Wdc.Cube.Maui.MauiPresentation
+Wdc.Cube.Maui.ScopeComponent<TScope, TLocal>
+Wdc.Cube.Maui.ScopeComponent<TScope, TLocal>.Local.get -> TLocal!
+Wdc.Cube.Maui.ScopeComponent<TScope, TLocal>.ScopeComponent() -> void
+Wdc.Cube.Maui.ScopeComponent<TScope, TLocal>.UpdateLocal(System.Action<TLocal!>! change) -> void
 Wdc.Cube.Maui.ScopeComponent<TScope>
 Wdc.Cube.Maui.ScopeComponent<TScope>.Item(Wdc.Cube.Scope! scope) -> MauiReactor.VisualNode!
 Wdc.Cube.Maui.ScopeComponent<TScope>.Scope.get -> TScope!

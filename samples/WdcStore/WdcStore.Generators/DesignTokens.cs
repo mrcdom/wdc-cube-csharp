@@ -5,8 +5,8 @@ using System.Text.Json;
 namespace WdcStore.Generators;
 
 /// <summary>
-/// The design tokens (<c>Design/tokens.json</c>, in the W3C format) as CSS custom properties for the web views and as
-/// a resource dictionary for Avalonia.
+/// The design tokens (<c>Design/tokens.json</c>, in the W3C format) as CSS custom properties for the web views, as
+/// a resource dictionary for Avalonia, and as C# constants for the MAUI views.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -15,7 +15,10 @@ namespace WdcStore.Generators;
 /// <item>Dimensions: <c>--space-sm</c>, <c>--radius-md</c>, <c>--font-size-lg</c> in CSS; <c>SpaceSm</c> and
 /// <c>FontSizeLg</c> (<c>x:Double</c>) and <c>RadiusMd</c> (<c>CornerRadius</c>) in Avalonia.</item>
 /// <item>Font weights: <c>--font-weight-semibold</c> in CSS, <c>FontWeightSemibold</c> in Avalonia. The font family
-/// is CSS only: Avalonia keeps its theme's.</item>
+/// is CSS only: Avalonia and MAUI keep the platform's.</item>
+/// <item>MAUI: a static class <c>StoreTokens</c> with a <c>Color</c> per color (<c>PrimaryContainer</c>) and a
+/// <c>double</c> per dimension (<c>SpaceSm</c>, <c>RadiusMd</c>, <c>FontSizeLg</c>); a font weight is an <c>int</c>
+/// (<c>FontWeightSemibold</c>), since MAUI only knows bold or not.</item>
 /// </list>
 /// </remarks>
 public static class DesignTokens
@@ -60,6 +63,40 @@ public static class DesignTokens
         }
 
         return xaml.Append("</ResourceDictionary>\n").ToString();
+    }
+
+    public static string CSharp(string tokensJson, string ns)
+    {
+        var code = new StringBuilder();
+        code.Append("// ").Append(Header).Append("\n\n")
+            .Append("using Microsoft.Maui.Graphics;\n\n")
+            .Append("namespace ").Append(ns).Append(";\n\n")
+            .Append("/// <summary>The design tokens of the WdcStore sample (Design/tokens.json).</summary>\n")
+            .Append("public static class StoreTokens\n{\n");
+        string? previousGroup = null;
+        foreach (var (group, name, value) in Read(tokensJson))
+        {
+            var key = group == "color" ? Pascal(name) : Pascal(group) + Pascal(name);
+            var line = group switch
+            {
+                "color" => $"public static readonly Color {key} = Color.FromRgba(\"{value.GetString()}\");",
+                "fontWeight" => $"public const int {key} = {value.GetInt32().ToString(CultureInfo.InvariantCulture)};",
+                "fontFamily" => null,
+                _ => $"public const double {key} = {Pixels(value)};",
+            };
+            if (line is not null)
+            {
+                if (previousGroup is not null && previousGroup != group)
+                {
+                    code.Append('\n'); // a blank line between groups
+                }
+
+                code.Append("    ").Append(line).Append('\n');
+                previousGroup = group;
+            }
+        }
+
+        return code.Append("}\n").ToString();
     }
 
     /// <summary>Every token, in the order of the source: its group, its name and its value.</summary>

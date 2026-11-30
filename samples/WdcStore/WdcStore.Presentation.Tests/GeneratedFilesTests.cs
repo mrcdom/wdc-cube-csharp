@@ -20,6 +20,7 @@ public sealed class GeneratedFilesTests
 
         AssertInStep(Path.Combine("WdcStore.Blazor.Views", "wwwroot", "tokens.css"), DesignTokens.Css(tokens));
         AssertInStep(Path.Combine("WdcStore.Avalonia", "Tokens.axaml"), DesignTokens.Axaml(tokens));
+        AssertInStep(Path.Combine("WdcStore.Maui", "StoreTokens.cs"), DesignTokens.CSharp(tokens, "WdcStore.Maui"));
     }
 
     [Fact]
