@@ -59,7 +59,7 @@ jobs:
       - run: dotnet build "$APP" -f net11.0-android $TRIMMING -p:AndroidSdkDirectory="$ANDROID_HOME"
 
   ios:
-    runs-on: macos-latest
+    runs-on: xcode-27 # the iOS SDK of .NET 11 needs Xcode 27, which macos-latest does not have
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
