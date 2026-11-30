@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.JSInterop;
 using Wdc.Cube.Blazor;
+using WdcStore.Blazor.Local;
 using WdcStore.Blazor.Views;
 using WdcStore.Client;
 using WdcStore.I18n;

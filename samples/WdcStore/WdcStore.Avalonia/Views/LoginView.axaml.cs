@@ -1,6 +1,7 @@
 using Avalonia.Interactivity;
 using Wdc.Cube.Avalonia;
 using WdcStore.Presentation.Modules.Login;
+using WdcStore.Scopes.Login;
 
 namespace WdcStore.Avalonia.Views;
 

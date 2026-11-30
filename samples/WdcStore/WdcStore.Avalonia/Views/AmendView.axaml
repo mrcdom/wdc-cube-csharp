@@ -2,7 +2,7 @@
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:cube="using:Wdc.Cube.Avalonia"
                 xmlns:wdc="using:Wdc.Cube"
-                xmlns:m="using:WdcStore.Presentation.Modules.Home.Admin.Amend"
+                xmlns:m="using:WdcStore.Scopes.Home.Admin.Amend"
                 xmlns:v="using:WdcStore.Avalonia.Views"
                 x:Class="WdcStore.Avalonia.Views.AmendView"
                 x:DataType="m:AmendScope">

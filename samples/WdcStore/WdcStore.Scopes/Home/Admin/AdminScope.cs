@@ -1,9 +1,9 @@
 using Wdc.Cube;
 
-namespace WdcStore.Presentation.Modules.Home.Admin;
+namespace WdcStore.Scopes.Home.Admin;
 
 /// <summary>A purchase in the administration's list: whose, when, what, how much, and whether it was corrected.</summary>
-public sealed record AdminPurchaseRow(long Id, Message NumberLabel, string CustomerLabel, Message? DateLabel, string ItemsLabel,
+public sealed record AdminPurchaseRow(long Id, Message? NumberLabel, string CustomerLabel, Message? DateLabel, string ItemsLabel,
     string TotalLabel, bool Corrected);
 
 public sealed class AdminScope : Scope

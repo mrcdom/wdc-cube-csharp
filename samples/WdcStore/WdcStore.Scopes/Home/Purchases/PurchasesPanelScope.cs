@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace WdcStore.Presentation.Modules.Home.Purchases;
+namespace WdcStore.Scopes.Home.Purchases;
 
 /// <summary>A purchase card: date, what was bought, total.</summary>
 public sealed record PurchaseCard(long Id, Message? DateLabel, string ItemsLabel, string TotalLabel);

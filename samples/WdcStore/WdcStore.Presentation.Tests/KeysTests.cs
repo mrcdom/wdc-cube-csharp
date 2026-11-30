@@ -1,6 +1,7 @@
 using System.Reflection;
 using Wdc.Cube;
 using WdcStore.Presentation.Modules;
+using WdcStore.Scopes;
 
 namespace WdcStore.Presentation.Tests;
 

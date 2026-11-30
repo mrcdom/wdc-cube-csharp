@@ -7,6 +7,7 @@ using WdcStore.Avalonia.Views;
 using WdcStore.Client;
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules;
+using WdcStore.Scopes;
 
 namespace WdcStore.Avalonia;
 

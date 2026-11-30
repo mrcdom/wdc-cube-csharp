@@ -1,5 +1,6 @@
 using WdcStore.Domain.Users;
 using WdcStore.Presentation.Modules.Login;
+using WdcStore.Scopes.Login;
 using static WdcStore.Presentation.Tests.Shown;
 
 namespace WdcStore.Presentation.Tests;

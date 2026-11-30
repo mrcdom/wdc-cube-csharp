@@ -1,6 +1,9 @@
 using Wdc.Domain;
 using WdcStore.Domain;
 using WdcStore.Domain.Products;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Products;
 
 namespace WdcStore.Presentation.Modules.Home.Products.Calls;
 

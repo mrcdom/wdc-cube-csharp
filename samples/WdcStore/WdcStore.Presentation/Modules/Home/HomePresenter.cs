@@ -8,6 +8,15 @@ using WdcStore.Presentation.Modules.Home.Products;
 using WdcStore.Presentation.Modules.Home.Purchases;
 using WdcStore.Presentation.Modules.Home.Receipt;
 using WdcStore.Presentation.Modules.Login;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Admin;
+using WdcStore.Scopes.Home.Cart;
+using WdcStore.Scopes.Home.ProductDetail;
+using WdcStore.Scopes.Home.Products;
+using WdcStore.Scopes.Home.Purchases;
+using WdcStore.Scopes.Home.Receipt;
+using WdcStore.Scopes.Login;
 
 namespace WdcStore.Presentation.Modules.Home;
 
@@ -49,11 +58,11 @@ public sealed class HomePresenter : CubePresenter<RootPresenter, HomeScope>
         if (initialization)
         {
             Scope.Greeting = Texts.HomeGreeting(name: subject.NickName);
-            Scope.OnOpenCart = Action(OnOpenCart);
-            Scope.OnExit = Action(OnExit);
-            Scope.OnHome = Action(OnHome);
+            Scope.OnOpenCart = Action(1, OnOpenCart);
+            Scope.OnExit = Action(3, OnExit);
+            Scope.OnHome = Action(4, OnHome);
             Scope.ShowAdmin = subject.Can(Admin.AdminPresenter.Permission);
-            Scope.OnOpenAdmin = Action(OnOpenAdmin);
+            Scope.OnOpenAdmin = Action(2, OnOpenAdmin);
 
             _products = new ProductsPanelPresenter(App, OpenProduct);
             _purchases = new PurchasesPanelPresenter(App, OpenReceipt);

@@ -1,6 +1,7 @@
 using Avalonia.Interactivity;
 using Wdc.Cube.Avalonia;
 using WdcStore.Presentation.Modules.Home;
+using WdcStore.Scopes.Home;
 
 namespace WdcStore.Avalonia.Views;
 

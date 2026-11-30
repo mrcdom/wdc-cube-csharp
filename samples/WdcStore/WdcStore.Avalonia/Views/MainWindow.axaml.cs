@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Wdc.Cube;
 using WdcStore.I18n;
 using WdcStore.Presentation.Modules;
+using WdcStore.Scopes;
 
 namespace WdcStore.Avalonia.Views;
 

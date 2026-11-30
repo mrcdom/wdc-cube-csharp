@@ -1,5 +1,7 @@
 using Wdc.Cube;
 using WdcStore.I18n;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
 
 namespace WdcStore.Presentation.Modules.Home;
 

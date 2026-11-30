@@ -6,7 +6,7 @@
     <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../WdcStore.Blazor.Views/WdcStore.Blazor.Views.csproj" />
+    <ProjectReference Include="../WdcStore.Blazor.Local/WdcStore.Blazor.Local.csproj" />
     <ProjectReference Include="../WdcStore.Client/WdcStore.Client.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
   </ItemGroup>

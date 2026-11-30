@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../WdcStore.Presentation/WdcStore.Presentation.csproj" />
+    <ProjectReference Include="../../../src/Wdc.Cube.Remote/Wdc.Cube.Remote.csproj" />
     <ProjectReference Include="../WdcStore.Persistence/WdcStore.Persistence.csproj" />
     <ProjectReference Include="../../../src/Wdc.Cube.Testing/Wdc.Cube.Testing.csproj" />
     <ProjectReference Include="../WdcStore.Server/WdcStore.Server.csproj" />

@@ -2,6 +2,7 @@
   <!-- WdcStore presentation: places, keys, presenters, scopes. No view technology, no database. -->
   <ItemGroup>
     <ProjectReference Include="../WdcStore.Domain/WdcStore.Domain.csproj" />
+    <ProjectReference Include="../WdcStore.Scopes/WdcStore.Scopes.csproj" />
     <ProjectReference Include="../WdcStore.I18n/WdcStore.I18n.csproj" />
     <ProjectReference Include="../../../src/Wdc.Cube/Wdc.Cube.csproj" />
     <ProjectReference Include="../../../src/Wdc.Cube.Codec/Wdc.Cube.Codec.csproj" />

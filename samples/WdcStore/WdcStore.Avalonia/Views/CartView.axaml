@@ -1,7 +1,7 @@
 <cube:ScopeView xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:cube="using:Wdc.Cube.Avalonia"
-                xmlns:m="using:WdcStore.Presentation.Modules.Home.Cart"
+                xmlns:m="using:WdcStore.Scopes.Home.Cart"
                 xmlns:v="using:WdcStore.Avalonia.Views"
                 x:Class="WdcStore.Avalonia.Views.CartView"
                 x:DataType="m:CartScope">

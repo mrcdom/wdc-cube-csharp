@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace WdcStore.Presentation.Modules.Home.Receipt;
+namespace WdcStore.Scopes.Home.Receipt;
 
 public sealed record ReceiptLine(string Description, int Quantity, string ValueLabel);
 

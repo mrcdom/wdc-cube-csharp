@@ -5,6 +5,10 @@ using WdcStore.I18n;
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home.Admin;
 using WdcStore.Presentation.Modules.Home.Admin.Amend.Calls;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Admin;
+using WdcStore.Scopes.Home.Admin.Amend;
 
 namespace WdcStore.Presentation.Modules.Home.Admin.Amend;
 
@@ -43,9 +47,9 @@ public sealed class AmendPresenter(RootPresenter app) : CubePresenter<RootPresen
 
         if (initialization)
         {
-            Scope.OnChangeReason = Action<string>(OnChangeReason);
-            Scope.OnConfirm = Action(OnConfirm);
-            Scope.OnBack = Action(OnBack);
+            Scope.OnChangeReason = Action(1, FormParam.Text("p.reason"), OnChangeReason);
+            Scope.OnConfirm = Action(2, OnConfirm);
+            Scope.OnBack = Action(3, OnBack);
         }
 
         if (purchaseId != _purchaseId)
@@ -88,7 +92,8 @@ public sealed class AmendPresenter(RootPresenter app) : CubePresenter<RootPresen
             NewQuantity = item.Amount ?? 0,
         };
         _prices[line.ItemId] = item.Price ?? 0;
-        line.OnChangeNewQuantity = Action<int>(quantity => OnChangeNewQuantity(line, quantity));
+        line.OnChangeNewQuantity = Action(1, FormParam.Int32("p.quantity"),
+            quantity => OnChangeNewQuantity(line, quantity), target: line);
         return line;
     }
 

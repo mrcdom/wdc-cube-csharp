@@ -1,7 +1,7 @@
 <cube:ScopeView xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:cube="using:Wdc.Cube.Avalonia"
-                xmlns:m="using:WdcStore.Presentation.Modules.Home.Admin.Amend"
+                xmlns:m="using:WdcStore.Scopes.Home.Admin.Amend"
                 x:Class="WdcStore.Avalonia.Views.AmendLineView"
                 x:DataType="m:AmendLineScope">
   <Border Classes="row">

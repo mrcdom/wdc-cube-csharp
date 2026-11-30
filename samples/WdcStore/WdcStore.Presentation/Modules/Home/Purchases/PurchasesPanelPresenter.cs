@@ -3,6 +3,9 @@ using WdcStore.Domain.Purchases;
 using WdcStore.I18n;
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home.Purchases.Calls;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Purchases;
 
 namespace WdcStore.Presentation.Modules.Home.Purchases;
 
@@ -22,9 +25,9 @@ public sealed class PurchasesPanelPresenter : Presenter<RootPresenter, Purchases
         : base(app, new PurchasesPanelScope())
     {
         _openReceipt = openReceipt;
-        Scope.OnOpenReceipt = Action<long>(OnOpenReceipt);
-        Scope.OnPrevious = Action(OnPrevious);
-        Scope.OnNext = Action(OnNext);
+        Scope.OnOpenReceipt = Action(1, FormParam.Int64("p.purchaseId"), OnOpenReceipt);
+        Scope.OnPrevious = Action(2, OnPrevious);
+        Scope.OnNext = Action(3, OnNext);
     }
 
     /// <summary>The page shown (1-based).</summary>
