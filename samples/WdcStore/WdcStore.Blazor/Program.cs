@@ -68,19 +68,7 @@ app.UseRequestLocalization(options =>
 app.UseAntiforgery();
 app.MapStaticAssets();
 
-// Product images: 200 with the PNG, 204 without an image, 404 for an unknown product.
-app.MapGet("/image/product/{productId:long}.png", async (long productId, StoreDatabase images) =>
-{
-    try
-    {
-        var image = await images.Repositories.Products.FetchImage(productId);
-        return image is null ? Results.NoContent() : Results.File(image, "image/png");
-    }
-    catch (KeyNotFoundException)
-    {
-        return Results.NotFound();
-    }
-});
+app.MapProductImages();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()

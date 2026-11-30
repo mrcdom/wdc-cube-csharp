@@ -142,6 +142,7 @@ scopes.Write(new WireLayout("Model.cs", "Shop.Presentation/Wire", "Shop.Presenta
   default when they do not come, unless `.Optional` (`WireType.Text.Optional` is a `string?`). A record the scope holds
   is described with `scopes.Value(name, namespace)` and used as `WireType.Value(name)`; lists hold texts, messages or
   values (`WireType.ListOf(...)`). A property left out stays on the host (a password).
+  No field may be named `Id`: on the wire it would clash with `id`, the view's own id.
 - **`View`, `Views`:** a child scope, or a `ScopeList<T>`, each drawn by a view of its own.
 - **`Action`:** the event the client sends, and the values of its form, in the order of the action's arguments.
 

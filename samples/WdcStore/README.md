@@ -21,6 +21,8 @@ already made (an errata, kept with who, when and why).
 | `WdcStore.Blazor.Tests` | The whole page on Blazor's renderer (bUnit) and the host in memory. |
 | `WdcStore.Server` | The backend over HTTP: repositories as REST routes, remote transactions, JWT login, images. |
 | `WdcStore.Client` | The repositories and the login through HTTP, for clients that run the presentation themselves. |
+| `WdcStore.Remote` | The host of remote views: the presenters here, one application per browser tab, and the page below. |
+| `WdcStore.Remote.Wasm` | The screens only, in WebAssembly: the scopes of `WdcStore.Remote` drawn by the same Blazor views. |
 | `WdcStore.Avalonia` | The desktop app: the same presentation drawn by Avalonia, talking to `WdcStore.Server`. |
 | `WdcStore.Avalonia.Tests` | The desktop app headless (clicks, typing, frame captures) against the server in memory. |
 
@@ -54,6 +56,17 @@ Addresses stay plain there: WebAssembly has no AES, so the sealed-address codec 
 
 In Development, the server also describes its API: the OpenAPI document at `/openapi/v1.json` and a page to read and
 try it at `/scalar` (sign in through `/api/auth/login` first, and paste the access token as the bearer token).
+
+### Remote views
+
+```bash
+cd samples/WdcStore/WdcStore.Remote
+dotnet run                     # Development, http://localhost:5210 (same database settings as above)
+```
+
+The presenters run on the server, and the browser only draws their scopes ([guide](../../docs/guides/remote-views.md)).
+The address is in the page's hash, signed by the host. Outside Development the host needs `Store:Remote:Key` (Base64, 32
+bytes), the same on every instance.
 
 ### Sealed addresses
 

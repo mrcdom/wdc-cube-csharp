@@ -91,8 +91,8 @@ jobs:
       - name: Start the compose setup
         working-directory: samples/WdcStore/docker
         run: |
-          printf 'WDC_STORE_DB_PASSWORD=%s\nWDC_STORE_JWT_KEY=%s\nWDC_STORE_HISTORY_KEY=%s\n' \
-            "$(openssl rand -hex 24)" "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" > .env
+          printf 'WDC_STORE_DB_PASSWORD=%s\nWDC_STORE_JWT_KEY=%s\nWDC_STORE_HISTORY_KEY=%s\nWDC_STORE_REMOTE_KEY=%s\n' \
+            "$(openssl rand -hex 24)" "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" > .env
           docker compose up -d --build --wait
 
       - name: Check it end to end

@@ -21,7 +21,7 @@ public sealed class ProductScopeWire : ScopeWire<ProductScope>
 
     public override void Write(ProductScope scope, ScopeWriter json)
     {
-        json.Int64("id", scope.Id);
+        json.Int64("productId", scope.ProductId);
         json.Text("name", scope.Name);
         json.Texts("descriptionItems", scope.DescriptionItems);
         json.Text("priceLabel", scope.PriceLabel);
@@ -31,7 +31,7 @@ public sealed class ProductScopeWire : ScopeWire<ProductScope>
 
     public override void Read(ProductScope scope, ScopeReader json)
     {
-        scope.Id = json.Int64("id") ?? 0;
+        scope.ProductId = json.Int64("productId") ?? 0;
         scope.Name = json.Text("name") ?? string.Empty;
         scope.DescriptionItems = json.Texts("descriptionItems") ?? [];
         scope.PriceLabel = json.Text("priceLabel") ?? string.Empty;

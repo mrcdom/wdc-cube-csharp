@@ -15,8 +15,9 @@ checks it on every push.
   refresh token is spent once whichever instance gets it, and failed attempts spread over the instances count
   together.
 - **The configuration**, keys included. In WdcStore these are `Store:Jwt:Key`, which signs the access tokens, and
-  `Store:History:Key`, from which each user's address key derives. Instances with different keys reject each
-  other's tokens and sealed addresses.
+  `Store:History:Key`, from which each user's address key derives, and `Store:Remote:Key`, which signs the remote
+  views' session ids and addresses. Instances with different keys reject each other's tokens, sealed addresses and
+  session ids.
 - **The same version** of the application: the address format, the JSON on the wire and the scopes a view draws must
   agree.
 
@@ -25,6 +26,7 @@ checks it on every push.
 | What | Where | If a request reaches another instance | Route by |
 |---|---|---|---|
 | A **Blazor Server circuit**: the browser tab's Cube application, its presenters and scopes | The circuit, on the instance that opened it | The circuit does not exist there. The browser opens a new one, and the application starts again from the address. With the key ring shared, the session saved in the browser still reads, so the user stays signed in | Something the browser sends on every request: a cookie |
+| A **remote views session**: the application of a page whose screens run in the browser, its presenters and the views the page draws | `Wdc.Cube.Remote.Server`, on the instance that took the session's first handshake | The session does not exist there. The page's handshake starts a new one, at the page's address: the user signs in again | The session id, in the socket's path (`/dispatcher/<id>`) |
 | A **remote transaction** of the REST API, which holds a database connection | `RemoteTransactionCoordinator` | Calls with its `X-Tx-Id` get 410: the transaction is unknown there | The client's `X-Client-Id`, which `RestClient` sends on every call |
 | **Limits per address**, such as ASP.NET's rate limiter | The limiter's partitions | Each instance counts its own requests, so the effective limit is the configured one times the number of instances | Nothing: limit at the proxy instead (below) |
 
@@ -33,7 +35,7 @@ instance. Everything else it asks for can go to any instance.
 
 ## Routing
 
-Two rules cover the table:
+Three rules cover the table:
 
 1. **A browser stays on one Blazor Server instance**, the page and its circuit's connection alike. A load balancer's
    sticky cookie does this. nginx open source has none, so the compose setup's `nginx.conf` hashes on a cookie it sets
@@ -42,6 +44,9 @@ Two rules cover the table:
    keep idle connections open long enough (`proxy_read_timeout`).
 2. **An API client stays on one instance** while it has a remote transaction open: hash on `X-Client-Id`. Requests
    without it, such as the sign-in and the WebAssembly app's files, can go anywhere.
+3. **A remote views session's socket stays on one instance**: hash on the id in its path. The page and its files can
+   go anywhere, since every instance accepts an id another one planted (they share the key). See
+   [Remote views](remote-views.md#several-instances).
 
 ## Health checks
 

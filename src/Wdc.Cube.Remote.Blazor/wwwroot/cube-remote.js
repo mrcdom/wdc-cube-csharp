@@ -37,6 +37,13 @@ export function reload() {
   location.reload();
 }
 
+// The host's address, as a new entry of the tab's history: Back and Forward walk them. It raises no event of its own.
+export function showAddress(address) {
+  if (location.hash.substring(1) !== address) {
+    history.pushState(null, '', '#' + address);
+  }
+}
+
 // A new key pair for a socket; its public key, or null when this page has no Web Crypto (not HTTPS nor localhost).
 export async function offer() {
   if (!globalThis.crypto?.subtle) {

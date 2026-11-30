@@ -95,6 +95,11 @@ public sealed class ScopeModel
             Unique($"field of {scope.Name}", scope.Members.Select(m => m.Name));
             Unique($"action of {scope.Name}", scope.Actions.Select(a => a.Name));
             Unique($"event code of {scope.Name}", scope.Actions.Select(a => a.Code.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            if (scope.Members.FirstOrDefault(m => m.WireName == "id") is { } id)
+            {
+                throw new ModelException($"{scope.Name}.{id.Name} would go as \"id\", the id of the view: name it otherwise.");
+            }
+
             foreach (var member in scope.Members)
             {
                 switch (member)
