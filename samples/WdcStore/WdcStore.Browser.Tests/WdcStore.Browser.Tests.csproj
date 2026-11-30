@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The three hosts each declare a global Program: an alias tells them apart. -->
+    <ProjectReference Include="../WdcStore.Blazor/WdcStore.Blazor.csproj" Aliases="BlazorHost" />
+    <ProjectReference Include="../WdcStore.Server/WdcStore.Server.csproj" Aliases="ServerHost" />
+    <ProjectReference Include="../WdcStore.Remote/WdcStore.Remote.csproj" Aliases="RemoteHost" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

@@ -19,6 +19,7 @@ already made (an errata, kept with who, when and why).
 | `WdcStore.Blazor` | The interactive-server host (one application per circuit), image endpoint, sealed addresses. |
 | `WdcStore.Wasm` | The WebAssembly host: the presentation in the browser, data and login through `WdcStore.Server`. |
 | `WdcStore.Blazor.Tests` | The whole page on Blazor's renderer (bUnit) and the host in memory. |
+| `WdcStore.Browser.Tests` | The three web hosts in Chromium (Playwright): a purchase, F5, Back and Forward ([README](WdcStore.Browser.Tests/README.md)). |
 | `WdcStore.Server` | The backend over HTTP: repositories as REST routes, remote transactions, JWT login, images. |
 | `WdcStore.Client` | The repositories and the login through HTTP, for clients that run the presentation themselves. |
 | `WdcStore.Remote` | The host of remote views: the presenters here, one application per browser tab, and the page below. |
