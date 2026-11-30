@@ -87,11 +87,12 @@ dotnet run                     # or: dotnet run -- --server http://host:port   (
 
 No navigation bar on the desktop; Alt+←/→ walk back and forward.
 
-### Android over the server
+### Android and iOS over the server
 
-Needs the workloads (`sudo dotnet workload install maui-android maui-ios`), the Android SDK and a JDK 21
-(`JAVA_HOME`). The app talks to `http://localhost:5200`: recent Android versions keep apps off the local network
-(the emulator's `10.0.2.2` included), so the device's port is forwarded to the machine with `adb reverse`.
+Needs the workloads (`sudo dotnet workload install maui-android maui-ios`); for Android, the Android SDK and a JDK 21
+(`JAVA_HOME`); for iOS, a Mac with Xcode. The app talks to `http://localhost:5200`. The iOS simulator shares the
+machine's network. Recent Android versions keep apps off the local network (the emulator's `10.0.2.2` included), so
+the device's port is forwarded to the machine with `adb reverse`.
 
 ```bash
 cd samples/WdcStore/WdcStore.Server
@@ -100,10 +101,12 @@ dotnet run -f net11.0          # Development, http://localhost:5200
 adb reverse tcp:5200 tcp:5200  # with the emulator (or a device over USB) connected
 cd samples/WdcStore/WdcStore.Maui
 dotnet build -f net11.0-android -t:Run     # another server: -p:StoreServer=http://host:port
+dotnet build -f net11.0-ios -t:Run         # on the iOS simulator
 ```
 
-The system's Back walks the application's history; with nothing behind, Android closes the app. The login is kept in
-the device's secure storage, so the app reopens signed in. On a narrow screen the products and the purchases are two
+The system's Back on Android walks the application's history; with nothing behind, Android closes the app. iOS has no
+system Back: each screen has its own way back, as on the web. The login is kept in the device's secure storage
+(Keystore, Keychain), so the app reopens signed in. On a narrow screen the products and the purchases are two
 tabs; on a tablet, side by side. The texts follow the language of the device (or the app's, in Android's settings).
 
 ### Keys outside Development

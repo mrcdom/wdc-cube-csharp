@@ -288,6 +288,7 @@ dotnet run                     # desktop app, talking to WdcStore.Server
 adb reverse tcp:5200 tcp:5200
 cd samples/WdcStore/WdcStore.Maui
 dotnet build -f net11.0-android -t:Run     # Android app, talking to WdcStore.Server
+dotnet build -f net11.0-ios -t:Run         # iOS app, on the simulator (macOS with Xcode)
 ```
 
 ### Choosing the database

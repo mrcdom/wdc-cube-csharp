@@ -3,7 +3,9 @@
        repositories and the login through the WdcStore server. Needs the maui-android/maui-ios workloads, so it lives
        in wdc-cube.mobile.slnx, not in the main solution. -->
   <PropertyGroup>
-    <TargetFrameworks>net11.0-android;net11.0-ios</TargetFrameworks>
+    <TargetFrameworks>net11.0-android</TargetFrameworks>
+    <!-- The iOS workload is not available on Linux. -->
+    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net11.0-ios</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
@@ -20,10 +22,8 @@
     <StoreServer Condition="'$(StoreServer)' == ''">http://localhost:5200</StoreServer>
   </PropertyGroup>
   <ItemGroup>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>StoreServer</_Parameter1>
-      <_Parameter2>$(StoreServer)</_Parameter2>
-    </AssemblyAttribute>
+    <!-- Read with AppContext.GetData, which trimming keeps (an assembly attribute would be removed). -->
+    <RuntimeHostConfigurationOption Include="WdcStore.StoreServer" Value="$(StoreServer)" />
   </ItemGroup>
   <ItemGroup>
     <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#1B5E7B" />
