@@ -19,7 +19,15 @@ public sealed class SampleTests
             SampleModel.Describe().Write(layout);
         }
 
-        foreach (var file in SampleModel.Describe().Render(layout, File.ReadAllText))
+        var wires = SampleScopes.Layout(Folder());
+        if (Environment.GetEnvironmentVariable("WDC_REGENERATE") == "1")
+        {
+            SampleScopes.Describe().Write(wires);
+        }
+
+        var files = SampleModel.Describe().Render(layout, File.ReadAllText)
+            .Concat(SampleScopes.Describe().Render(wires, File.ReadAllText));
+        foreach (var file in files)
         {
             Assert.True(File.ReadAllText(file.Path).ReplaceLineEndings("\n") == file.Content,
                 $"{file.Path} is out of date: run these tests with WDC_REGENERATE=1.");

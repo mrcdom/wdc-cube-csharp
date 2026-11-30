@@ -1,0 +1,89 @@
+#nullable enable
+Wdc.Cube.Remote.FormWriter
+Wdc.Cube.Remote.FormWriter.Boolean(string! name, bool value) -> Wdc.Cube.Remote.FormWriter!
+Wdc.Cube.Remote.FormWriter.Decimal(string! name, decimal value) -> Wdc.Cube.Remote.FormWriter!
+Wdc.Cube.Remote.FormWriter.Double(string! name, double value) -> Wdc.Cube.Remote.FormWriter!
+Wdc.Cube.Remote.FormWriter.FormWriter(System.Func<string!, string!>? cipher = null) -> void
+Wdc.Cube.Remote.FormWriter.Int32(string! name, int value) -> Wdc.Cube.Remote.FormWriter!
+Wdc.Cube.Remote.FormWriter.Int64(string! name, long value) -> Wdc.Cube.Remote.FormWriter!
+Wdc.Cube.Remote.FormWriter.Secret(string! name, string? value) -> Wdc.Cube.Remote.FormWriter!
+Wdc.Cube.Remote.FormWriter.Text(string! name, string? value) -> Wdc.Cube.Remote.FormWriter!
+Wdc.Cube.Remote.FormWriter.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>!
+Wdc.Cube.Remote.IRemoteView
+Wdc.Cube.Remote.IRemoteView.Id.get -> string!
+Wdc.Cube.Remote.IRemoteView.Send(int code, System.Action<Wdc.Cube.Remote.FormWriter!>? form = null) -> System.Threading.Tasks.Task!
+Wdc.Cube.Remote.IScopeWire
+Wdc.Cube.Remote.IScopeWire.Bind(Wdc.Cube.Scope! scope, Wdc.Cube.Remote.IRemoteView! view) -> void
+Wdc.Cube.Remote.IScopeWire.Create() -> Wdc.Cube.Scope!
+Wdc.Cube.Remote.IScopeWire.Events.get -> System.Collections.Generic.IReadOnlyList<Wdc.Cube.Remote.WireEvent!>!
+Wdc.Cube.Remote.IScopeWire.Read(Wdc.Cube.Scope! scope, Wdc.Cube.Remote.ScopeReader! json) -> void
+Wdc.Cube.Remote.IScopeWire.ScopeType.get -> System.Type!
+Wdc.Cube.Remote.IScopeWire.Vid.get -> string!
+Wdc.Cube.Remote.IScopeWire.Write(Wdc.Cube.Scope! scope, Wdc.Cube.Remote.ScopeWriter! json) -> void
+Wdc.Cube.Remote.ScopeReader
+Wdc.Cube.Remote.ScopeReader.Boolean(string! name) -> bool?
+Wdc.Cube.Remote.ScopeReader.Date(string! name) -> System.DateOnly?
+Wdc.Cube.Remote.ScopeReader.Decimal(string! name) -> decimal?
+Wdc.Cube.Remote.ScopeReader.Double(string! name) -> double?
+Wdc.Cube.Remote.ScopeReader.Enum<TEnum>(string! name) -> TEnum?
+Wdc.Cube.Remote.ScopeReader.Instant(string! name) -> System.DateTimeOffset?
+Wdc.Cube.Remote.ScopeReader.Int32(string! name) -> int?
+Wdc.Cube.Remote.ScopeReader.Int64(string! name) -> long?
+Wdc.Cube.Remote.ScopeReader.Message(string! name) -> Wdc.Cube.Message?
+Wdc.Cube.Remote.ScopeReader.Messages(string! name) -> System.Collections.Generic.IReadOnlyList<Wdc.Cube.Message!>?
+Wdc.Cube.Remote.ScopeReader.ScopeReader(System.Text.Json.JsonElement json, System.Func<string!, Wdc.Cube.Scope?>! viewOf) -> void
+Wdc.Cube.Remote.ScopeReader.Text(string! name) -> string?
+Wdc.Cube.Remote.ScopeReader.Texts(string! name) -> System.Collections.Generic.IReadOnlyList<string!>?
+Wdc.Cube.Remote.ScopeReader.Value<T>(string! name, System.Func<Wdc.Cube.Remote.ScopeReader!, T!>! read) -> T?
+Wdc.Cube.Remote.ScopeReader.Values<T>(string! name, System.Func<Wdc.Cube.Remote.ScopeReader!, T>! read) -> System.Collections.Generic.IReadOnlyList<T>?
+Wdc.Cube.Remote.ScopeReader.View<TScope>(string! name) -> TScope?
+Wdc.Cube.Remote.ScopeReader.Views<TScope>(string! name) -> System.Collections.Generic.IReadOnlyList<TScope!>?
+Wdc.Cube.Remote.ScopeWire<TScope>
+Wdc.Cube.Remote.ScopeWire<TScope>.ScopeType.get -> System.Type!
+Wdc.Cube.Remote.ScopeWire<TScope>.ScopeWire() -> void
+Wdc.Cube.Remote.ScopeWriter
+Wdc.Cube.Remote.ScopeWriter.Boolean(string! name, bool? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Date(string! name, System.DateOnly? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Decimal(string! name, decimal? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Double(string! name, double? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Enum<TEnum>(string! name, TEnum? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Instant(string! name, System.DateTimeOffset? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Int32(string! name, int? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Int64(string! name, long? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Message(string! name, Wdc.Cube.Message? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Messages(string! name, System.Collections.Generic.IEnumerable<Wdc.Cube.Message!>! values) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.ScopeWriter(System.Text.Json.Utf8JsonWriter! json, System.Func<Wdc.Cube.Scope!, string!>! viewIdOf) -> void
+Wdc.Cube.Remote.ScopeWriter.Text(string! name, string? value) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Texts(string! name, System.Collections.Generic.IEnumerable<string!>! values) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Value<T>(string! name, T? value, System.Action<Wdc.Cube.Remote.ScopeWriter!, T!>! write) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Values<T>(string! name, System.Collections.Generic.IEnumerable<T>! values, System.Action<Wdc.Cube.Remote.ScopeWriter!, T>! write) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.View(string! name, Wdc.Cube.Scope? scope) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.ScopeWriter.Views<TScope>(string! name, System.Collections.Generic.IEnumerable<TScope!>! scopes) -> Wdc.Cube.Remote.ScopeWriter!
+Wdc.Cube.Remote.SessionCipher
+Wdc.Cube.Remote.SessionCipher.Accept(string! hostKey) -> void
+Wdc.Cube.Remote.SessionCipher.Cipher(string! text) -> string!
+Wdc.Cube.Remote.SessionCipher.Decipher(string! value) -> string!
+Wdc.Cube.Remote.SessionCipher.Dispose() -> void
+Wdc.Cube.Remote.SessionCipher.Handshake(string! clientKey) -> string!
+Wdc.Cube.Remote.SessionCipher.Offer() -> string!
+Wdc.Cube.Remote.SessionCipher.Ready.get -> bool
+Wdc.Cube.Remote.SessionCipher.SessionCipher(string! sessionId) -> void
+Wdc.Cube.Remote.WireCatalog
+Wdc.Cube.Remote.WireCatalog.All.get -> System.Collections.Generic.IReadOnlyCollection<Wdc.Cube.Remote.IScopeWire!>!
+Wdc.Cube.Remote.WireCatalog.For(Wdc.Cube.Scope! scope) -> Wdc.Cube.Remote.IScopeWire?
+Wdc.Cube.Remote.WireCatalog.ForVid(string! vid) -> Wdc.Cube.Remote.IScopeWire?
+Wdc.Cube.Remote.WireCatalog.WireCatalog(System.Collections.Generic.IEnumerable<Wdc.Cube.Remote.IScopeWire!>! wires) -> void
+Wdc.Cube.Remote.WireCheck
+Wdc.Cube.Remote.WireEvent
+Wdc.Cube.Remote.WireEvent.Action.get -> string!
+Wdc.Cube.Remote.WireEvent.Code.get -> int
+Wdc.Cube.Remote.WireEvent.Parameters.get -> System.Collections.Generic.IReadOnlyList<Wdc.Cube.FormParam!>!
+Wdc.Cube.Remote.WireEvent.WireEvent(int code, string! action, params Wdc.Cube.FormParam![]! parameters) -> void
+abstract Wdc.Cube.Remote.ScopeWire<TScope>.Bind(TScope! scope, Wdc.Cube.Remote.IRemoteView! view) -> void
+abstract Wdc.Cube.Remote.ScopeWire<TScope>.Create() -> TScope!
+abstract Wdc.Cube.Remote.ScopeWire<TScope>.Events.get -> System.Collections.Generic.IReadOnlyList<Wdc.Cube.Remote.WireEvent!>!
+abstract Wdc.Cube.Remote.ScopeWire<TScope>.Read(TScope! scope, Wdc.Cube.Remote.ScopeReader! json) -> void
+abstract Wdc.Cube.Remote.ScopeWire<TScope>.Vid.get -> string!
+abstract Wdc.Cube.Remote.ScopeWire<TScope>.Write(TScope! scope, Wdc.Cube.Remote.ScopeWriter! json) -> void
+const Wdc.Cube.Remote.SessionCipher.KeyInfo = "wdc-cube-remote/aes-256-gcm/v1" -> string!
+static Wdc.Cube.Remote.WireCheck.Events(Wdc.Cube.Scope! root, Wdc.Cube.Remote.WireCatalog! catalog) -> System.Collections.Generic.IReadOnlyList<string!>!

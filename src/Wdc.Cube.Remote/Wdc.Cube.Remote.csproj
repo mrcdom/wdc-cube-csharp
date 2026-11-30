@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What runs on both sides of a remote view: scopes on the wire (written by the host, read by the client), the
+       forms of the events, the session's cipher, and the descriptions of each kind of scope (wires). -->
+  <PropertyGroup>
+    <Description>Cube remote views: scopes and events over the bridge protocol (compatible with the Kotlin version).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Wdc.Cube/Wdc.Cube.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wdc.Cube.Remote.Tests" />
+  </ItemGroup>
+</Project>

@@ -112,6 +112,54 @@ and the conditions of custom filters.
 
 Removing an entity from the description leaves its files: delete them.
 
+## The wires of the scopes
+
+A remote view draws on the client a scope that lives on the host: the host writes the scope as JSON, and the client
+reads it back into the same scope class and turns its actions into events. `ScopeModel` writes that code, one wire per
+scope, from a description in the same program. The scopes themselves stay written by hand.
+
+```csharp
+var scopes = new ScopeModel();
+
+scopes.Scope("CartLineScope", vid: "5d9e3c7a1f42", "Shop.Presentation.Cart")
+    .Field("ProductId", WireType.Int64)
+    .Field("Name", WireType.Text)
+    .Field("Quantity", WireType.Int32)
+    .Action("OnChangeQuantity", code: 2, Param.Int32("p.quantity"))
+    .Action("OnRemove", code: 1);
+
+scopes.Scope("CartScope", vid: "7eb485e5f843", "Shop.Presentation.Cart")
+    .Views("Lines", of: "CartLineScope")
+    .Field("TotalLabel", WireType.Text)
+    .Field("ErrorMessage", WireType.Message)
+    .Action("OnBuy", code: 1);
+
+scopes.Write(new WireLayout("Model.cs", "Shop.Presentation/Wire", "Shop.Presentation.Wire", "ShopWires"));
+```
+
+- **`vid`:** the id of the client component that draws the scope, 12 hex digits.
+- **`Field`:** a property with `Set`, by its name; on the wire, in camel case. Numbers, flags and text read as their
+  default when they do not come, unless `.Optional` (`WireType.Text.Optional` is a `string?`). A record the scope holds
+  is described with `scopes.Value(name, namespace)` and used as `WireType.Value(name)`; lists hold texts, messages or
+  values (`WireType.ListOf(...)`). A property left out stays on the host (a password).
+- **`View`, `Views`:** a child scope, or a `ScopeList<T>`, each drawn by a view of its own.
+- **`Action`:** the event the client sends, and the values of its form, in the order of the action's arguments.
+
+Each wire (`CartScopeWire`) writes the scope, reads it, binds its actions, and lists its events; `ShopWires.Catalog`
+holds them all. A field or an action the scope does not have, or of another type, does not compile.
+
+The presenter binds the same codes, which is how the host knows what an event runs:
+
+```csharp
+line.OnChangeQuantity = Action(2, FormParam.Int32("p.quantity"), q => ChangeQuantity(id, q), target: line);
+```
+
+Since the code is written in both places, a test compares them on the screens the application shows:
+
+```csharp
+Assert.Empty(WireCheck.Events(app.Scope, ShopWires.Catalog));
+```
+
 ## See also
 
 - [SQL repositories](sql-repositories.md): what the generated code does, and how conditions are built.

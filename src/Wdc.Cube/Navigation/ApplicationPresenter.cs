@@ -184,6 +184,75 @@ public abstract class ApplicationPresenter<TScope> : CubeApplication, IActionHos
         return (a, b) => ActionGuard.Wrap(this, () => action(a, b), name)();
     }
 
+    // :: Actions a remote view fires by an event code. The code is what the view sends; the arguments are read from
+    // the form it sends with it. Without a remote view, these are the same guarded actions as above.
+
+    /// <summary>
+    /// Guards an asynchronous action and binds it to <paramref name="code"/> of <paramref name="target"/> (the
+    /// presenter's scope when omitted).
+    /// </summary>
+    protected Func<Task> Action(int code, Func<Task> action, Scope? target = null,
+        [CallerArgumentExpression(nameof(action))] string? name = null)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        return CodedActions.Bind(this, target ?? Scope, code, action, name);
+    }
+
+    /// <summary>Guards a synchronous action and binds it to <paramref name="code"/>.</summary>
+    protected Func<Task> Action(int code, System.Action action, Scope? target = null,
+        [CallerArgumentExpression(nameof(action))] string? name = null)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        return CodedActions.Bind(this, target ?? Scope, code, CodedActions.Sync(action), name);
+    }
+
+    /// <summary>Guards an asynchronous action with one argument and binds it to <paramref name="code"/>.</summary>
+    protected Func<T, Task> Action<T>(int code, FormParam<T> param, Func<T, Task> action, Scope? target = null,
+        [CallerArgumentExpression(nameof(action))] string? name = null)
+    {
+        ArgumentNullException.ThrowIfNull(param);
+        ArgumentNullException.ThrowIfNull(action);
+        return CodedActions.Bind(this, target ?? Scope, code, param, action, name);
+    }
+
+    /// <summary>Guards a synchronous action with one argument and binds it to <paramref name="code"/>.</summary>
+    protected Func<T, Task> Action<T>(int code, FormParam<T> param, Action<T> action, Scope? target = null,
+        [CallerArgumentExpression(nameof(action))] string? name = null)
+    {
+        ArgumentNullException.ThrowIfNull(param);
+        ArgumentNullException.ThrowIfNull(action);
+        return CodedActions.Bind(this, target ?? Scope, code, param, CodedActions.Sync(action), name);
+    }
+
+    /// <summary>Guards an asynchronous action with two arguments and binds it to <paramref name="code"/>.</summary>
+    protected Func<T1, T2, Task> Action<T1, T2>(int code, FormParam<T1> first, FormParam<T2> second,
+        Func<T1, T2, Task> action, Scope? target = null, [CallerArgumentExpression(nameof(action))] string? name = null)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        ArgumentNullException.ThrowIfNull(action);
+        return CodedActions.Bind(this, target ?? Scope, code, first, second, action, name);
+    }
+
+    /// <summary>Guards an asynchronous action with three arguments and binds it to <paramref name="code"/>.</summary>
+    protected Func<T1, T2, T3, Task> Action<T1, T2, T3>(int code, FormParam<T1> first, FormParam<T2> second,
+        FormParam<T3> third, Func<T1, T2, T3, Task> action, Scope? target = null,
+        [CallerArgumentExpression(nameof(action))] string? name = null)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        ArgumentNullException.ThrowIfNull(third);
+        ArgumentNullException.ThrowIfNull(action);
+        return CodedActions.Bind(this, target ?? Scope, code, first, second, third, action, name);
+    }
+
+    /// <summary>A mirror of what the user types (see <c>Mirror</c>), bound to <paramref name="code"/>.</summary>
+    protected Func<T, Task> Mirror<T>(int code, FormParam<T> param, Action<T> handler, Scope? target = null)
+    {
+        ArgumentNullException.ThrowIfNull(param);
+        return CodedActions.Mirror(target ?? Scope, code, param, Mirror(handler));
+    }
+
     /// <summary>
     /// Binds a handler that mirrors what the user types: on the dispatcher, but without flush or address update.
     /// </summary>
