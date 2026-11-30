@@ -1,0 +1,24 @@
+#nullable enable
+Wdc.Cube.Remote.Blazor.CubeRemote
+Wdc.Cube.Remote.Blazor.CubeRemote.Attach(Microsoft.AspNetCore.Components.RenderHandle renderHandle) -> void
+Wdc.Cube.Remote.Blazor.CubeRemote.CubeRemote() -> void
+Wdc.Cube.Remote.Blazor.CubeRemote.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Wdc.Cube.Remote.Blazor.CubeRemote.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView parameters) -> System.Threading.Tasks.Task!
+Wdc.Cube.Remote.Blazor.CubeRemoteClientExtensions
+Wdc.Cube.Remote.Blazor.RemoteClientOptions
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.AlertOkText.get -> string!
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.AlertOkText.set -> void
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.Endpoint.get -> string!
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.Endpoint.set -> void
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.InsecureMessage.get -> string!
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.InsecureMessage.set -> void
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.KeepAliveInterval.get -> System.TimeSpan
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.KeepAliveInterval.set -> void
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.NoSessionMessage.get -> string!
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.NoSessionMessage.set -> void
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.OutdatedMessage.get -> string!
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.OutdatedMessage.set -> void
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.ReconnectingText.get -> string!
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.ReconnectingText.set -> void
+Wdc.Cube.Remote.Blazor.RemoteClientOptions.RemoteClientOptions() -> void
+static Wdc.Cube.Remote.Blazor.CubeRemoteClientExtensions.AddCubeRemoteClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Wdc.Cube.Remote.WireCatalog! wires, System.Action<Wdc.Cube.Remote.Blazor.RemoteClientOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

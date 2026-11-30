@@ -1,14 +1,14 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace Wdc.Cube.Remote.Server.Tests;
+namespace Wdc.Cube.Remote.Conformance;
 
 /// <summary>
 /// The matching rules of the shared fixtures: an expected object names only the fields it checks (<c>$absent</c>: not
 /// there); <c>$any</c>, <c>$string</c>, <c>$number</c>; <c>$capture:name</c> keeps a value that <c>${name}</c> stands for
 /// later; arrays element by element, but <c>scopes</c> by id and <c>releasedViews</c> as a set.
 /// </summary>
-internal sealed partial class FixtureMatcher
+public sealed partial class FixtureMatcher
 {
     private readonly Dictionary<string, JsonNode?> _captured = new(StringComparer.Ordinal);
 
@@ -20,9 +20,19 @@ internal sealed partial class FixtureMatcher
     {
         JsonObject obj => new JsonObject(obj.Select(p => KeyValuePair.Create(Text(p.Key), Fill(p.Value)))),
         JsonArray array => new JsonArray([.. array.Select(Fill)]),
-        JsonValue value when value.TryGetValue<string>(out var text) => text == "$clientKey" ? RemoteClient.ClientKey() : Value(text),
+        JsonValue value when value.TryGetValue<string>(out var text) => text == "$clientKey" ? NewPublicKey() : text == "$serverKey" ? ServerKey?.Invoke() : Value(text),
         _ => template?.DeepClone(),
     };
+
+    /// <summary>What stands for <c>$serverKey</c> in what a client fixture receives: the host's key of the handshake.</summary>
+    public Func<string>? ServerKey { get; set; }
+
+    /// <summary>A new P-256 public key, Base64 SubjectPublicKeyInfo.</summary>
+    public static string NewPublicKey()
+    {
+        using var key = System.Security.Cryptography.ECDiffieHellman.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        return Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
+    }
 
     /// <summary>The differences between <paramref name="expected"/> and <paramref name="actual"/>; empty when they match.</summary>
     public List<string> Match(JsonNode? expected, JsonNode? actual, string path = "$")

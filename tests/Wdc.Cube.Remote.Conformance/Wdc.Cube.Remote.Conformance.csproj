@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the host's and the client's tests share: the conformance application, its wires, the shared fixtures of
+       the bridge protocol and the rules to match them. -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Wdc.Cube.Remote/Wdc.Cube.Remote.csproj" />
+    <ProjectReference Include="../../src/Wdc.Generators/Wdc.Generators.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Fixtures/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

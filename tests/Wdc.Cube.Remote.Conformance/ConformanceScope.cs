@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace Wdc.Cube.Remote.Server.Tests.App;
+namespace Wdc.Cube.Remote.Conformance;
 
 /// <summary>A row: its label, and event 1, which removes it.</summary>
 public sealed class ConformanceRowScope : Scope

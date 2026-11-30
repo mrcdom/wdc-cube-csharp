@@ -1,6 +1,6 @@
 // Generated from ConformanceScopes.cs: change the description there.
 // In this file, only the custom area is kept.
-namespace Wdc.Cube.Remote.Server.Tests.App.Wire;
+namespace Wdc.Cube.Remote.Conformance.Wire;
 
 /// <summary>
 /// How a ConformanceRowScope travels to the client of a remote host, whose component c0ffee000002 draws it.

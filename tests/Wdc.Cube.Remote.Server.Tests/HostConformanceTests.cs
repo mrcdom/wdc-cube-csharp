@@ -1,18 +1,18 @@
 using System.Text.Json.Nodes;
+using Wdc.Cube.Remote.Conformance;
 
 namespace Wdc.Cube.Remote.Server.Tests;
 
 /// <summary>The shared host fixtures of the bridge protocol, each on a new session of the conformance application.</summary>
 public sealed class HostConformanceTests
 {
-    public static TheoryData<string> Fixtures() =>
-        [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Conformance", "host"), "*.json").Select(f => Path.GetFileName(f)).Order()];
+    public static TheoryData<string> Fixtures() => [.. ConformanceScopes.Fixtures("host").Select(f => Path.GetFileName(f))];
 
     [Theory]
     [MemberData(nameof(Fixtures))]
     public async Task TheHost_AnswersAsTheFixtureSays(string fixture)
     {
-        var steps = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Conformance", "host", fixture)))!["steps"]!.AsArray();
+        var steps = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "host", fixture)))!["steps"]!.AsArray();
         await using var host = await RemoteTestHost.Start();
         await using var client = await host.Connect(host.NewSessionId());
         var matcher = new FixtureMatcher();

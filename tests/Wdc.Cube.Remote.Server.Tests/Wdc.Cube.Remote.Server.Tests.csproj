@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The host in memory (TestServer) with the conformance application; the shared fixtures under Conformance/. -->
+  <!-- The host in memory (TestServer) with the conformance application, and the shared host fixtures. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
@@ -7,12 +7,10 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../src/Wdc.Cube.Remote.Server/Wdc.Cube.Remote.Server.csproj" />
     <ProjectReference Include="../../src/Wdc.Cube.Testing/Wdc.Cube.Testing.csproj" />
-    <ProjectReference Include="../../src/Wdc.Generators/Wdc.Generators.csproj" />
+    <ProjectReference Include="../Wdc.Cube.Remote.Conformance/Wdc.Cube.Remote.Conformance.csproj" />
+    <ProjectReference Include="../../src/Wdc.Cube.Remote.Blazor/Wdc.Cube.Remote.Blazor.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="xunit.v3" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Conformance/**/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

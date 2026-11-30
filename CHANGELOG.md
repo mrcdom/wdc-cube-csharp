@@ -22,14 +22,19 @@ The first version, not yet published.
   bridge protocol (by the rules of the Kotlin host), forms of events, wires and their catalog, `WireCheck` (the codes
   of the presenters against the wires), and the session's cipher (ECDH P-256, HKDF-SHA256, AES-256-GCM, the same as
   the browser's Web Crypto client). The browser tab's scope and wire (`BrowserScope`), the same on every host and
-  client.
+  client. A secret of a form goes as a `FormSecret`, which the client ciphers when it sends the form.
 - **`Wdc.Cube.Remote.Server`:** the host of remote views on ASP.NET Core (`AddCubeRemote`, `MapCubeRemote`,
   `UseCubeRemoteSession`): one application per session on its own dispatcher, the views of the scopes the client
   draws (released when nothing refers to them), session ids and addresses signed by the host (`RemoteOptions.Key`,
   required outside Development), a request sent again after a reconnection answered but not run again, the page's
   address followed when the session starts, a queue of answers per socket, limits of sessions and message size, and
-  metrics (`Wdc.Cube.Remote.Server`). It passes the host fixtures of the Kotlin implementation. The client comes
-  next.
+  metrics (`Wdc.Cube.Remote.Server`). It passes the host fixtures of the Kotlin implementation.
+- **`Wdc.Cube.Remote.Blazor`:** the client of remote views in Blazor WebAssembly (`AddCubeRemoteClient`, the root
+  component `CubeRemote`): the host's scopes rebuilt in the same scope classes and drawn by the application's views,
+  their actions sent as events; a queue of requests that waits for each socket's handshake and goes out together;
+  reconnection with a growing wait; the address in the page's hash (Back, Forward, reload); the session's cipher
+  through Web Crypto; the page starts over with a new session id when the host does not know its own. It passes the
+  client fixtures of the Kotlin implementation.
 - **`Wdc.Cube.Testing`:** driving an application in tests, without a view.
 - **`Wdc.Domain`:** entity models, criteria, projections, repository and transaction contracts, protected
   repositories (rules per role), resource calls (a write opens its own transaction), alternative groups in criteria (`anyOf`, server-side
