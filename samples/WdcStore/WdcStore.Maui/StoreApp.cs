@@ -1,4 +1,3 @@
-using System.Reflection;
 using Wdc.Cube;
 using Wdc.Cube.Maui;
 using WdcStore.Client;
@@ -16,8 +15,7 @@ public static class StoreApp
     private static RootPresenter? s_presenter;
 
     /// <summary>Where the WdcStore server is (the <c>StoreServer</c> build property).</summary>
-    public static Uri ServerAddress { get; } = new(typeof(StoreApp).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-        .First(a => a.Key == "StoreServer").Value!);
+    public static Uri ServerAddress { get; } = new((string)AppContext.GetData("WdcStore.StoreServer")!);
 
     /// <summary>The in-memory history: Back on Android walks it.</summary>
     public static MemoryHistoryManager History { get; } = new();

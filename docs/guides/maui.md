@@ -21,7 +21,9 @@ Android, a JDK 17 or 21 (`JAVA_HOME`).
 
 ```xml
 <PropertyGroup>
-  <TargetFrameworks>net11.0-android;net11.0-ios</TargetFrameworks>
+  <TargetFrameworks>net11.0-android</TargetFrameworks>
+  <!-- The iOS workload is not available on Linux: a Linux machine (a CI runner) builds for Android only. -->
+  <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net11.0-ios</TargetFrameworks>
   <OutputType>Exe</OutputType>
   <UseMaui>true</UseMaui>
   <SingleProject>true</SingleProject>
@@ -225,7 +227,9 @@ Assert.Equal("$10.00", host!.Find<Microsoft.Maui.Controls.Label>("total").Text);
 
 `tests/Wdc.Cube.Maui.Tests` uses this setup. What only the device shows (layout, gestures, the system's Back) is
 checked on an emulator or simulator. There, an `AutomationId` is the view's `resource-id` on Android
-(`<package>:id/<AutomationId>`), which `adb shell uiautomator dump` lists.
+(`<package>:id/<AutomationId>`), which `adb shell uiautomator dump` lists, and its accessibility identifier on iOS,
+which an XCUITest finds (`app.buttons["buy"]`). On iOS, the system may show sheets of its own over the app (after a
+sign-in, the offer to save the password); the first touch then closes the sheet.
 
 ## 6. The server from Android
 
@@ -238,5 +242,19 @@ Plain HTTP needs a network security configuration that allows it for `localhost`
 
 ## 7. Trimming
 
-The package is marked trimmable and AOT compatible, and MauiReactor builds with no trimming warnings: an iOS app
-published with `TrimMode=full` gives none. See [Trimming and AOT](trimming-and-aot.md).
+The package is marked trimmable and AOT compatible, and MauiReactor builds with no trimming warnings: the sample, built
+in Release with `TrimMode=full`, gives none on Android or iOS. A value the app takes from its build (the sample's
+server address) goes in a `RuntimeHostConfigurationOption` and is read with `AppContext.GetData`, which trimming
+keeps; an assembly attribute read at run time would be removed:
+
+```xml
+<ItemGroup>
+  <RuntimeHostConfigurationOption Include="WdcStore.StoreServer" Value="$(StoreServer)" />
+</ItemGroup>
+```
+
+```csharp
+public static Uri ServerAddress { get; } = new((string)AppContext.GetData("WdcStore.StoreServer")!);
+```
+
+See [Trimming and AOT](trimming-and-aot.md).

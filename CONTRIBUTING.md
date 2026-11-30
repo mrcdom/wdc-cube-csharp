@@ -44,7 +44,8 @@ source scripts/test-env.sh
   the password in the macOS Keychain (see the script).
 - Values for your machine go in `scripts/test-env.local.sh`, which git ignores and the script reads first.
 - CI (`.github/workflows/ci.yml`) runs the whole suite on every pull request, with PostgreSQL and SQL Server in
-  throwaway containers.
+  throwaway containers. `.github/workflows/mobile.yml` builds the MAUI app for Android and the iOS simulator, in
+  Release with full trimming, when something it is built from changes.
 
 ### Browser and desktop
 

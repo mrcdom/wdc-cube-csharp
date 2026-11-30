@@ -1,0 +1,85 @@
+name: Mobile
+
+# Builds the WdcStore app (samples/WdcStore/WdcStore.Maui) for Android and for the iOS simulator, in Release with full
+# trimming and its warnings on: nothing is signed and nothing runs on a device. It needs the MAUI workloads, so it is
+# apart from the main CI and runs only when something the app is built from changes.
+
+on:
+  push:
+    branches: [main]
+    paths: &app-sources
+      - "samples/WdcStore/**"
+      - "!samples/WdcStore/docker/**"
+      - "src/**"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "global.json"
+      - "wdc-cube.mobile.slnx"
+      - ".github/workflows/mobile.yml"
+  pull_request:
+    paths: *app-sources
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, to catch a broken workload, image or Xcode between changes
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  APP: samples/WdcStore/WdcStore.Maui/WdcStore.Maui.csproj
+  TRIMMING: -c Release -p:TrimMode=full -p:SuppressTrimAnalysisWarnings=false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Use JDK 21 # the Android build needs a JDK 17 or 21; the image has both
+        run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+
+      - run: dotnet workload install maui-android
+
+      - name: Install the Android SDK packages the app targets
+        run: >-
+          dotnet build "$APP" -t:InstallAndroidDependencies -f net11.0-android
+          -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=true
+
+      - run: dotnet build "$APP" -f net11.0-android $TRIMMING -p:AndroidSdkDirectory="$ANDROID_HOME"
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Use the newest Xcode # the iOS workload asks for the Xcode of its SDK
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      # Both workloads: the format check loads the app for Android and iOS.
+      - run: dotnet workload install maui-android maui-ios
+
+      - run: dotnet restore wdc-cube.mobile.slnx
+
+      - name: Check formatting
+        run: dotnet format wdc-cube.mobile.slnx --verify-no-changes --no-restore
+
+      - run: dotnet build "$APP" -f net11.0-ios $TRIMMING -p:RuntimeIdentifier=iossimulator-arm64
