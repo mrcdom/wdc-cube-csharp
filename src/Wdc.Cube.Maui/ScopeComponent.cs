@@ -1,0 +1,55 @@
+using MauiReactor;
+
+namespace Wdc.Cube.Maui;
+
+/// <summary>
+/// Base of a MauiReactor component that draws a scope. It binds itself as the scope's <see cref="IScopeView"/> while on
+/// screen, redraws when the scope changes (once per update window, all changes at once) and confirms each render with
+/// <see cref="Scope.MarkRendered"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Write <see cref="Draw"/> as a function of <see cref="Scope"/>: read its properties, call its actions from event
+/// handlers (<c>OnClicked(() => _ = Scope.OnBuy())</c>), and draw the child scopes with <see cref="Slot"/> and
+/// <see cref="Item"/>. A view only draws: it keeps no state of its own, since the same component may draw another
+/// scope later (a slot that receives another scope, a recycled cell).
+/// </para>
+/// <para>
+/// A list of child scopes is a <see cref="ScopeList{T}"/> created with its property name
+/// (<c>new ScopeList&lt;LineScope&gt;(this, nameof(Lines))</c>): its <c>CollectionChanged</c> is what makes a
+/// <c>CollectionView</c> see rows added or removed.
+/// </para>
+/// </remarks>
+public abstract class ScopeComponent<TScope> : Component<ScopeComponentState>
+    where TScope : Scope
+{
+    /// <summary>The scope drawn. Set by the <see cref="ScopeViewCatalog"/> that creates the component.</summary>
+    public TScope Scope { get; internal set; } = null!;
+
+    internal ScopeViewCatalog? Catalog { get; set; }
+
+    /// <summary>Draws <see cref="Scope"/>.</summary>
+    protected abstract VisualNode Draw();
+
+    /// <summary>Binds to the scope (again, if it changed) and draws it.</summary>
+    public sealed override VisualNode Render()
+    {
+        State.Follow(Scope, Invalidate);
+        return Draw();
+    }
+
+    /// <summary>Draws a child scope with its view; nothing for <see langword="null"/>.</summary>
+    protected VisualNode? Slot(Scope? scope) => scope is null ? null : Views.Render(scope);
+
+    /// <summary>Draws a row of a list with its view: <c>CollectionView().ItemsSource(Scope.Lines, Item)</c>.</summary>
+    protected VisualNode Item(Scope scope) => Views.Render(scope);
+
+    protected override void OnWillUnmount()
+    {
+        State.Release();
+        base.OnWillUnmount();
+    }
+
+    private ScopeViewCatalog Views => Catalog
+        ?? throw new InvalidOperationException($"{GetType().Name} was not created by a ScopeViewCatalog: draw the root scope with ScopeViewCatalog.Render.");
+}

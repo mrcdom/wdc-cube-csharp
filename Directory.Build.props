@@ -37,7 +37,7 @@
     -->
     <NoWarn>$(NoWarn);RS0026;RS0027</NoWarn>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>cube;presenter;mvp;navigation;blazor;avalonia;repository</PackageTags>
+    <PackageTags>cube;presenter;mvp;navigation;blazor;avalonia;maui;repository</PackageTags>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>

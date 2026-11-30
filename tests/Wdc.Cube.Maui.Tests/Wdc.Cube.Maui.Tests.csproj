@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Wdc.Cube.Maui/Wdc.Cube.Maui.csproj" />
+    <ProjectReference Include="../../src/Wdc.Cube.Testing/Wdc.Cube.Testing.csproj" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- MAUI's implicit using of its controls would clash with MauiReactor's components of the same names. -->
+    <Using Remove="Microsoft.Maui.Controls" />
+  </ItemGroup>
+</Project>
