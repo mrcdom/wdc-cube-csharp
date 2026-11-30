@@ -45,6 +45,8 @@ Demo users (the password is the login):
 | `WdcStore.Server` | `WdcStore.Persistence`, `Wdc.Rest.Server`, `WdcStore.Wasm` | REST backend: repositories as routes, remote transactions, JWT login, images; also serves the WebAssembly app. |
 | `WdcStore.Client` | `WdcStore.Presentation`, `Wdc.Rest.Client` | The repositories and the login over HTTP, for hosts that run the presentation themselves. |
 | `WdcStore.Wasm` | `WdcStore.Blazor.Local`, `WdcStore.Client` | Blazor WebAssembly host: the presentation in the browser, data through `WdcStore.Server`. |
+| `WdcStore.Remote` | `WdcStore.Presentation`, `WdcStore.Persistence`, `Wdc.Cube.Remote.Server`, `WdcStore.Remote.Wasm` | Host of remote views: one application per browser tab, the screens-only page, image endpoint. |
+| `WdcStore.Remote.Wasm` | `WdcStore.Blazor.Views`, `Wdc.Cube.Remote.Blazor` | The screens only, in WebAssembly: the host's scopes drawn by the same views. |
 | `WdcStore.Avalonia` | `WdcStore.Client`, `Wdc.Cube.Avalonia` | Desktop app: the same presentation drawn by Avalonia. |
 | `WdcStore.Presentation.Tests` | | The presentation without UI, against a real database, in process and over HTTP. |
 | `WdcStore.Blazor.Tests` | | The pages on Blazor's renderer (bUnit), and the host in memory. |

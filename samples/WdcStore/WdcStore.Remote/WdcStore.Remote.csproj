@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The WdcStore demo with remote views: the presenters run here, one application per session, and the browser
+       (WdcStore.Remote.Wasm, served from here) only draws their scopes, over the bridge protocol's socket. -->
+  <PropertyGroup>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WdcStore.Presentation/WdcStore.Presentation.csproj" />
+    <ProjectReference Include="../WdcStore.Persistence/WdcStore.Persistence.csproj" />
+    <ProjectReference Include="../WdcStore.Hosting/WdcStore.Hosting.csproj" />
+    <ProjectReference Include="../WdcStore.Remote.Wasm/WdcStore.Remote.Wasm.csproj" />
+    <ProjectReference Include="../../../src/Wdc.Cube.Remote.Server/Wdc.Cube.Remote.Server.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+  </ItemGroup>
+</Project>

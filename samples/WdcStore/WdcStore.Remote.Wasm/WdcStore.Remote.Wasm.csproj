@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <!-- The WdcStore screens in the browser, and nothing else: the presenters run on WdcStore.Remote, which serves this
+       page, and this page draws their scopes with the same Blazor views. -->
+  <PropertyGroup>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WdcStore.Blazor.Views/WdcStore.Blazor.Views.csproj" />
+    <ProjectReference Include="../WdcStore.Scopes/WdcStore.Scopes.csproj" />
+    <ProjectReference Include="../../../src/Wdc.Cube.Remote.Blazor/Wdc.Cube.Remote.Blazor.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+</Project>

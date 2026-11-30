@@ -30,7 +30,7 @@ public abstract class BuyingTestsBase(StoreDatabaseFixture db)
         Assert.Equal(["Volleyball, official size and weight.", "Warranty: against manufacturing defects.", "Origin: imported."],
             product.Scope.DescriptionItems);
         Assert.Equal("$45.30", product.Scope.PriceLabel);
-        Assert.Equal($"home/product?pr-id={product.Scope.Id}", shop.History.Token);
+        Assert.Equal($"home/product?pr-id={product.Scope.ProductId}", shop.History.Token);
         Assert.Same(product.Scope, shop.PresenterOf<HomePresenter>(HomeKeys.Place).Scope.Content);
     }
 

@@ -35,6 +35,7 @@ How to do a given task, step by step.
 | [Testing presenters](guides/testing-presenters.md) | Driving an application in tests, with no view, locally and through HTTP. |
 | [Blazor](guides/blazor.md) | Hosting a Cube application in Blazor Server and WebAssembly. |
 | [Avalonia](guides/avalonia.md) | Hosting a Cube application on the desktop, and testing it headless. |
+| [Remote views](guides/remote-views.md) | The presenters on the server and only the screens in the browser, over the bridge protocol. |
 | [SQL repositories](guides/sql-repositories.md) | Writing a repository for a new entity, on PostgreSQL or SQL Server. |
 | [Code generation](guides/code-generation.md) | Writing entities, criteria and repositories from a description in code. |
 | [REST](guides/rest.md) | Serving repositories and transactions over HTTP, and calling them. |

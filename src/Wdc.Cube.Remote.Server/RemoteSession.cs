@@ -154,6 +154,13 @@ internal sealed class RemoteSession
             _logger.LogWarning("Session {Session}: the client's key was refused ({Reason}).", LogId, caught.Message);
         }
 
+        // A page that saw no answer yet numbers its requests from 0 again (a reload): they are new. A page that did
+        // (a reconnection) sends again what it has not seen answered, and what already ran is answered, not run again.
+        if (requestId < 0)
+        {
+            _lastRequestId = -1;
+        }
+
         connection.Handshaken = true;
         Connection = connection;
         if (_greeted)
@@ -163,7 +170,7 @@ internal sealed class RemoteSession
 
         _greeted = true;
         Application.Application.Updates.FlushNow();
-        Answer(connection, _lastRequestId, ping, serverKey, greeting: true);
+        Answer(connection, requestId, ping, serverKey, greeting: true);
     }
 
     private async Task RunEvents(JsonElement request)

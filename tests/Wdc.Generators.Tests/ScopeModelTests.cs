@@ -46,6 +46,14 @@ public sealed class ScopeModelTests
     }
 
     [Fact]
+    public void AField_DoesNotGoAsTheIdOfTheView()
+    {
+        var model = new ScopeModel();
+        model.Scope("AScope", "000000000001", "App").Field("Id", WireType.Int64);
+        Assert.Contains("\"id\"", Render(model), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AList_HoldsTextsMessagesOrValues() =>
         Assert.Throws<ModelException>(() => WireType.ListOf(WireType.Int32));
 

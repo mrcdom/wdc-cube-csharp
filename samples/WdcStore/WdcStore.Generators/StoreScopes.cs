@@ -83,7 +83,7 @@ public static class StoreScopes
             .Action("OnNext", code: 3);
 
         model.Scope("ProductScope", vid: "48b693f67410", home + ".ProductDetail")
-            .Field("Id", WireType.Int64)
+            .Field("ProductId", WireType.Int64)
             .Field("Name", WireType.Text)
             .Field("DescriptionItems", WireType.ListOf(WireType.Text))
             .Field("PriceLabel", WireType.Text)

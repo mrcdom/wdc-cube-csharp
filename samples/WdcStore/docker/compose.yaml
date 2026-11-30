@@ -1,5 +1,6 @@
-# The WdcStore demo with two instances of each web host: PostgreSQL, the REST API (with the WebAssembly app) and Blazor
-# Server, nginx in front of each pair, and Prometheus receiving the metrics over OTLP. See README.md.
+# The WdcStore demo with two instances of each web host: PostgreSQL, the REST API (with the WebAssembly app), Blazor
+# Server and the host of remote views, nginx in front of each pair, and Prometheus receiving the metrics over OTLP.
+# See README.md.
 name: wdc-store
 
 x-host: &host
@@ -38,6 +39,24 @@ x-blazor: &blazor
     dockerfile: samples/WdcStore/docker/Dockerfile
     target: blazor
   image: wdc-store-blazor:local
+
+x-remote: &remote
+  <<: *host
+  build:
+    context: ../../..
+    dockerfile: samples/WdcStore/docker/Dockerfile
+    target: remote
+  image: wdc-store-remote:local
+  environment:
+    Store__Database__Provider: PostgreSql
+    Store__Database__ConnectionString: Host=postgres;Database=store;Username=store;Password=${WDC_STORE_DB_PASSWORD:?set it in .env}
+    Store__Database__Schema: store
+    Store__History__Key: ${WDC_STORE_HISTORY_KEY:?set it in .env}
+    # the same on both instances: a session id or an address one signed, the other accepts
+    Store__Remote__Key: ${WDC_STORE_REMOTE_KEY:?set it in .env}
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://prometheus:9090/api/v1/otlp
+    OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+    OTEL_METRIC_EXPORT_INTERVAL: "5000"
 
 services:
   postgres:
@@ -90,6 +109,20 @@ services:
       blazor-a: { condition: service_healthy }
     ports: ["5092:8080"]
 
+  remote-a:
+    <<: *remote
+    hostname: remote-a
+    depends_on:
+      server-a: { condition: service_healthy }
+    ports: ["5101:8080"]
+
+  remote-b:
+    <<: *remote
+    hostname: remote-b
+    depends_on:
+      remote-a: { condition: service_healthy }
+    ports: ["5102:8080"]
+
   nginx:
     image: nginx:1.30.6
     volumes:
@@ -99,7 +132,9 @@ services:
       server-b: { condition: service_healthy }
       blazor-a: { condition: service_healthy }
       blazor-b: { condition: service_healthy }
-    ports: ["5080:8080", "5090:8090"]
+      remote-a: { condition: service_healthy }
+      remote-b: { condition: service_healthy }
+    ports: ["5080:8080", "5090:8090", "5100:8100"]
 
 volumes:
   postgres-data:

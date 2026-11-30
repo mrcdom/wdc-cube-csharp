@@ -28,7 +28,7 @@ public abstract class SealedAddressTestsBase(StoreDatabaseFixture db)
         Assert.DoesNotContain("pr-id", shop.History.EncodedToken, StringComparison.Ordinal);
 
         var reloaded = await Shop.Start(db, shop.History.EncodedToken, shop.Session); // F5 on the sealed address
-        Assert.Equal(productId, reloaded.PresenterOf<ProductPresenter>(ProductKeys.Place).Scope.Id);
+        Assert.Equal(productId, reloaded.PresenterOf<ProductPresenter>(ProductKeys.Place).Scope.ProductId);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public abstract class SealedAddressTestsBase(StoreDatabaseFixture db)
         var beotrano = await Shop.LoggedIn(db, "beotrano");
         var opened = await Shop.Start(db, sealedLink, beotrano.Session);
 
-        Assert.NotEqual(productId, opened.Maybe<ProductPresenter>(ProductKeys.Place)?.Scope.Id); // the parameters are dropped
+        Assert.NotEqual(productId, opened.Maybe<ProductPresenter>(ProductKeys.Place)?.Scope.ProductId); // the parameters are dropped
         Assert.Equal("Hello, Jane Roe", En(opened.PresenterOf<HomePresenter>(HomeKeys.Place).Scope.Greeting));
     }
 

@@ -92,17 +92,40 @@ public sealed class RemoteHostTests
         await first.Hello();
         await first.Send(Events(0, Counter + ":1"));
         await first.Receive();
+        await first.Send(Events(1, Counter + ":1")); // runs, but the client never sees the answer
+        await first.Receive();
         await first.DisposeAsync();
 
         await using var second = await host.Connect(id);
-        var hello = await second.Hello(requestId: -1);
-        Assert.Equal(0, (long?)hello["requestId"]); // the last request the host ran
+        var hello = await second.Hello(requestId: 0); // the last answer the client saw
+        Assert.Equal(0, (long?)hello["requestId"]);
         Assert.Contains(hello["scopes"]!.AsArray(), s => (string?)s!["id"] == Counter); // everything again
 
-        await second.Send(Events(0, Counter + ":1"));
+        await second.Send(Events(1, Counter + ":1"));
         var answer = await second.Receive();
-        Assert.Equal(0, (long?)answer!["requestId"]);
-        Assert.Equal(1, host.Apps[0].Scope.Count);
+        Assert.Equal(1, (long?)answer!["requestId"]);
+        Assert.Equal(2, host.Apps[0].Scope.Count);
+    }
+
+    [Fact]
+    public async Task APageLoadedAgain_NumbersItsRequestsAnew_AndTheyRun()
+    {
+        await using var host = await RemoteTestHost.Start();
+        host.KeepSessions = true;
+        var id = host.NewSessionId();
+        var first = await host.Connect(id);
+        await first.Hello();
+        await first.Send(Events(0, Counter + ":1"));
+        await first.Receive();
+        await first.DisposeAsync();
+
+        await using var reloaded = await host.Connect(id);
+        var hello = await reloaded.Hello(requestId: -1); // a new page has seen nothing
+        Assert.Equal(-1, (long?)hello["requestId"]);
+
+        await reloaded.Send(Events(0, Counter + ":1"));
+        await reloaded.Receive();
+        Assert.Equal(2, host.Apps[0].Scope.Count);
     }
 
     [Fact]

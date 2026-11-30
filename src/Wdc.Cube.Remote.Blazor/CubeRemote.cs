@@ -29,6 +29,12 @@ public sealed class CubeRemote : IComponent, IAsyncDisposable
     [Inject]
     private RemoteClientWires Wires { get; set; } = null!;
 
+    /// <summary>
+    /// The browser's module, with the build in its address: a browser that kept an older one in its cache gets the new one.
+    /// </summary>
+    internal static string ModulePath { get; } =
+        $"./_content/Wdc.Cube.Remote.Blazor/cube-remote.js?v={typeof(CubeRemote).Assembly.ManifestModule.ModuleVersionId:N}";
+
     public void Attach(RenderHandle renderHandle) => _renderHandle = renderHandle;
 
     public async Task SetParametersAsync(ParameterView parameters)
@@ -43,7 +49,7 @@ public sealed class CubeRemote : IComponent, IAsyncDisposable
         string? sessionId;
         try
         {
-            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Wdc.Cube.Remote.Blazor/cube-remote.js");
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
             sessionId = await _module.InvokeAsync<string?>("sessionId");
         }
         catch (JSException)
@@ -59,7 +65,7 @@ public sealed class CubeRemote : IComponent, IAsyncDisposable
         }
 
         var module = _module;
-        _address = new NavigationAddressBar(Navigation);
+        _address = new NavigationAddressBar(Navigation, module);
         _client = new RemoteClient(new RemoteClientSettings(
             Endpoint(sessionId),
             Wires.Catalog,

@@ -3,20 +3,25 @@
 #:property PublishAot=false
 
 // Checks the compose setup end to end, from outside: every instance ready, a sign-in answered by two instances, a
-// client's remote transactions kept on one instance by nginx, a browser kept on one Blazor instance, nginx's limit on
-// /api/auth, and every instance's metrics in Prometheus. Run it after `docker compose up -d --wait`:
+// client's remote transactions kept on one instance by nginx, a browser kept on one Blazor instance, a remote session's
+// socket kept on one instance, nginx's limit on /api/auth, and every instance's metrics in Prometheus. Run it after `docker compose up -d --wait`:
 //     dotnet run check.cs
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.WebSockets;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using WdcStore.Client;
 using WdcStore.Domain.Products;
 using WdcStore.Domain.Users;
 using Wdc.Domain;
 
-const string Api = "http://localhost:5080", Blazor = "http://localhost:5090", Prometheus = "http://localhost:9090";
+const string Api = "http://localhost:5080", Blazor = "http://localhost:5090", Remote = "http://localhost:5100";
+const string Prometheus = "http://localhost:9090";
 string[] servers = ["http://localhost:5081", "http://localhost:5082"];
 string[] blazors = ["http://localhost:5091", "http://localhost:5092"];
+string[] remotes = ["http://localhost:5101", "http://localhost:5102"];
 var failures = new List<string>();
 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
 
@@ -73,7 +78,7 @@ async Task<WdcStore.Presentation.Infra.Subject?> SignIn(StoreClient client)
 
 async Task<JsonElement> Json(HttpResponseMessage response) => await response.Content.ReadFromJsonAsync<JsonElement>();
 
-foreach (var address in servers.Concat(blazors).Append(Api).Append(Blazor))
+foreach (var address in servers.Concat(blazors).Concat(remotes).Append(Api).Append(Blazor).Append(Remote))
 {
     Check($"{address} is ready", await WaitFor(() => Ready(address), 120));
 }
@@ -150,6 +155,41 @@ for (var i = 0; i < 12; i++)
 
 Check($"the browsers spread over both Blazor instances ({browsers.Count})", browsers.Count == 2);
 
+// A remote session: the page plants its id, and its socket (each time it connects) reaches the instance of that id.
+async Task<(string Upstream, string Answer)> Handshake(string sessionId)
+{
+    using var socket = new ClientWebSocket();
+    socket.Options.AddSubProtocol("wdc");
+    socket.Options.CollectHttpResponseDetails = true;
+    await socket.ConnectAsync(new Uri($"ws://localhost:5100/dispatcher/{sessionId}"), CancellationToken.None);
+    using var key = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
+    var hello = JsonSerializer.Serialize(new Dictionary<string, object>
+    {
+        ["requestId"] = -1, ["ping"] = true, ["protocol"] = 1, ["clientKey"] = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()),
+    });
+    await socket.SendAsync(Encoding.UTF8.GetBytes(hello), WebSocketMessageType.Text, true, CancellationToken.None);
+    var buffer = new byte[256 * 1024];
+    var received = await socket.ReceiveAsync(buffer, CancellationToken.None);
+    await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty, CancellationToken.None);
+    return (socket.HttpResponseHeaders!["X-Upstream"].First(), Encoding.UTF8.GetString(buffer, 0, received.Count));
+}
+
+var sessions = new HashSet<string>();
+for (var i = 0; i < 12; i++)
+{
+    using var page = await http.GetAsync(Remote + "/");
+    var cookie = page.Headers.GetValues("Set-Cookie").First(c => c.StartsWith("app_id=", StringComparison.Ordinal));
+    var sessionId = cookie["app_id=".Length..cookie.IndexOf(';', StringComparison.Ordinal)];
+    var first = await Handshake(sessionId);
+    var again = await Handshake(sessionId);
+    Check($"remote session {i}: answered (protocol 1, the login screen) on one instance, also when it connects again",
+        first.Answer.Contains("\"protocol\":1", StringComparison.Ordinal) && first.Answer.Contains("c677cda52d14", StringComparison.Ordinal)
+        && first.Upstream == again.Upstream);
+    sessions.Add(first.Upstream);
+}
+
+Check($"the remote sessions spread over both instances ({sessions.Count})", sessions.Count == 2);
+
 // nginx's limit per address on /api/auth.
 var statuses = new List<HttpStatusCode>();
 for (var i = 0; i < 100; i++)
@@ -168,10 +208,12 @@ async Task<int> Series(string query)
     return answer.GetProperty("data").GetProperty("result").GetArrayLength();
 }
 
-Check("Prometheus has metrics from the four instances",
-    await WaitFor(async () => await Series("count by (instance) ({__name__=~\"http_server_request_duration_seconds.*\"})") == 4, 60));
+Check("Prometheus has metrics from the six instances",
+    await WaitFor(async () => await Series("count by (instance) ({__name__=~\"http_server_request_duration_seconds.*\"})") == 6, 60));
 Check("and the remote transactions of both API instances",
     await WaitFor(async () => await Series("count by (instance) ({__name__=~\"wdc_remote_transactions_total\"})") == 2, 60));
+Check("and the remote sessions of both remote instances",
+    await WaitFor(async () => await Series("count by (instance) ({__name__=~\"wdc_remote_sessions.*\"})") == 2, 60));
 Check("and the sign-ins",
     await WaitFor(async () => await Series("store_signins_total{outcome=\"ok\"}") > 0, 60));
 

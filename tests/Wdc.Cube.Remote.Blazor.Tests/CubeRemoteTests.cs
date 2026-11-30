@@ -19,7 +19,7 @@ public sealed class CubeRemoteTests : IDisposable
     [Fact]
     public void APageWithoutASessionId_SaysWhereToOpenIt()
     {
-        var module = _ctx.JSInterop.SetupModule("./_content/Wdc.Cube.Remote.Blazor/cube-remote.js");
+        var module = _ctx.JSInterop.SetupModule(CubeRemote.ModulePath);
         module.Setup<string?>("sessionId").SetResult(null);
 
         var page = _ctx.Render<CubeRemote>();

@@ -4,7 +4,7 @@ namespace WdcStore.Scopes.Home.ProductDetail;
 
 public sealed class ProductScope : Scope
 {
-    public long Id { get; set => Set(ref field, value); }
+    public long ProductId { get; set => Set(ref field, value); }
 
     public string Name { get; set => Set(ref field, value); } = string.Empty;
 

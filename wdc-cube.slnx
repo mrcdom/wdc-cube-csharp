@@ -44,6 +44,8 @@
     <Project Path="samples/WdcStore/WdcStore.Scopes/WdcStore.Scopes.csproj" />
     <Project Path="samples/WdcStore/WdcStore.Blazor.Views/WdcStore.Blazor.Views.csproj" />
     <Project Path="samples/WdcStore/WdcStore.Blazor.Local/WdcStore.Blazor.Local.csproj" />
+    <Project Path="samples/WdcStore/WdcStore.Remote/WdcStore.Remote.csproj" />
+    <Project Path="samples/WdcStore/WdcStore.Remote.Wasm/WdcStore.Remote.Wasm.csproj" />
     <Project Path="samples/WdcStore/WdcStore.Blazor/WdcStore.Blazor.csproj" />
     <Project Path="samples/WdcStore/WdcStore.Blazor.Tests/WdcStore.Blazor.Tests.csproj" />
     <Project Path="samples/WdcStore/WdcStore.Generators/WdcStore.Generators.csproj" />

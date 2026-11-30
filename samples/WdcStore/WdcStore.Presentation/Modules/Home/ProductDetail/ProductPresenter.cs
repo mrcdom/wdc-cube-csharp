@@ -53,7 +53,7 @@ public sealed class ProductPresenter(RootPresenter app) : CubePresenter<RootPres
 
         _productId = productId;
         _price = product.Price ?? 0;
-        Scope.Id = productId;
+        Scope.ProductId = productId;
         Scope.Name = product.Name ?? string.Empty;
         Scope.DescriptionItems = Formats.DescriptionItems(product.Description);
         Scope.PriceLabel = Formats.Money(_price);
