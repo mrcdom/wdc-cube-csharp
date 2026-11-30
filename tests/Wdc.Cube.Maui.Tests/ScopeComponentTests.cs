@@ -17,7 +17,8 @@ public sealed class ScopeComponentTests
     private readonly UpdateScheduler _scheduler;
     private readonly ScopeViewCatalog _views = new ScopeViewCatalog()
         .Register<TextScope, TextView>()
-        .Register<PanelScope, PanelView>();
+        .Register<PanelScope, PanelView>()
+        .Register<PickScope, PickView>();
 
     public ScopeComponentTests()
     {
@@ -57,6 +58,15 @@ public sealed class ScopeComponentTests
     {
         _time.Advance(UpdateScheduler.DefaultWindow);
         _dispatcher.RunPending();
+    }
+
+    private void Click(ITemplateHost host, string id)
+    {
+        _dispatcher.Run(() =>
+        {
+            host.Find<Microsoft.Maui.Controls.Button>(id).SendClicked();
+            return Task.CompletedTask;
+        });
     }
 
     private static string Text(ITemplateHost host, string id) => host.Find<NativeLabel>(id).Text;
@@ -162,6 +172,36 @@ public sealed class ScopeComponentTests
     }
 
     [Fact]
+    public void Local_SurvivesTheParentRedrawing_AndUpdateLocalRedraws()
+    {
+        var panel = Owned(new PanelScope { Title = "t1", Pick = new PickScope { Name = "a" } });
+        var host = Show(panel);
+        Assert.Equal("a x1", Text(host, "pick"));
+
+        Click(host, "more");
+        Assert.Equal("a x2", Text(host, "pick"));
+
+        Change(() => panel.Title = "t2");
+        EndWindow();
+        Assert.Equal("t2", Text(host, "title"));
+        Assert.Equal("a x2", Text(host, "pick"));
+    }
+
+    [Fact]
+    public void Local_StartsAnew_ForAnotherScope()
+    {
+        var panel = Owned(new PanelScope { Pick = new PickScope { Name = "a" } });
+        var host = Show(panel);
+        Click(host, "more");
+        Assert.Equal("a x2", Text(host, "pick"));
+
+        Change(() => panel.Pick = new PickScope { Name = "b" });
+        EndWindow();
+
+        Assert.Equal("b x1", Text(host, "pick"));
+    }
+
+    [Fact]
     public void ScopeWithNoView_IsDrawnAsATextThatNamesIt()
     {
         var host = Show(Owned(new UnknownScope()));
@@ -180,6 +220,13 @@ internal sealed class PanelScope : Scope
     public string Title { get; set => Set(ref field, value); } = "";
 
     public TextScope? Child { get; set => Set(ref field, value); }
+
+    public PickScope? Pick { get; set => Set(ref field, value); }
+}
+
+internal sealed class PickScope : Scope
+{
+    public string Name { get; set => Set(ref field, value); } = "";
 }
 
 internal sealed class UnknownScope : Scope;
@@ -207,6 +254,22 @@ internal sealed class PanelView : ScopeComponent<PanelScope>
         {
             new Label(Scope.Title).AutomationId("title"),
             Slot(Scope.Child),
+            Slot(Scope.Pick),
         };
     }
+}
+
+/// <summary>A count only the view knows, as a quantity picked before it is sent.</summary>
+internal sealed class PickView : ScopeComponent<PickScope, PickView.Picked>
+{
+    internal sealed class Picked
+    {
+        public int Count { get; set; } = 1;
+    }
+
+    protected override VisualNode Draw() => new VStack
+    {
+        new Label($"{Scope.Name} x{Local.Count}").AutomationId("pick"),
+        new Button("+").AutomationId("more").OnClicked(() => UpdateLocal(p => p.Count++)),
+    };
 }

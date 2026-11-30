@@ -2,7 +2,7 @@
 
 `samples/WdcStore` is a complete Cube application: a small store with a login, a catalogue, a cart, purchases and
 receipts, and an administration area where purchases already made are corrected. It goes from the database to three
-hosts (Blazor Server, Blazor WebAssembly and an Avalonia desktop app) with one presentation, and its tests run the
+hosts (Blazor Server, Blazor WebAssembly, an Avalonia desktop app and a .NET MAUI app for Android and iOS) with one presentation, and its tests run the
 same scenarios in process and over HTTP. This page walks through it: what the app does, how the solution is split,
 one feature followed from the button to the table and back, and how to run it.
 
@@ -48,6 +48,7 @@ Demo users (the password is the login):
 | `WdcStore.Remote` | `WdcStore.Presentation`, `WdcStore.Persistence`, `Wdc.Cube.Remote.Server`, `WdcStore.Remote.Wasm` | Host of remote views: one application per browser tab, the screens-only page, image endpoint. |
 | `WdcStore.Remote.Wasm` | `WdcStore.Blazor.Views`, `Wdc.Cube.Remote.Blazor` | The screens only, in WebAssembly: the host's scopes drawn by the same views. |
 | `WdcStore.Avalonia` | `WdcStore.Client`, `Wdc.Cube.Avalonia` | Desktop app: the same presentation drawn by Avalonia. |
+| `WdcStore.Maui` | `WdcStore.Client`, `Wdc.Cube.Maui` | Android and iOS app: the same presentation drawn by MAUI with MauiReactor. |
 | `WdcStore.Presentation.Tests` | | The presentation without UI, against a real database, in process and over HTTP. |
 | `WdcStore.Blazor.Tests` | | The pages on Blazor's renderer (bUnit), and the host in memory. |
 | `WdcStore.Avalonia.Tests` | | The desktop app headless, against the server in memory. |
@@ -61,6 +62,7 @@ a rendering technology or a database. It sees `StoreRepositories` (a set of repo
 | `WdcStore.Blazor` | SQL, protected per circuit | `LocalAuthentication` | Browser, sealed per user |
 | `WdcStore.Wasm` | `WdcStore.Client` over HTTP | `RemoteAuthentication` | Browser, plain |
 | `WdcStore.Avalonia` | `WdcStore.Client` over HTTP | `RemoteAuthentication` | In memory, sealed per user |
+| `WdcStore.Maui` | `WdcStore.Client` over HTTP | `RemoteAuthentication` | In memory, sealed per user |
 
 ## The place tree
 
@@ -147,8 +149,9 @@ Each host draws the same scope. In Blazor, a `ScopeView<CartScope>` binds the bu
 }
 ```
 
-In Avalonia, the code-behind of `CartView` does the same (`_ = S.OnBuy()`). Which view draws which scope is declared
-once per host: `WdcStore.Blazor.Views/ViewCatalog.cs` and `WdcStore.Avalonia/Views/ViewCatalog.cs`.
+In Avalonia, the code-behind of `CartView` does the same (`_ = S.OnBuy()`); in MAUI, the component's
+`OnClicked(() => _ = Scope.OnBuy())`. Which view draws which scope is declared once per host:
+`WdcStore.Blazor.Views/ViewCatalog.cs`, `WdcStore.Avalonia/Views/ViewCatalog.cs` and `WdcStore.Maui/Views/ViewCatalog.cs`.
 
 ### 4. The use case: buying
 
@@ -281,6 +284,10 @@ dotnet run -f net11.0          # REST server and the WebAssembly app, http://loc
 
 cd samples/WdcStore/WdcStore.Avalonia
 dotnet run                     # desktop app, talking to WdcStore.Server
+
+adb reverse tcp:5200 tcp:5200
+cd samples/WdcStore/WdcStore.Maui
+dotnet build -f net11.0-android -t:Run     # Android app, talking to WdcStore.Server
 ```
 
 ### Choosing the database
@@ -341,6 +348,8 @@ dotnet test --solution wdc-cube.slnx
 | Repositories as REST routes | `StoreApi.MapRepositories` |
 | Protecting an extra repository member | `ProtectedProductRepository.FetchImage` |
 | Keyboard Back and Forward on the desktop | `WdcStore.Avalonia/Views/MainWindow.axaml.cs` |
+| The system's Back on Android, the session in secure storage | `WdcStore.Maui/MauiProgram.cs`, `SecureSessionStore` |
+| State only the view knows (a quantity picked, a tab) | `WdcStore.Maui/Views/ProductView.cs`, `HomeView.cs` |
 
 ## See also
 

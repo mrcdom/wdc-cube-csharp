@@ -1,0 +1,7 @@
+<Solution>
+  <!-- The apps that need the .NET MAUI workloads (dotnet workload install maui-android maui-ios). The libraries they use
+       are in wdc-cube.slnx, with their tests. -->
+  <Folder Name="/samples/WdcStore/">
+    <Project Path="samples/WdcStore/WdcStore.Maui/WdcStore.Maui.csproj" />
+  </Folder>
+</Solution>

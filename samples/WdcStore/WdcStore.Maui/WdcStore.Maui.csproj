@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The WdcStore demo on Android and iOS: the same presentation, drawn by .NET MAUI with MauiReactor, with the
+       repositories and the login through the WdcStore server. Needs the maui-android/maui-ios workloads, so it lives
+       in wdc-cube.mobile.slnx, not in the main solution. -->
+  <PropertyGroup>
+    <TargetFrameworks>net11.0-android;net11.0-ios</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <RootNamespace>WdcStore.Maui</RootNamespace>
+    <ApplicationTitle>WdcStore</ApplicationTitle>
+    <ApplicationId>br.com.wdc.store.maui</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <!-- Where the WdcStore server is (dotnet build -p:StoreServer=http://host:port). The iOS simulator shares the
+         machine's localhost; an Android emulator or device reaches it after "adb reverse tcp:5200 tcp:5200" (recent
+         Android versions keep apps off the local network, 10.0.2.2 included, without a permission of their own). -->
+    <StoreServer Condition="'$(StoreServer)' == ''">http://localhost:5200</StoreServer>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>StoreServer</_Parameter1>
+      <_Parameter2>$(StoreServer)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#1B5E7B" />
+    <MauiSplashScreen Include="Resources/AppIcon/appicon.svg" Color="#1B5E7B" BaseSize="128,128" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WdcStore.Client/WdcStore.Client.csproj" />
+    <ProjectReference Include="../../../src/Wdc.Cube.Maui/Wdc.Cube.Maui.csproj" />
+    <PackageReference Include="Microsoft.Maui.Controls" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- MAUI's implicit using of its controls would clash with MauiReactor's components of the same names. -->
+    <Using Remove="Microsoft.Maui.Controls" />
+  </ItemGroup>
+</Project>

@@ -11,7 +11,7 @@ that hold what the screen shows. Views only draw scopes and forward events. So:
 
 - **The whole application is tested without any UI**, the way a user drives it: call the actions, read the scopes,
   check the address.
-- **The same presentation runs on Blazor Server, Blazor WebAssembly and Avalonia**, unchanged.
+- **The same presentation runs on Blazor Server, Blazor WebAssembly, Avalonia and .NET MAUI (Android, iOS)**, unchanged.
 - **Every screen has an address.** Reload, deep links, Back and Forward work without code in the views; addresses
   can be sealed (encrypted per user).
 - **Data access is the same locally or over HTTP**: repositories, criteria and transactions keep their contract
@@ -119,7 +119,7 @@ The documentation below, with the API reference, is also published as a site:
   tasks with its detail, drawn by Blazor Server and kept in PostgreSQL (with a `compose.yaml` for the database), with
   tests of the presenters and of the page. See [its README](templates/Wdc.Cube.Templates/README.md).
 - [Concepts](docs/README.md#concepts): how each part works and why.
-- [Guides](docs/README.md#guides): testing, Blazor, Avalonia, SQL repositories, REST, rules per role, sealed
+- [Guides](docs/README.md#guides): testing, Blazor, Avalonia, MAUI, SQL repositories, REST, rules per role, sealed
   addresses, several instances, trimming.
 - [Wire protocol](docs/reference/wire-protocol.md) and [decisions](docs/decisions/README.md).
 - Samples:
@@ -127,8 +127,8 @@ The documentation below, with the API reference, is also published as a site:
   - [`samples/Tutorial`](samples/Tutorial/README.md): a page frame, a restricted area, a list with a detail dialog
     and TodoMVC, in Blazor.
   - [`samples/WdcStore`](samples/WdcStore/README.md): login, catalogue, cart, purchase, receipt and an
-    administration area, on PostgreSQL or SQL Server; in Blazor Server, Blazor WebAssembly and Avalonia, locally or
-    through its server.
+    administration area, on PostgreSQL or SQL Server; in Blazor Server, Blazor WebAssembly, Avalonia and on Android,
+    locally or through its server.
 
 The criteria, projection and repository routes on the wire are shared with the Kotlin implementation, and sealed
 addresses with the TypeScript one.

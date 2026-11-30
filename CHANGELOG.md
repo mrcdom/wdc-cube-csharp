@@ -18,8 +18,8 @@ The first version, not yet published.
   remote view fires, with the arguments read from its form (`Scope.BoundEvents`, `Scope.DispatchEvent`).
 - **`Wdc.Cube.Blazor`, `Wdc.Cube.Avalonia`:** views for Blazor (Server and WebAssembly) and Avalonia.
 - **`Wdc.Cube.Maui`:** views for .NET MAUI with MauiReactor (Android, iOS): a component per scope type, bound to the
-  scope it draws now (a slot that receives another scope, a recycled cell), and the presentation dispatcher on MAUI's
-  UI thread.
+  scope it draws now (a slot that receives another scope, a recycled cell), with state of its own for what only the
+  view knows (`ScopeComponent<TScope, TLocal>`), and the presentation dispatcher on MAUI's UI thread.
 - **`Wdc.Cube.Codec`:** sealed addresses (AES-SIV), compatible with the TypeScript implementation.
 - **`Wdc.Cube.Remote`:** the pieces of remote views both sides share: scopes written and read on the wire of the
   bridge protocol (by the rules of the Kotlin host), forms of events, wires and their catalog, `WireCheck` (the codes
