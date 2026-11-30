@@ -2,6 +2,9 @@ using Wdc.Cube;
 using WdcStore.I18n;
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home.Products.Calls;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Products;
 
 namespace WdcStore.Presentation.Modules.Home.Products;
 
@@ -17,7 +20,7 @@ public sealed class ProductsPanelPresenter : Presenter<RootPresenter, ProductsPa
         : base(app, new ProductsPanelScope())
     {
         _openProduct = openProduct;
-        Scope.OnOpenProduct = Action<long>(OnOpenProduct);
+        Scope.OnOpenProduct = Action(1, FormParam.Int64("p.productId"), OnOpenProduct);
     }
 
     public async Task Load()

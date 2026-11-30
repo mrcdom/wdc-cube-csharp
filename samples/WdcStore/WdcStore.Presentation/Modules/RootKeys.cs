@@ -1,4 +1,5 @@
 using Wdc.Cube;
+using WdcStore.Scopes;
 
 namespace WdcStore.Presentation.Modules;
 

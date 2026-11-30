@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace WdcStore.Presentation.Modules.Login;
+namespace WdcStore.Scopes.Login;
 
 public sealed class LoginScope : Scope
 {

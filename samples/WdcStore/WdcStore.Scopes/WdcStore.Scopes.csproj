@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The WdcStore scopes: what each screen draws, and how each travels to a remote client (Wire/). No presenter, no
+       view technology: the presentation fills them, the views draw them, and a remote client gets them alone. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Wdc.Cube/Wdc.Cube.csproj" />
+    <ProjectReference Include="../../../src/Wdc.Cube.Remote/Wdc.Cube.Remote.csproj" />
+  </ItemGroup>
+</Project>

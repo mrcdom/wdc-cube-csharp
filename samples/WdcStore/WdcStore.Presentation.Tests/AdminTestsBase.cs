@@ -5,6 +5,10 @@ using WdcStore.Presentation.Modules.Home;
 using WdcStore.Presentation.Modules.Home.Admin;
 using WdcStore.Presentation.Modules.Home.Admin.Amend;
 using WdcStore.Presentation.Modules.Home.Receipt;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Admin;
+using WdcStore.Scopes.Home.Admin.Amend;
+using WdcStore.Scopes.Home.Receipt;
 using static WdcStore.Presentation.Tests.Shown;
 
 namespace WdcStore.Presentation.Tests;

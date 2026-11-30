@@ -3,8 +3,8 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Wdc.Cube.Blazor;
+using WdcStore.Blazor.Local.Pages;
 using WdcStore.Blazor.Views;
-using WdcStore.Blazor.Views.Pages;
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Tests;
 

@@ -1,4 +1,6 @@
 using WdcStore.Domain.Purchases;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
 
 namespace WdcStore.Presentation.Modules.Home.Calls;
 

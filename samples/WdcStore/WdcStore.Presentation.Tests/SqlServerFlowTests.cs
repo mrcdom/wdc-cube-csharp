@@ -2,6 +2,10 @@ using WdcStore.Presentation.Modules.Home;
 using WdcStore.Presentation.Modules.Home.Cart;
 using WdcStore.Presentation.Modules.Home.ProductDetail;
 using WdcStore.Presentation.Modules.Home.Receipt;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Cart;
+using WdcStore.Scopes.Home.ProductDetail;
+using WdcStore.Scopes.Home.Receipt;
 using static WdcStore.Presentation.Tests.Shown;
 
 namespace WdcStore.Presentation.Tests;

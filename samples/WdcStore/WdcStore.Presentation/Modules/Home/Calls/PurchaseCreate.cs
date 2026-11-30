@@ -3,6 +3,8 @@ using WdcStore.Domain;
 using WdcStore.Domain.Products;
 using WdcStore.Domain.Purchases;
 using WdcStore.Domain.Users;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
 
 namespace WdcStore.Presentation.Modules.Home.Calls;
 

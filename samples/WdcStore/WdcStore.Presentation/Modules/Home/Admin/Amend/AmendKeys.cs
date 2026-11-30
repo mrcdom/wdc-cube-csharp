@@ -1,4 +1,8 @@
 using Wdc.Cube;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Admin;
+using WdcStore.Scopes.Home.Admin.Amend;
 
 namespace WdcStore.Presentation.Modules.Home.Admin.Amend;
 

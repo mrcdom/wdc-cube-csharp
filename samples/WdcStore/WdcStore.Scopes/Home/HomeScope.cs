@@ -1,8 +1,8 @@
 using Wdc.Cube;
-using WdcStore.Presentation.Modules.Home.Products;
-using WdcStore.Presentation.Modules.Home.Purchases;
+using WdcStore.Scopes.Home.Products;
+using WdcStore.Scopes.Home.Purchases;
 
-namespace WdcStore.Presentation.Modules.Home;
+namespace WdcStore.Scopes.Home;
 
 public sealed class HomeScope : Scope
 {

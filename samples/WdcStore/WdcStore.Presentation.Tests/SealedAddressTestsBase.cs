@@ -1,5 +1,7 @@
 using WdcStore.Presentation.Modules.Home;
 using WdcStore.Presentation.Modules.Home.ProductDetail;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.ProductDetail;
 using static WdcStore.Presentation.Tests.Shown;
 
 namespace WdcStore.Presentation.Tests;

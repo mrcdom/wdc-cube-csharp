@@ -1,11 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
-  <!-- The WdcStore views in Blazor, shared by the two hosts: interactive server (WdcStore.Blazor) and
-       WebAssembly (WdcStore.Wasm). The host brings the services: repositories, login, session storage. -->
+  <!-- The WdcStore views in Blazor: they know the scopes and the texts, nothing else. The hosts that run the
+       presentation draw them through WdcStore.Blazor.Local; the remote client draws the host's scopes with them. -->
   <ItemGroup>
     <SupportedPlatform Include="browser" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../WdcStore.Presentation/WdcStore.Presentation.csproj" />
+    <ProjectReference Include="../WdcStore.Scopes/WdcStore.Scopes.csproj" />
+    <ProjectReference Include="../WdcStore.I18n/WdcStore.I18n.csproj" />
     <ProjectReference Include="../../../src/Wdc.Cube.Blazor/Wdc.Cube.Blazor.csproj" />
   </ItemGroup>
 </Project>

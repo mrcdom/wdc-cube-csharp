@@ -3,6 +3,9 @@ using WdcStore.Domain;
 using WdcStore.Domain.Products;
 using WdcStore.Domain.Purchases;
 using WdcStore.Presentation.Infra;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Receipt;
 
 namespace WdcStore.Presentation.Modules.Home.Receipt.Calls;
 

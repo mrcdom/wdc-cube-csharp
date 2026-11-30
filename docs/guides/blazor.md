@@ -18,9 +18,11 @@ step, using the samples. For why scopes, slots and addresses work the way they d
 | Host | Views | `Program.cs`, the root components, services. |
 
 The small samples (`samples/GettingStarted/Contacts.Blazor`, `samples/Tutorial/Tutorial.Blazor`) keep views and host
-in one project. WdcStore splits them so that two hosts share the views: `WdcStore.Blazor.Views` is a Razor class
-library (`Microsoft.NET.Sdk.Razor`, with `<SupportedPlatform Include="browser" />`) used by both `WdcStore.Blazor`
-(server) and `WdcStore.Wasm` (WebAssembly).
+in one project. WdcStore splits them so that several hosts share the views: `WdcStore.Blazor.Views` is a Razor class
+library (`Microsoft.NET.Sdk.Razor`, with `<SupportedPlatform Include="browser" />`) that knows only the scopes
+(`WdcStore.Scopes`) and the texts. The page that creates the application lives apart, in `WdcStore.Blazor.Local`,
+used by `WdcStore.Blazor` (server) and `WdcStore.Wasm` (WebAssembly): a client of a remote host draws the same views
+without the presentation.
 
 ## 2. Write the views
 
@@ -143,7 +145,7 @@ application, not the router, that turns `home/product?pr-id=7` into a screen. `C
 application, starts it and draws its root scope:
 
 ```razor
-@* samples/WdcStore/WdcStore.Blazor.Views/Pages/Shell.razor *@
+@* samples/WdcStore/WdcStore.Blazor.Local/Pages/Shell.razor *@
 @page "/"
 @page "/{*path}"
 @inject StoreRepositories Repositories
@@ -183,7 +185,7 @@ Changing the address must not reload the page. Render the router interactively, 
 ```razor
 @* samples/WdcStore/WdcStore.Blazor/Components/App.razor (body) *@
 <body>
-    <WdcStore.Blazor.Views.Routes @rendermode="Interactive" />
+    <WdcStore.Blazor.Local.Routes @rendermode="Interactive" />
     <script src="_framework/blazor.web.js"></script>
 </body>
 
@@ -202,7 +204,7 @@ When the pages live in a separate library, as `Shell` does in WdcStore, tell the
 // samples/WdcStore/WdcStore.Blazor/Program.cs
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
-    .AddAdditionalAssemblies(typeof(WdcStore.Blazor.Views.Pages.Shell).Assembly); // the pages live with the shared views
+    .AddAdditionalAssemblies(typeof(WdcStore.Blazor.Local.Pages.Shell).Assembly); // the page lives with the local hosts' own
 ```
 
 ## 5. Blazor Server or WebAssembly

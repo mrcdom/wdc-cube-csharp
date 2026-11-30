@@ -5,6 +5,10 @@ using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home;
 using WdcStore.Presentation.Modules.Home.Admin.Amend;
 using WdcStore.Presentation.Modules.Home.Admin.Calls;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Admin;
+using WdcStore.Scopes.Home.Admin.Amend;
 
 namespace WdcStore.Presentation.Modules.Home.Admin;
 
@@ -43,11 +47,11 @@ public sealed class AdminPresenter(RootPresenter app) : CubePresenter<RootPresen
         keys.ParentSlot(Scope); // into Home, before any wait
         if (initialization)
         {
-            Scope.OnFilter = Action<string>(OnFilter);
-            Scope.OnPrevious = Action(OnPrevious);
-            Scope.OnNext = Action(OnNext);
-            Scope.OnOpenPurchase = Action<long>(OnOpenPurchase);
-            Scope.OnBack = Action(OnBack);
+            Scope.OnFilter = Action(1, FormParam.Text("p.filter"), OnFilter);
+            Scope.OnPrevious = Action(2, OnPrevious);
+            Scope.OnNext = Action(3, OnNext);
+            Scope.OnOpenPurchase = Action(4, FormParam.Int64("p.purchaseId"), OnOpenPurchase);
+            Scope.OnBack = Action(5, OnBack);
         }
 
         if (last)

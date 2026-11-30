@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace WdcStore.Presentation.Modules;
+namespace WdcStore.Scopes;
 
 public sealed class RootScope : Scope
 {

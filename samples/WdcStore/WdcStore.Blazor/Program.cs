@@ -84,7 +84,7 @@ app.MapGet("/image/product/{productId:long}.png", async (long productId, StoreDa
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
-    .AddAdditionalAssemblies(typeof(WdcStore.Blazor.Views.Pages.Shell).Assembly); // the pages live with the shared views
+    .AddAdditionalAssemblies(typeof(WdcStore.Blazor.Local.Pages.Shell).Assembly); // the page lives with the local hosts' own
 
 await app.RunAsync();
 await store.DisposeAsync();

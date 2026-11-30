@@ -6,6 +6,11 @@ using WdcStore.Presentation.Modules.Home;
 using WdcStore.Presentation.Modules.Home.Cart;
 using WdcStore.Presentation.Modules.Home.ProductDetail;
 using WdcStore.Presentation.Modules.Login;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Cart;
+using WdcStore.Scopes.Home.ProductDetail;
+using WdcStore.Scopes.Login;
 
 namespace WdcStore.Presentation.Tests;
 

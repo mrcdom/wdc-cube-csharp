@@ -11,6 +11,7 @@ using WdcStore.Avalonia.Views;
 using WdcStore.Client;
 using WdcStore.Presentation.Modules;
 using WdcStore.Presentation.Tests;
+using WdcStore.Scopes;
 
 namespace WdcStore.Avalonia.Tests;
 
@@ -226,7 +227,7 @@ public sealed class DesktopTests(StoreHttpFixture db) : IClassFixture<StoreHttpF
         desktop.Capture("6-admin");
 
         // The demo purchase of 2011: a ball and a tape. The tape was not delivered.
-        Desktop.Click(desktop.All<Button>().First(b => b is { IsEffectivelyVisible: true, DataContext: Presentation.Modules.Home.Admin.AdminPurchaseRow row } && WdcStore.I18n.Messages.Default.Text(row.DateLabel) == "04/03/2011"));
+        Desktop.Click(desktop.All<Button>().First(b => b is { IsEffectivelyVisible: true, DataContext: Scopes.Home.Admin.AdminPurchaseRow row } && WdcStore.I18n.Messages.Default.Text(row.DateLabel) == "04/03/2011"));
         await desktop.Until(() => desktop.All<AmendLineView>().Count() == 2, "the purchase's items");
         Assert.False(desktop.Find<Button>("ConfirmButton").IsEnabled);
         var tape = desktop.All<AmendLineView>().Last();
@@ -249,9 +250,9 @@ public sealed class DesktopTests(StoreHttpFixture db) : IClassFixture<StoreHttpF
         desktop.Window.Close();
     });
 
-    private static List<Presentation.Modules.Home.Admin.AdminPurchaseRow> AdminRows(Desktop desktop) =>
+    private static List<Scopes.Home.Admin.AdminPurchaseRow> AdminRows(Desktop desktop) =>
         [.. desktop.All<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.DataContext)
-            .OfType<Presentation.Modules.Home.Admin.AdminPurchaseRow>()];
+            .OfType<Scopes.Home.Admin.AdminPurchaseRow>()];
 
     [Fact]
     public Task WrongCredentials_StayOnLogin_WithTheMessage() => Headless.Run(async () =>

@@ -34,15 +34,17 @@ Demo users (the password is the login):
 |---|---|---|
 | `WdcStore.Domain` | `Wdc.Domain` | Entities and their models, criteria, repository contracts, policies (`Security/`), password hashing, address keys. |
 | `WdcStore.Persistence` | `WdcStore.Domain`, `Wdc.Persistence.PostgreSql`, `Wdc.Persistence.SqlServer` | Mappings and SQL repositories, the DDL for PostgreSQL and SQL Server, the demo data and product images (`StoreDatabase`). |
-| `WdcStore.Presentation` | `WdcStore.Domain`, `Wdc.Cube`, `Wdc.Cube.Codec` | Places, keys, presenters, scopes, the session (`Infra/`). No view, no database. |
-| `WdcStore.Blazor.Views` | `WdcStore.Presentation`, `Wdc.Cube.Blazor` | Razor views, the host page and CSS, shared by both Blazor hosts. |
-| `WdcStore.Generators` | `Wdc.Generators` | What `generate.cs` writes: the design tokens, the message keys, and the entities, criteria and repositories described in `StoreModel.cs`. |
+| `WdcStore.Scopes` | `Wdc.Cube`, `Wdc.Cube.Remote` | The scopes of every screen, and their wires (`Wire/`, generated): how each travels to a remote client. |
+| `WdcStore.Presentation` | `WdcStore.Domain`, `WdcStore.Scopes`, `Wdc.Cube`, `Wdc.Cube.Codec` | Places, keys, presenters, the session (`Infra/`). No view, no database. |
+| `WdcStore.Blazor.Views` | `WdcStore.Scopes`, `WdcStore.I18n`, `Wdc.Cube.Blazor` | Razor views and CSS: they know the scopes and the texts, nothing else. |
+| `WdcStore.Blazor.Local` | `WdcStore.Blazor.Views`, `WdcStore.Presentation` | The page of the hosts that run the presentation themselves: it creates the application. |
+| `WdcStore.Generators` | `Wdc.Generators` | What `generate.cs` writes: the design tokens, the message keys, the entities, criteria and repositories described in `StoreModel.cs`, and the wires of the scopes described in `StoreScopes.cs`. |
 | `WdcStore.I18n` | `Wdc.Cube` | The texts in en-US and pt-BR, the typed messages generated from them, and the translation. |
 | `WdcStore.Hosting` | `WdcStore.Persistence` | Health checks and metrics (OpenTelemetry), shared by the two web hosts. |
-| `WdcStore.Blazor` | `WdcStore.Blazor.Views`, `WdcStore.Persistence` | Blazor Server host: one application per circuit, repositories protected per circuit, image endpoint. |
+| `WdcStore.Blazor` | `WdcStore.Blazor.Local`, `WdcStore.Persistence` | Blazor Server host: one application per circuit, repositories protected per circuit, image endpoint. |
 | `WdcStore.Server` | `WdcStore.Persistence`, `Wdc.Rest.Server`, `WdcStore.Wasm` | REST backend: repositories as routes, remote transactions, JWT login, images; also serves the WebAssembly app. |
 | `WdcStore.Client` | `WdcStore.Presentation`, `Wdc.Rest.Client` | The repositories and the login over HTTP, for hosts that run the presentation themselves. |
-| `WdcStore.Wasm` | `WdcStore.Blazor.Views`, `WdcStore.Client` | Blazor WebAssembly host: the presentation in the browser, data through `WdcStore.Server`. |
+| `WdcStore.Wasm` | `WdcStore.Blazor.Local`, `WdcStore.Client` | Blazor WebAssembly host: the presentation in the browser, data through `WdcStore.Server`. |
 | `WdcStore.Avalonia` | `WdcStore.Client`, `Wdc.Cube.Avalonia` | Desktop app: the same presentation drawn by Avalonia. |
 | `WdcStore.Presentation.Tests` | | The presentation without UI, against a real database, in process and over HTTP. |
 | `WdcStore.Blazor.Tests` | | The pages on Blazor's renderer (bUnit), and the host in memory. |

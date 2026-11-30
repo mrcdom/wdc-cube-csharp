@@ -3,6 +3,9 @@ using WdcStore.I18n;
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home;
 using WdcStore.Presentation.Modules.Home.Receipt.Calls;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Receipt;
 
 namespace WdcStore.Presentation.Modules.Home.Receipt;
 
@@ -24,7 +27,7 @@ public sealed class ReceiptPresenter(RootPresenter app) : CubePresenter<RootPres
 
         if (initialization)
         {
-            Scope.OnContinue = Action(OnContinue);
+            Scope.OnContinue = Action(1, OnContinue);
         }
 
         Scope.NotifySuccess = keys.PurchaseMade; // the attribute only comes with the flip from the cart

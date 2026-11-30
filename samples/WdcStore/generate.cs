@@ -4,13 +4,15 @@
 
 // Writes what the WdcStore sample generates from its sources: the design tokens (Design/tokens.json) for the web views
 // and for Avalonia; the keys, typed messages and languages of the catalogs (WdcStore.I18n/Catalog); and the entities,
-// criteria and repositories described in WdcStore.Generators/StoreModel.cs. Run it after editing a source, from this folder:
+// criteria and repositories described in WdcStore.Generators/StoreModel.cs; and the wires of the scopes described in
+// WdcStore.Generators/StoreScopes.cs. Run it after editing a source, from this folder:
 //     dotnet build generate.cs && dotnet run --no-build generate.cs
 // The tests fail while a generated file is out of date.
 using WdcStore.Generators;
 
 var here = Path.GetDirectoryName(Path.GetFullPath(args.Length > 0 ? args[0] : "generate.cs"))!;
-foreach (var path in StoreModel.Describe().Write(StoreModel.Layout(here)))
+foreach (var path in StoreModel.Describe().Write(StoreModel.Layout(here))
+    .Concat(StoreScopes.Describe().Write(StoreScopes.Layout(here))))
 {
     Console.WriteLine($"wrote     {path}");
 }

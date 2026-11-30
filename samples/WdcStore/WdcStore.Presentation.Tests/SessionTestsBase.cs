@@ -1,6 +1,8 @@
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home;
 using WdcStore.Presentation.Modules.Login;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Login;
 using static WdcStore.Presentation.Tests.Shown;
 
 namespace WdcStore.Presentation.Tests;

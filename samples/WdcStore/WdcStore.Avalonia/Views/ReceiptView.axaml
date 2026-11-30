@@ -1,7 +1,7 @@
 <cube:ScopeView xmlns="https://github.com/avaloniaui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:cube="using:Wdc.Cube.Avalonia"
-                xmlns:m="using:WdcStore.Presentation.Modules.Home.Receipt"
+                xmlns:m="using:WdcStore.Scopes.Home.Receipt"
                 xmlns:v="using:WdcStore.Avalonia.Views"
                 xmlns:wdc="using:Wdc.Cube"
                 x:Class="WdcStore.Avalonia.Views.ReceiptView"

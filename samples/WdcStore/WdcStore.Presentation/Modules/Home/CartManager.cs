@@ -2,6 +2,8 @@ using WdcStore.Domain;
 using WdcStore.I18n;
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home.Calls;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
 
 namespace WdcStore.Presentation.Modules.Home;
 

@@ -1,3 +1,6 @@
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+
 namespace WdcStore.Presentation.Modules.Home;
 
 /// <summary>One line of the cart: the product and the unit price when it was added.</summary>

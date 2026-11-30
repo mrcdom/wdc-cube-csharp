@@ -2,6 +2,9 @@ using Wdc.Cube;
 using WdcStore.Domain;
 using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Cart;
 
 namespace WdcStore.Presentation.Modules.Home.Cart;
 
@@ -31,8 +34,8 @@ public sealed class CartPresenter(RootPresenter app) : CubePresenter<RootPresent
 
         if (initialization)
         {
-            Scope.OnBuy = Action(OnBuy);
-            Scope.OnContinue = Action(OnContinue);
+            Scope.OnBuy = Action(1, OnBuy);
+            Scope.OnContinue = Action(2, OnContinue);
         }
 
         Refresh();
@@ -68,12 +71,14 @@ public sealed class CartPresenter(RootPresenter app) : CubePresenter<RootPresent
         Scope.TotalLabel = Formats.Money(Cart.Total);
     }
 
-    private CartLineScope NewRow(long productId) => new()
+    private CartLineScope NewRow(long productId)
     {
-        ProductId = productId,
-        OnChangeQuantity = Action<int>(quantity => OnChangeQuantity(productId, quantity)),
-        OnRemove = Action(() => OnRemove(productId)),
-    };
+        var row = new CartLineScope { ProductId = productId };
+        row.OnRemove = Action(1, () => OnRemove(productId), target: row);
+        row.OnChangeQuantity = Action(2, FormParam.Int32("p.quantity"),
+            quantity => OnChangeQuantity(productId, quantity), target: row);
+        return row;
+    }
 
     private Task OnContinue() => new HomeKeys(App).Flip();
 

@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace WdcStore.Presentation.Modules.Home.ProductDetail;
+namespace WdcStore.Scopes.Home.ProductDetail;
 
 public sealed class ProductScope : Scope
 {

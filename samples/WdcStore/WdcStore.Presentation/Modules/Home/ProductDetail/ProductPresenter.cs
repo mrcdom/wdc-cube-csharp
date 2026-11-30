@@ -3,6 +3,10 @@ using WdcStore.Presentation.Infra;
 using WdcStore.Presentation.Modules.Home;
 using WdcStore.Presentation.Modules.Home.Cart;
 using WdcStore.Presentation.Modules.Home.ProductDetail.Calls;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Cart;
+using WdcStore.Scopes.Home.ProductDetail;
 
 namespace WdcStore.Presentation.Modules.Home.ProductDetail;
 
@@ -28,8 +32,8 @@ public sealed class ProductPresenter(RootPresenter app) : CubePresenter<RootPres
 
         if (initialization)
         {
-            Scope.OnAddToCart = Action<int>(OnAddToCart);
-            Scope.OnBack = Action(OnBack);
+            Scope.OnAddToCart = Action(1, FormParam.Int32("p.quantity"), OnAddToCart);
+            Scope.OnBack = Action(2, OnBack);
         }
 
         if (productId != _productId)

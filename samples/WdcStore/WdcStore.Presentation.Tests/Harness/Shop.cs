@@ -9,6 +9,12 @@ using WdcStore.Presentation.Modules.Home.Admin;
 using WdcStore.Presentation.Modules.Home.Admin.Amend;
 using WdcStore.Presentation.Modules.Home.Cart;
 using WdcStore.Presentation.Modules.Login;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Admin;
+using WdcStore.Scopes.Home.Admin.Amend;
+using WdcStore.Scopes.Home.Cart;
+using WdcStore.Scopes.Login;
 
 namespace WdcStore.Presentation.Tests;
 

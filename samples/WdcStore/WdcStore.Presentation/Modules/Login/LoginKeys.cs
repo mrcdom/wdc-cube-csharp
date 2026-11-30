@@ -1,4 +1,6 @@
 using Wdc.Cube;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Login;
 
 namespace WdcStore.Presentation.Modules.Login;
 

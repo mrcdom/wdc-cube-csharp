@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- The page of the hosts that run the presentation themselves (interactive server and WebAssembly): it creates the
+       application and draws it with the shared views. The host brings the services: repositories, login, session. -->
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WdcStore.Blazor.Views/WdcStore.Blazor.Views.csproj" />
+    <ProjectReference Include="../WdcStore.Presentation/WdcStore.Presentation.csproj" />
+  </ItemGroup>
+</Project>

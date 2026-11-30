@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace WdcStore.Presentation.Modules.Home.Cart;
+namespace WdcStore.Scopes.Home.Cart;
 
 /// <summary>One line on screen. The same product keeps the same scope while it stays in the cart.</summary>
 public sealed class CartLineScope : Scope

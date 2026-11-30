@@ -1,6 +1,9 @@
 using Wdc.Cube;
 using WdcStore.I18n;
 using WdcStore.Presentation.Modules.Home;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Login;
 
 namespace WdcStore.Presentation.Modules.Login;
 
@@ -20,7 +23,7 @@ public sealed class LoginPresenter(RootPresenter app) : CubePresenter<RootPresen
     {
         if (initialization)
         {
-            Scope.OnEnter = Action<string, string>(OnEnter);
+            Scope.OnEnter = Action(1, FormParam.Text("p.userName"), FormParam.Secret("p.password"), OnEnter);
         }
 
         new RootKeys(App, intent).ParentSlot(Scope);

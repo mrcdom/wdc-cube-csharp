@@ -1,6 +1,6 @@
 using Wdc.Cube;
 
-namespace WdcStore.Presentation.Modules.Home.Admin.Amend;
+namespace WdcStore.Scopes.Home.Admin.Amend;
 
 /// <summary>An errata already made: when, by whom, why, and what changed ("Volleyball: 3 → 1").</summary>
 public sealed record AmendmentEntry(Message? DateLabel, string AuthorLabel, string Reason, IReadOnlyList<Message> Changes);

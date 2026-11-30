@@ -9,6 +9,16 @@ using WdcStore.Presentation.Modules.Home.Products;
 using WdcStore.Presentation.Modules.Home.Purchases;
 using WdcStore.Presentation.Modules.Home.Receipt;
 using WdcStore.Presentation.Modules.Login;
+using WdcStore.Scopes;
+using WdcStore.Scopes.Home;
+using WdcStore.Scopes.Home.Admin;
+using WdcStore.Scopes.Home.Admin.Amend;
+using WdcStore.Scopes.Home.Cart;
+using WdcStore.Scopes.Home.ProductDetail;
+using WdcStore.Scopes.Home.Products;
+using WdcStore.Scopes.Home.Purchases;
+using WdcStore.Scopes.Home.Receipt;
+using WdcStore.Scopes.Login;
 
 namespace WdcStore.Avalonia.Views;
 
