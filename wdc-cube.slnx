@@ -14,6 +14,7 @@
     <Project Path="src/Wdc.Cube.Remote.Blazor/Wdc.Cube.Remote.Blazor.csproj" />
     <Project Path="src/Wdc.Cube.Blazor/Wdc.Cube.Blazor.csproj" />
     <Project Path="src/Wdc.Cube.Avalonia/Wdc.Cube.Avalonia.csproj" />
+    <Project Path="src/Wdc.Cube.Maui/Wdc.Cube.Maui.csproj" />
     <Project Path="src/Wdc.Domain/Wdc.Domain.csproj" />
     <Project Path="src/Wdc.Generators/Wdc.Generators.csproj" />
     <Project Path="src/Wdc.Persistence/Wdc.Persistence.csproj" />
@@ -63,6 +64,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Wdc.Cube.Tests/Wdc.Cube.Tests.csproj" />
     <Project Path="tests/Wdc.Cube.Blazor.Tests/Wdc.Cube.Blazor.Tests.csproj" />
+    <Project Path="tests/Wdc.Cube.Maui.Tests/Wdc.Cube.Maui.Tests.csproj" />
     <Project Path="tests/Wdc.Cube.Remote.Tests/Wdc.Cube.Remote.Tests.csproj" />
     <Project Path="tests/Wdc.Cube.Remote.Conformance/Wdc.Cube.Remote.Conformance.csproj" />
     <Project Path="tests/Wdc.Cube.Remote.Server.Tests/Wdc.Cube.Remote.Server.Tests.csproj" />

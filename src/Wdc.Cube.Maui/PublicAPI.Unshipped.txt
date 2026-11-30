@@ -1,0 +1,17 @@
+#nullable enable
+Wdc.Cube.Maui.MauiPresentation
+Wdc.Cube.Maui.ScopeComponent<TScope>
+Wdc.Cube.Maui.ScopeComponent<TScope>.Item(Wdc.Cube.Scope! scope) -> MauiReactor.VisualNode!
+Wdc.Cube.Maui.ScopeComponent<TScope>.Scope.get -> TScope!
+Wdc.Cube.Maui.ScopeComponent<TScope>.ScopeComponent() -> void
+Wdc.Cube.Maui.ScopeComponent<TScope>.Slot(Wdc.Cube.Scope? scope) -> MauiReactor.VisualNode?
+Wdc.Cube.Maui.ScopeComponentState
+Wdc.Cube.Maui.ScopeComponentState.ScopeComponentState() -> void
+Wdc.Cube.Maui.ScopeViewCatalog
+Wdc.Cube.Maui.ScopeViewCatalog.Register<TScope, TView>() -> Wdc.Cube.Maui.ScopeViewCatalog!
+Wdc.Cube.Maui.ScopeViewCatalog.Render(Wdc.Cube.Scope! scope) -> MauiReactor.VisualNode!
+Wdc.Cube.Maui.ScopeViewCatalog.ScopeViewCatalog() -> void
+abstract Wdc.Cube.Maui.ScopeComponent<TScope>.Draw() -> MauiReactor.VisualNode!
+override Wdc.Cube.Maui.ScopeComponent<TScope>.OnWillUnmount() -> void
+override sealed Wdc.Cube.Maui.ScopeComponent<TScope>.Render() -> MauiReactor.VisualNode!
+static Wdc.Cube.Maui.MauiPresentation.CreateDispatcher(Microsoft.Maui.Dispatching.IDispatcher! dispatcher) -> Wdc.Cube.PresentationDispatcher!

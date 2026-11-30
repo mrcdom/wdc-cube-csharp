@@ -28,7 +28,7 @@ Every project under `src/` is marked trimmable and AOT-compatible in the reposit
 - `IsTrimmable` also marks each assembly as safe to trim, so a publish trims it even in the WebAssembly default mode
   (`TrimMode` `partial`, below).
 
-That covers `Wdc.Cube`, `Wdc.Cube.Blazor`, `Wdc.Cube.Avalonia`, `Wdc.Cube.Codec`, `Wdc.Cube.Testing`, `Wdc.Domain`,
+That covers `Wdc.Cube`, `Wdc.Cube.Blazor`, `Wdc.Cube.Avalonia`, `Wdc.Cube.Maui`, `Wdc.Cube.Codec`, `Wdc.Cube.Testing`, `Wdc.Domain`,
 `Wdc.Persistence` and its two dialects, and `Wdc.Rest`, `Wdc.Rest.Client` and `Wdc.Rest.Server`. The samples under
 `samples/` are not marked: they are applications, and the next sections say what an application does.
 

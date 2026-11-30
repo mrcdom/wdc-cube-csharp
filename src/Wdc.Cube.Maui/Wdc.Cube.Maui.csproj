@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET MAUI renderer for Cube, with MauiReactor (declarative UI in C#): the presentation dispatcher on the UI
+       thread, a scope-to-component catalog, and the render confirmation after each MauiReactor render. Plain
+       targets: the package uses only the MAUI Controls API, so it builds and tests without the mobile workloads,
+       and an Android or iOS app consumes it as is. -->
+  <PropertyGroup>
+    <Description>.NET MAUI renderer for Cube scopes, with MauiReactor (Android, iOS).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Wdc.Cube/Wdc.Cube.csproj" />
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Reactor.Maui" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- MAUI's implicit using of its controls would clash with MauiReactor's components of the same names. -->
+    <Using Remove="Microsoft.Maui.Controls" />
+  </ItemGroup>
+</Project>
