@@ -107,7 +107,7 @@ public sealed class WireTests
         Assert.Empty(view.Sent[0].Form);
         Assert.Equal("New", view.Sent[1].Form["p.title"]);
         Assert.Equal("ana", view.Sent[2].Form["p.userName"]);
-        Assert.Equal("ciphered:secret", view.Sent[2].Form["p.password"]);
+        Assert.Equal("secret", Assert.IsType<FormSecret>(view.Sent[2].Form["p.password"]).Text);
         Assert.Equal(7L, view.Sent[3].Form["p.rowId"]);
         Assert.Equal(2, view.Sent[3].Form["p.position"]);
         Assert.Equal(true, view.Sent[3].Form["p.after"]);
@@ -179,7 +179,7 @@ public sealed class WireTests
 
         public Task Send(int code, Action<FormWriter>? form = null)
         {
-            var writer = new FormWriter(text => "ciphered:" + text);
+            var writer = new FormWriter();
             form?.Invoke(writer);
             Sent.Add((code, writer.Values));
             return Task.CompletedTask;

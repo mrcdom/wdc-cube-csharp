@@ -14,9 +14,6 @@ namespace Wdc.Cube.Remote.Server;
 /// </summary>
 internal static class RemoteEndpoint
 {
-    /// <summary>The session id is not one this host made: the page must be loaded again.</summary>
-    public const int InvalidSession = 4001;
-
     public static async Task Handle(HttpContext context, RemoteSessions sessions)
     {
         if (!context.WebSockets.IsWebSocketRequest || !context.WebSockets.WebSocketRequestedProtocols.Contains(RemoteProtocol.Subprotocol))
@@ -37,7 +34,7 @@ internal static class RemoteEndpoint
         if (!sessions.Signer.IsSessionId(id))
         {
             sessions.Logger.LogWarning("A socket with a session id this host did not make was refused.");
-            await Close(socket, (WebSocketCloseStatus)InvalidSession, "reload_required", cancellation);
+            await Close(socket, (WebSocketCloseStatus)RemoteProtocol.InvalidSessionClose, "reload_required", cancellation);
             return;
         }
 

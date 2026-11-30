@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Wdc.Cube.Remote.Server.Tests.App;
-using Wdc.Cube.Remote.Server.Tests.App.Wire;
+using Wdc.Cube.Remote.Conformance;
+using Wdc.Cube.Remote.Conformance.Wire;
 
 namespace Wdc.Cube.Remote.Server.Tests;
 
@@ -120,7 +120,7 @@ internal sealed class RemoteClient(WebSocket socket) : IAsyncDisposable
     /// <summary>The handshake of a new client, on version 1.</summary>
     public async Task<JsonObject> Hello(long requestId = -1, string? path = null)
     {
-        var hello = new JsonObject { ["requestId"] = requestId, ["ping"] = true, ["clientKey"] = ClientKey(), ["protocol"] = 1 };
+        var hello = new JsonObject { ["requestId"] = requestId, ["ping"] = true, ["clientKey"] = FixtureMatcher.NewPublicKey(), ["protocol"] = 1 };
         if (path is not null)
         {
             hello["path"] = path;
@@ -128,12 +128,6 @@ internal sealed class RemoteClient(WebSocket socket) : IAsyncDisposable
 
         await Send(hello);
         return await Receive() ?? throw new InvalidOperationException("The host did not answer the handshake.");
-    }
-
-    public static string ClientKey()
-    {
-        using var key = System.Security.Cryptography.ECDiffieHellman.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
-        return Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
     }
 
     public async ValueTask DisposeAsync()

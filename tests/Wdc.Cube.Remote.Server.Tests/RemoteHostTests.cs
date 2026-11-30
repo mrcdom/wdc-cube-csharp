@@ -3,7 +3,8 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
-using Wdc.Cube.Remote.Server.Tests.App.Wire;
+using Wdc.Cube.Remote.Conformance;
+using Wdc.Cube.Remote.Conformance.Wire;
 
 namespace Wdc.Cube.Remote.Server.Tests;
 
@@ -19,7 +20,7 @@ public sealed class RemoteHostTests
         await using var client = await host.Connect("made-up.signature");
 
         Assert.Null(await client.Receive());
-        Assert.Equal(RemoteEndpoint.InvalidSession, (int?)client.Socket.CloseStatus);
+        Assert.Equal(RemoteProtocol.InvalidSessionClose, (int?)client.Socket.CloseStatus);
     }
 
     [Fact]
@@ -201,7 +202,7 @@ public sealed class RemoteHostTests
         await first.Hello();
         await using var second = await host.Connect(host.NewSessionId());
 
-        await second.Send(new JsonObject { ["requestId"] = -1, ["clientKey"] = RemoteClient.ClientKey(), ["protocol"] = 1 });
+        await second.Send(new JsonObject { ["requestId"] = -1, ["clientKey"] = FixtureMatcher.NewPublicKey(), ["protocol"] = 1 });
 
         Assert.Null(await second.Receive());
         Assert.Equal(1013, (int?)second.Socket.CloseStatus);

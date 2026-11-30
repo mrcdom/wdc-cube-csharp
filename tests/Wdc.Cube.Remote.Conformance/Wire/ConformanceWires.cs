@@ -1,6 +1,6 @@
 // Generated from ConformanceScopes.cs: change the description there.
 // In this file, only the custom area is kept.
-namespace Wdc.Cube.Remote.Server.Tests.App.Wire;
+namespace Wdc.Cube.Remote.Conformance.Wire;
 
 /// <summary>The wires of every scope described in ConformanceScopes.cs.</summary>
 public static class ConformanceWires
