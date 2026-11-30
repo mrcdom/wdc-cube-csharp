@@ -1,8 +1,11 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace WdcStore.Domain.Purchases;
 
-public sealed class PurchaseAmendmentCriteria : Criteria<PurchaseAmendmentCriteria, PurchaseAmendment, PurchaseAmendmentOrderBy>
+public sealed class PurchaseAmendmentCriteria
+    : Criteria<PurchaseAmendmentCriteria, PurchaseAmendment, PurchaseAmendmentOrderBy>
 {
     public PurchaseAmendmentCriteria()
     {
@@ -23,4 +26,7 @@ public sealed class PurchaseAmendmentCriteria : Criteria<PurchaseAmendmentCriter
     public Criterion<PurchaseAmendmentCriteria, long?> UserId { get; }
 
     public ComparableCriterion<PurchaseAmendmentCriteria, DateTimeOffset?> Date { get; }
+
+    // <custom-code>
+    // </custom-code>
 }

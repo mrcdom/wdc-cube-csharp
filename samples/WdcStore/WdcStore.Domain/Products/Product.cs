@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace WdcStore.Domain.Products;
@@ -5,11 +7,11 @@ namespace WdcStore.Domain.Products;
 public sealed class Product : IKeyedEntity
 {
     public static readonly EntityModel<Product> Model = EntityModel.For(() => new Product())
-        .Key(ValueKinds.Int64, "id", p => p.Id, (p, v) => p.Id = v)
-        .Field(ValueKinds.String, "name", p => p.Name, (p, v) => p.Name = v)
-        .Field(ValueKinds.Decimal, "price", p => p.Price, (p, v) => p.Price = v)
-        .Field(ValueKinds.String, "description", p => p.Description, (p, v) => p.Description = v)
-        .Field(ValueKinds.Bytes, "image", p => p.Image, (p, v) => p.Image = v, inDefaultProjection: false)
+        .Key(ValueKinds.Int64, "id", p => p.Id, (p, value) => p.Id = value)
+        .Field(ValueKinds.String, "name", p => p.Name, (p, value) => p.Name = value)
+        .Field(ValueKinds.Decimal, "price", p => p.Price, (p, value) => p.Price = value)
+        .Field(ValueKinds.String, "description", p => p.Description, (p, value) => p.Description = value)
+        .Field(ValueKinds.Bytes, "image", p => p.Image, (p, value) => p.Image = value, inDefaultProjection: false)
         .Build();
 
     public long? Id { get; set; }
@@ -25,4 +27,7 @@ public sealed class Product : IKeyedEntity
     public byte[]? Image { get; set; }
 
     object? IKeyedEntity.Key => Id;
+
+    // <custom-code>
+    // </custom-code>
 }

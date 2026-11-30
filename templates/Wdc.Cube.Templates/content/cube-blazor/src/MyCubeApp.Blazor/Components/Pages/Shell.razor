@@ -1,6 +1,6 @@
 @page "/"
 @page "/{*path}"
-@inject ITaskRepository Tasks
+@inject ITaskItemRepository Tasks
 
 @* Every path is this page: the address belongs to the application, which turns it into a place. *@
 <CubeHost TApp="TasksApp" CreateApplication="host => new TasksApp(host.History, Tasks, host.Dispatcher)"

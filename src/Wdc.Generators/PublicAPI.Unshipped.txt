@@ -1,43 +1,89 @@
 #nullable enable
-Wdc.Generators.CollectionAttribute
-Wdc.Generators.CollectionAttribute.CascadeDelete.get -> bool
-Wdc.Generators.CollectionAttribute.CascadeDelete.set -> void
-Wdc.Generators.CollectionAttribute.CollectionAttribute(string! property, string! column) -> void
-Wdc.Generators.CollectionAttribute.Column.get -> string!
-Wdc.Generators.CollectionAttribute.Property.get -> string!
-Wdc.Generators.CollectionAttribute.Repository.get -> System.Type?
-Wdc.Generators.CollectionAttribute.Repository.set -> void
-Wdc.Generators.ColumnAttribute
-Wdc.Generators.ColumnAttribute.Column.get -> string!
-Wdc.Generators.ColumnAttribute.ColumnAttribute(string! property, string! column) -> void
-Wdc.Generators.ColumnAttribute.Property.get -> string!
-Wdc.Generators.CriterionAttribute
-Wdc.Generators.CriterionAttribute.Column.get -> string!
-Wdc.Generators.CriterionAttribute.Criterion.get -> string!
-Wdc.Generators.CriterionAttribute.CriterionAttribute(string! criterion, string! column) -> void
-Wdc.Generators.EntityAttribute
-Wdc.Generators.EntityAttribute.Criteria.get -> System.Type?
-Wdc.Generators.EntityAttribute.Criteria.set -> void
-Wdc.Generators.EntityAttribute.EntityAttribute() -> void
-Wdc.Generators.EntityAttribute.Ignore.get -> string![]!
-Wdc.Generators.EntityAttribute.Ignore.set -> void
-Wdc.Generators.EntityAttribute.Key.get -> string?
-Wdc.Generators.EntityAttribute.Key.set -> void
-Wdc.Generators.EntityAttribute.OutOfDefaultProjection.get -> string![]!
-Wdc.Generators.EntityAttribute.OutOfDefaultProjection.set -> void
-Wdc.Generators.EntityShapeAttribute
-Wdc.Generators.EntityShapeAttribute.EntityShapeAttribute(params string![]! fields) -> void
-Wdc.Generators.EntityShapeAttribute.Fields.get -> string![]!
-Wdc.Generators.ReferenceAttribute
-Wdc.Generators.ReferenceAttribute.Column.get -> string!
-Wdc.Generators.ReferenceAttribute.Property.get -> string!
-Wdc.Generators.ReferenceAttribute.ReferenceAttribute(string! property, string! column) -> void
-Wdc.Generators.ReferenceAttribute.Repository.get -> System.Type?
-Wdc.Generators.ReferenceAttribute.Repository.set -> void
-Wdc.Generators.SqlTableAttribute
-Wdc.Generators.SqlTableAttribute.Alias.get -> string!
-Wdc.Generators.SqlTableAttribute.Entity.get -> System.Type!
-Wdc.Generators.SqlTableAttribute.GeneratedKey.get -> bool
-Wdc.Generators.SqlTableAttribute.GeneratedKey.set -> void
-Wdc.Generators.SqlTableAttribute.SqlTableAttribute(System.Type! entity, string! table, string! alias) -> void
-Wdc.Generators.SqlTableAttribute.Table.get -> string!
+override Wdc.Generators.CodeLayout.Equals(object? obj) -> bool
+override Wdc.Generators.CodeLayout.GetHashCode() -> int
+override Wdc.Generators.CodeLayout.ToString() -> string!
+override Wdc.Generators.GeneratedFile.Equals(object? obj) -> bool
+override Wdc.Generators.GeneratedFile.GetHashCode() -> int
+override Wdc.Generators.GeneratedFile.ToString() -> string!
+override Wdc.Generators.SortColumn.Equals(object? obj) -> bool
+override Wdc.Generators.SortColumn.GetHashCode() -> int
+override Wdc.Generators.SortColumn.ToString() -> string!
+static Wdc.Generators.CodeLayout.operator !=(Wdc.Generators.CodeLayout? left, Wdc.Generators.CodeLayout? right) -> bool
+static Wdc.Generators.CodeLayout.operator ==(Wdc.Generators.CodeLayout? left, Wdc.Generators.CodeLayout? right) -> bool
+static Wdc.Generators.FieldType.Boolean.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Bytes.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Date.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Decimal.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Double.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Enum(string! name, string! namespace) -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Instant.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Int32.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Int64.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Text.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.FieldType.Uuid.get -> Wdc.Generators.FieldType!
+static Wdc.Generators.GeneratedFile.operator !=(Wdc.Generators.GeneratedFile? left, Wdc.Generators.GeneratedFile? right) -> bool
+static Wdc.Generators.GeneratedFile.operator ==(Wdc.Generators.GeneratedFile? left, Wdc.Generators.GeneratedFile? right) -> bool
+static Wdc.Generators.SortColumn.Asc(string! field) -> Wdc.Generators.SortColumn!
+static Wdc.Generators.SortColumn.Desc(string! field) -> Wdc.Generators.SortColumn!
+static Wdc.Generators.SortColumn.operator !=(Wdc.Generators.SortColumn? left, Wdc.Generators.SortColumn? right) -> bool
+static Wdc.Generators.SortColumn.operator ==(Wdc.Generators.SortColumn? left, Wdc.Generators.SortColumn? right) -> bool
+Wdc.Generators.CodeLayout
+Wdc.Generators.CodeLayout.<Clone>$() -> Wdc.Generators.CodeLayout!
+Wdc.Generators.CodeLayout.CodeLayout(string! Source, string! DomainDirectory, string! DomainNamespace, string! PersistenceDirectory, string! PersistenceNamespace) -> void
+Wdc.Generators.CodeLayout.Deconstruct(out string! Source, out string! DomainDirectory, out string! DomainNamespace, out string! PersistenceDirectory, out string! PersistenceNamespace) -> void
+Wdc.Generators.CodeLayout.DomainDirectory.get -> string!
+Wdc.Generators.CodeLayout.DomainDirectory.init -> void
+Wdc.Generators.CodeLayout.DomainNamespace.get -> string!
+Wdc.Generators.CodeLayout.DomainNamespace.init -> void
+Wdc.Generators.CodeLayout.Equals(Wdc.Generators.CodeLayout? other) -> bool
+Wdc.Generators.CodeLayout.PersistenceDirectory.get -> string!
+Wdc.Generators.CodeLayout.PersistenceDirectory.init -> void
+Wdc.Generators.CodeLayout.PersistenceNamespace.get -> string!
+Wdc.Generators.CodeLayout.PersistenceNamespace.init -> void
+Wdc.Generators.CodeLayout.Source.get -> string!
+Wdc.Generators.CodeLayout.Source.init -> void
+Wdc.Generators.DomainModel
+Wdc.Generators.DomainModel.DomainModel() -> void
+Wdc.Generators.DomainModel.Entity(string! name, string! group, string! table, string! alias) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.DomainModel.Render(Wdc.Generators.CodeLayout! layout, System.Func<string!, string?>! read) -> System.Collections.Generic.IReadOnlyList<Wdc.Generators.GeneratedFile!>!
+Wdc.Generators.DomainModel.Write(Wdc.Generators.CodeLayout! layout) -> System.Collections.Generic.IReadOnlyList<string!>!
+Wdc.Generators.EntityDefinition
+Wdc.Generators.EntityDefinition.Collection(string! name, string! of, string! column, bool cascadeDelete = false, string? doc = null) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.CustomFilter(string! name, Wdc.Generators.Match match, Wdc.Generators.FieldType! type, string? doc = null) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.Field(string! name, Wdc.Generators.FieldType! type, string? column = null, bool inDefaultProjection = true, string? doc = null) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.Filter(string! name, Wdc.Generators.Match match, string? on = null, string? doc = null) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.Key(string! name, Wdc.Generators.FieldType! type, bool generated = false, string? column = null, string? doc = null) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.MappingSummary(string! text) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.Ordering(string! name, params Wdc.Generators.SortColumn![]! columns) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.Reference(string! name, string! to, string! column, string? doc = null) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.Summary(Wdc.Generators.GeneratedType type, string! text) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.EntityDefinition.Using(Wdc.Generators.GeneratedType type, string! namespace) -> Wdc.Generators.EntityDefinition!
+Wdc.Generators.FieldType
+Wdc.Generators.GeneratedFile
+Wdc.Generators.GeneratedFile.<Clone>$() -> Wdc.Generators.GeneratedFile!
+Wdc.Generators.GeneratedFile.Content.get -> string!
+Wdc.Generators.GeneratedFile.Content.init -> void
+Wdc.Generators.GeneratedFile.Deconstruct(out string! Path, out string! Content) -> void
+Wdc.Generators.GeneratedFile.Equals(Wdc.Generators.GeneratedFile? other) -> bool
+Wdc.Generators.GeneratedFile.GeneratedFile(string! Path, string! Content) -> void
+Wdc.Generators.GeneratedFile.Path.get -> string!
+Wdc.Generators.GeneratedFile.Path.init -> void
+Wdc.Generators.GeneratedType
+Wdc.Generators.GeneratedType.Contract = 3 -> Wdc.Generators.GeneratedType
+Wdc.Generators.GeneratedType.Criteria = 1 -> Wdc.Generators.GeneratedType
+Wdc.Generators.GeneratedType.Entity = 0 -> Wdc.Generators.GeneratedType
+Wdc.Generators.GeneratedType.OrderBy = 2 -> Wdc.Generators.GeneratedType
+Wdc.Generators.GeneratedType.Repository = 4 -> Wdc.Generators.GeneratedType
+Wdc.Generators.Match
+Wdc.Generators.Match.Comparable = 1 -> Wdc.Generators.Match
+Wdc.Generators.Match.Equality = 0 -> Wdc.Generators.Match
+Wdc.Generators.Match.Text = 2 -> Wdc.Generators.Match
+Wdc.Generators.ModelException
+Wdc.Generators.ModelException.ModelException() -> void
+Wdc.Generators.ModelException.ModelException(string! message) -> void
+Wdc.Generators.ModelException.ModelException(string! message, System.Exception! innerException) -> void
+Wdc.Generators.SortColumn
+Wdc.Generators.SortColumn.<Clone>$() -> Wdc.Generators.SortColumn!
+Wdc.Generators.SortColumn.Descending.get -> bool
+Wdc.Generators.SortColumn.Equals(Wdc.Generators.SortColumn? other) -> bool
+Wdc.Generators.SortColumn.Field.get -> string!

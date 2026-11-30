@@ -1,4 +1,5 @@
-using Wdc.Domain;
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Persistence;
 using WdcStore.Domain.Purchases;
 
@@ -18,39 +19,42 @@ public sealed class PurchaseAmendmentLineRepository(Database database)
             .Reference("amendment", "amendment_id", () => PurchaseAmendmentRepository.Mapping)
             .Reference("product", "product_id", () => ProductRepository.Mapping)
             .Conditions<PurchaseAmendmentLineCriteria>(Conditions)
-            .Ordering<PurchaseAmendmentLineOrderBy>(o => o switch
+            .Ordering<PurchaseAmendmentLineOrderBy>(order => order switch
             {
                 PurchaseAmendmentLineOrderBy.NewestFirst => [SortSpec.Desc("id")],
-                _ => [SortSpec.Asc("id")],
+                _ => [SortSpec.Asc("id")], // OldestFirst
             })
             .Build();
 
-    private static ISqlFragment? Conditions(PurchaseAmendmentLineCriteria criteria, FilterContext t) => Sql.And([
-        t.Translate("id", criteria.PurchaseAmendmentLineId),
-        t.Translate("amendment_id", criteria.PurchaseAmendmentId),
-        t.Translate("item_id", criteria.ItemId),
-        ExistsPurchaseOfUser(criteria, t),
-        t.AnyOf(criteria.AnyOf, g => Conditions(g, t)),
+    /// <summary>The criteria of PurchaseAmendmentLine as SQL conditions on its table.</summary>
+    private static ISqlFragment? Conditions(PurchaseAmendmentLineCriteria criteria, FilterContext context) => Sql.And([
+        context.Translate("id", criteria.PurchaseAmendmentLineId),
+        context.Translate("amendment_id", criteria.PurchaseAmendmentId),
+        context.Translate("item_id", criteria.ItemId),
+        UserIdCondition(criteria, context), // not a column: written in the custom area
+        context.AnyOf(criteria.AnyOf, group => Conditions(group, context)),
     ]);
 
+    // <custom-code>
     /// <summary>Lines whose errata are of purchases of the user asked for: through the errata, then the purchase.</summary>
-    private static ISqlFragment? ExistsPurchaseOfUser(PurchaseAmendmentLineCriteria criteria, FilterContext t)
+    private static ISqlFragment? UserIdCondition(PurchaseAmendmentLineCriteria criteria, FilterContext context)
     {
         if (!FilterContext.Asks(criteria.UserId))
         {
             return null;
         }
 
-        var amendment = t.NewAlias("pa");
-        var purchase = t.NewAlias("pu");
-        var onUser = t.Translate(Sql.Column(purchase, "user_id"), criteria.UserId);
+        var amendment = context.NewAlias("pa");
+        var purchase = context.NewAlias("pu");
+        var onUser = context.Translate(Sql.Column(purchase, "user_id"), criteria.UserId);
         return Sql.Exists(w =>
         {
             w.Append("SELECT 1 FROM ").Table("purchase_amendment").Append(' ').Identifier(amendment)
                 .Append(" JOIN ").Table("purchase").Append(' ').Identifier(purchase).Append(" ON ");
             Sql.Equal(Sql.Column(purchase, "id"), Sql.Column(amendment, "purchase_id")).Render(w);
             w.Append(" WHERE ");
-            Sql.And([Sql.Equal(Sql.Column(amendment, "id"), t.Column("amendment_id")), onUser])!.Render(w);
+            Sql.And([Sql.Equal(Sql.Column(amendment, "id"), context.Column("amendment_id")), onUser])!.Render(w);
         });
     }
+    // </custom-code>
 }

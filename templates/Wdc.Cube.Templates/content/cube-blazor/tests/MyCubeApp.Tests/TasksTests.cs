@@ -51,7 +51,7 @@ public sealed class TasksTests
 
         Assert.Equal("Write a test", List(app).Rows[^1].Title);
         Assert.Equal(3, List(app).Remaining);
-        Assert.Equal(4, await db.Tasks.Count(new TaskCriteria(), Ct));
+        Assert.Equal(4, await db.Tasks.Count(new TaskItemCriteria(), Ct));
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class TasksTests
         await using var db = await TestDatabase.Create();
         var (app, _) = await Start(db);
         var row = List(app).Rows[0];
-        await db.Tasks.Delete(new TaskCriteria().TaskId.Eq(row.Id), Ct);
+        await db.Tasks.Delete(new TaskItemCriteria().TaskId.Eq(row.Id), Ct);
 
         await Do(app, row.OnToggle);
 
@@ -111,7 +111,7 @@ public sealed class TasksTests
     public async Task TheAddressAlone_RebuildsTheScreen()
     {
         await using var db = await TestDatabase.Create();
-        var id = (await db.Tasks.Fetch(new TaskCriteria().WithOrderBy(TaskOrderBy.OldestFirst), cancellationToken: Ct))[2].Id;
+        var id = (await db.Tasks.Fetch(new TaskItemCriteria().WithOrderBy(TaskItemOrderBy.OldestFirst), cancellationToken: Ct))[2].Id;
 
         var (app, _) = await Start(db, $"tasks/task?tk-id={id}");
 

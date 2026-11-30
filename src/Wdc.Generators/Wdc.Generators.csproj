@@ -1,17 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The attributes the code is marked with, and the source generator that reads them, shipped together: the attributes
-    as the library, the generator under analyzers/.
+    A library a small program uses to describe entities and write their code: plain C# files that live in the
+    application's repository. Nothing of it is needed at run time.
   -->
   <PropertyGroup>
-    <Description>Source generator for Cube entity models, criteria and SQL mappings, with the attributes it reads.</Description>
+    <Description>Writes the entities, criteria and SQL repositories of a Cube application from a description in code.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Built before packing; a project in this repository that uses the generator references it directly. -->
-    <ProjectReference Include="../../generators/Wdc.Generators.Analyzer/Wdc.Generators.Analyzer.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="../../generators/Wdc.Generators.Analyzer/bin/$(Configuration)/netstandard2.0/Wdc.Generators.Analyzer.dll"
-          Pack="true" PackagePath="analyzers/dotnet/cs/" Visible="false" />
+    <InternalsVisibleTo Include="Wdc.Generators.Tests" />
   </ItemGroup>
 </Project>

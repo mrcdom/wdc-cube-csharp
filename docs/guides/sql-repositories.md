@@ -415,7 +415,7 @@ await repositories.Transactions.Required(async _ =>
 
 ## See also
 
-- [Code generation](code-generation.md): the model, criteria and mapping from the classes.
+- [Code generation](code-generation.md): the entities, criteria and repositories from a description.
 - [Persistence](../concepts/persistence.md): reads in one statement, writes in cascade, dialects, the cascade guard.
 - [Domain](../concepts/domain.md): models, projections, criteria and the repository contract.
 - [Transactions](../concepts/transactions.md): propagations, rollback rules, detached transactions.

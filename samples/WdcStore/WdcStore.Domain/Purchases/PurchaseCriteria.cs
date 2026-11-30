@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Domain;
 
 namespace WdcStore.Domain.Purchases;
@@ -24,4 +26,7 @@ public sealed class PurchaseCriteria : Criteria<PurchaseCriteria, Purchase, Purc
 
     /// <summary>Purchases of users whose name matches (a field of the user, not of the purchase).</summary>
     public TextCriterion<PurchaseCriteria> CustomerName { get; }
+
+    // <custom-code>
+    // </custom-code>
 }

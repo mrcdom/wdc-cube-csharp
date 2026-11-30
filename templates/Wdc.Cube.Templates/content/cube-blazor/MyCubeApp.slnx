@@ -5,6 +5,7 @@
     <File Path="global.json" />
     <File Path=".editorconfig" />
     <File Path="compose.yaml" />
+    <File Path="generate.cs" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/MyCubeApp.Presentation/MyCubeApp.Presentation.csproj" />

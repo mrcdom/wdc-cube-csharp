@@ -1,3 +1,5 @@
+// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// In this file, only the custom area is kept.
 using Wdc.Persistence;
 using WdcStore.Domain.Users;
 
@@ -15,21 +17,24 @@ public sealed class UserRepository(Database database)
         .Column("name")
         .Column("roles")
         .Conditions<UserCriteria>(Conditions)
-        .Ordering<UserOrderBy>(o => o switch
+        .Ordering<UserOrderBy>(order => order switch
         {
             UserOrderBy.NewestFirst => [SortSpec.Desc("id")],
             UserOrderBy.NameAToZ => [SortSpec.Asc("name")],
             UserOrderBy.LoginAToZ => [SortSpec.Asc("user_name")],
-            _ => [SortSpec.Asc("id")],
+            _ => [SortSpec.Asc("id")], // OldestFirst
         })
         .Build();
 
-    /// <summary>The user's criteria on its table.</summary>
-    private static ISqlFragment? Conditions(UserCriteria criteria, FilterContext t) => Sql.And([
-        t.Translate("id", criteria.UserId),
-        t.Translate("user_name", criteria.UserName),
-        t.Translate("name", criteria.Name),
-        t.Translate("roles", criteria.Roles),
-        t.AnyOf(criteria.AnyOf, g => Conditions(g, t)),
+    /// <summary>The criteria of User as SQL conditions on its table.</summary>
+    private static ISqlFragment? Conditions(UserCriteria criteria, FilterContext context) => Sql.And([
+        context.Translate("id", criteria.UserId),
+        context.Translate("user_name", criteria.UserName),
+        context.Translate("name", criteria.Name),
+        context.Translate("roles", criteria.Roles),
+        context.AnyOf(criteria.AnyOf, group => Conditions(group, context)),
     ]);
+
+    // <custom-code>
+    // </custom-code>
 }

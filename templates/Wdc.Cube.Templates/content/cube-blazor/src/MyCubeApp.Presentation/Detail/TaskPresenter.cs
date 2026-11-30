@@ -66,7 +66,7 @@ public sealed class TaskPresenter : CubePresenter<TasksApp, TaskScope>
 
     private async Task OnRemove()
     {
-        await App.Tasks.Delete(new TaskCriteria().TaskId.Eq(_taskId));
+        await App.Tasks.Delete(new TaskItemCriteria().TaskId.Eq(_taskId));
         await BackToTheList(taskChanged: true);
     }
 
