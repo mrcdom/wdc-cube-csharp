@@ -1,0 +1,37 @@
+#nullable enable
+Wdc.Cube.Remote.Server.CubeRemoteExtensions
+Wdc.Cube.Remote.Server.RemoteApplication
+Wdc.Cube.Remote.Server.RemoteApplication.Application.get -> Wdc.Cube.CubeApplication!
+Wdc.Cube.Remote.Server.RemoteApplication.Content.get -> Wdc.Cube.Scope!
+Wdc.Cube.Remote.Server.RemoteApplication.KeepsSessionWithoutConnection.get -> System.Func<bool>!
+Wdc.Cube.Remote.Server.RemoteApplication.KeepsSessionWithoutConnection.set -> void
+Wdc.Cube.Remote.Server.RemoteApplication.Start.get -> System.Func<System.Threading.Tasks.Task!>!
+Wdc.Cube.Remote.Server.RemoteOptions
+Wdc.Cube.Remote.Server.RemoteOptions.CleanupInterval.get -> System.TimeSpan
+Wdc.Cube.Remote.Server.RemoteOptions.CleanupInterval.set -> void
+Wdc.Cube.Remote.Server.RemoteOptions.KeepAliveInterval.get -> System.TimeSpan
+Wdc.Cube.Remote.Server.RemoteOptions.KeepAliveInterval.set -> void
+Wdc.Cube.Remote.Server.RemoteOptions.Key.get -> byte[]?
+Wdc.Cube.Remote.Server.RemoteOptions.Key.set -> void
+Wdc.Cube.Remote.Server.RemoteOptions.MaxMessageBytes.get -> int
+Wdc.Cube.Remote.Server.RemoteOptions.MaxMessageBytes.set -> void
+Wdc.Cube.Remote.Server.RemoteOptions.MaxPendingAnswers.get -> int
+Wdc.Cube.Remote.Server.RemoteOptions.MaxPendingAnswers.set -> void
+Wdc.Cube.Remote.Server.RemoteOptions.MaxSessions.get -> int
+Wdc.Cube.Remote.Server.RemoteOptions.MaxSessions.set -> void
+Wdc.Cube.Remote.Server.RemoteOptions.PagePaths.get -> System.Collections.Generic.IList<string!>!
+Wdc.Cube.Remote.Server.RemoteOptions.RemoteOptions() -> void
+Wdc.Cube.Remote.Server.RemoteOptions.SessionLifetime.get -> System.TimeSpan
+Wdc.Cube.Remote.Server.RemoteOptions.SessionLifetime.set -> void
+Wdc.Cube.Remote.Server.RemoteServerMetrics
+Wdc.Cube.Remote.Server.RemoteSessionContext
+Wdc.Cube.Remote.Server.RemoteSessionContext.Dispatcher.get -> Wdc.Cube.PresentationDispatcher!
+Wdc.Cube.Remote.Server.RemoteSessionContext.History.get -> Wdc.Cube.HistoryManager!
+Wdc.Cube.Remote.Server.RemoteSessionContext.Services.get -> System.IServiceProvider!
+Wdc.Cube.Remote.Server.RemoteSessionContext.Time.get -> System.TimeProvider!
+const Wdc.Cube.Remote.Server.CubeRemoteExtensions.DefaultPattern = "/dispatcher/{id}" -> string!
+const Wdc.Cube.Remote.Server.RemoteServerMetrics.MeterName = "Wdc.Cube.Remote.Server" -> string!
+static Wdc.Cube.Remote.Server.CubeRemoteExtensions.AddCubeRemote(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Wdc.Cube.Remote.WireCatalog! wires, System.Func<Wdc.Cube.Remote.Server.RemoteSessionContext!, Wdc.Cube.Remote.Server.RemoteApplication!>! factory, System.Action<Wdc.Cube.Remote.Server.RemoteOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Wdc.Cube.Remote.Server.CubeRemoteExtensions.MapCubeRemote(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "/dispatcher/{id}") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+static Wdc.Cube.Remote.Server.CubeRemoteExtensions.UseCubeRemoteSession(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Wdc.Cube.Remote.Server.RemoteApplication.Of<TScope>(Wdc.Cube.ApplicationPresenter<TScope!>! application, System.Func<System.Threading.Tasks.Task!>! start) -> Wdc.Cube.Remote.Server.RemoteApplication!

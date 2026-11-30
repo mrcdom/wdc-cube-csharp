@@ -96,6 +96,7 @@ Tests drive the same scopes with no view at all. The full walkthrough, tests inc
 | `Wdc.Cube.Avalonia` | Views for Avalonia (desktop). |
 | `Wdc.Cube.Codec` | Sealed addresses (AES-SIV), compatible with the TypeScript version. |
 | `Wdc.Cube.Remote` | Scopes and events on the wire of the bridge protocol (compatible with the Kotlin version), the session's cipher. |
+| `Wdc.Cube.Remote.Server` | The host of remote views on ASP.NET Core: presenters on the server, one application per session, scopes drawn by the browser. |
 | `Wdc.Domain` | Entity models, criteria, projections, repository and transaction contracts, protected repositories (rules per role). |
 | `Wdc.Persistence` | SQL repositories built from mappings: one statement per fetch, writes in cascade. |
 | `Wdc.Persistence.PostgreSql`, `Wdc.Persistence.SqlServer` | The two dialects. |
