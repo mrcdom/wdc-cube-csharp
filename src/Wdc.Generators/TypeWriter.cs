@@ -274,25 +274,5 @@ internal sealed class TypeWriter(DomainModel model, CodeLayout layout, string he
         return usings;
     }
 
-    // The header, the imports (System first, then by name, without those already in reach) and the namespace.
-    private CodeText Start(HashSet<string> usings, string @namespace)
-    {
-        var code = new CodeText().Line(header);
-        var needed = usings
-            .Where(u => u != @namespace && !@namespace.StartsWith(u + ".", StringComparison.Ordinal))
-            .OrderBy(u => u == "System" || u.StartsWith("System.", StringComparison.Ordinal) ? 0 : 1)
-            .ThenBy(u => u, StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        foreach (var u in needed)
-        {
-            code.Line($"using {u};");
-        }
-
-        if (needed.Count > 0)
-        {
-            code.Line();
-        }
-
-        return code.Line($"namespace {@namespace};").Line();
-    }
+    private CodeText Start(HashSet<string> usings, string @namespace) => CodeFiles.Start(header, usings, @namespace);
 }

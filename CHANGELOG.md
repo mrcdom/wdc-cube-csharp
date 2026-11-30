@@ -13,9 +13,15 @@ The first version, not yet published.
 - **`Wdc.Cube`:** places in a tree declared by keys classes, flip intents and addresses, presenters and scopes,
   batched updates with a render handshake, a serial dispatcher per application, guarded actions that run one at a
   time (a failure goes to the presenter's `OnActionFailure`, then to the application), history with Back/Forward and
-  deep links, `Message` (a text by its key and arguments, translated by each view).
+  deep links, `Message` (a text by its key and arguments, translated by each view). Actions bound with an event code
+  (`Action(2, FormParam.Int32("p.quantity"), handler)`): the same guarded actions, and events of their scope that a
+  remote view fires, with the arguments read from its form (`Scope.BoundEvents`, `Scope.DispatchEvent`).
 - **`Wdc.Cube.Blazor`, `Wdc.Cube.Avalonia`:** views for Blazor (Server and WebAssembly) and Avalonia.
 - **`Wdc.Cube.Codec`:** sealed addresses (AES-SIV), compatible with the TypeScript implementation.
+- **`Wdc.Cube.Remote`:** the pieces of remote views both sides share: scopes written and read on the wire of the
+  bridge protocol (by the rules of the Kotlin host), forms of events, wires and their catalog, `WireCheck` (the codes
+  of the presenters against the wires), and the session's cipher (ECDH P-256, HKDF-SHA256, AES-256-GCM, the same as
+  the browser's Web Crypto client). The host and the client come next.
 - **`Wdc.Cube.Testing`:** driving an application in tests, without a view.
 - **`Wdc.Domain`:** entity models, criteria, projections, repository and transaction contracts, protected
   repositories (rules per role), resource calls (a write opens its own transaction), alternative groups in criteria (`anyOf`, server-side
@@ -27,7 +33,7 @@ The first version, not yet published.
   columns).
 - **`Wdc.Generators`:** writes entities, criteria, contracts and SQL repositories from a description in code, as
   plain C# files with a custom area in each type that is kept between generations. The `cube-blazor` template
-  describes its task this way (`generate.cs`).
+  describes its task this way (`generate.cs`). `ScopeModel` writes the wires of the scopes the same way.
 - **`Wdc.Rest`, `.Server`, `.Client`:** repositories and remote transactions over HTTP, with the wire of the Kotlin
   implementation. Security and cache headers on every answer, `Server-Timing`, a pluggable error map, 429 with
   `Retry-After` (`TooManyRequestsException`, also for ASP.NET's rate limiter), and metrics of the remote transactions.

@@ -6,6 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Wdc.Generators/Wdc.Generators.csproj" />
     <ProjectReference Include="../../src/Wdc.Persistence/Wdc.Persistence.csproj" />
+    <ProjectReference Include="../../src/Wdc.Cube.Remote/Wdc.Cube.Remote.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />

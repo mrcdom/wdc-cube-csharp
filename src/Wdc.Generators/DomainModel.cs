@@ -11,8 +11,6 @@ namespace Wdc.Generators;
 /// </remarks>
 public sealed class DomainModel
 {
-    private const string HeaderStart = "// Generated from ";
-
     private readonly List<EntityDefinition> _entities = [];
 
     /// <summary>
@@ -45,8 +43,7 @@ public sealed class DomainModel
         ArgumentNullException.ThrowIfNull(read);
         Validate();
 
-        var header = $"{HeaderStart}{layout.Source}: change the description there.\n// In this file, only the custom area is kept.";
-        var writer = new TypeWriter(this, layout, header);
+        var writer = new TypeWriter(this, layout, CodeFiles.Header(layout.Source));
         var files = new List<GeneratedFile>();
         foreach (var entity in _entities)
         {
@@ -62,28 +59,14 @@ public sealed class DomainModel
         return files;
 
         void Add(string path, Func<IReadOnlyList<string>, string> render) =>
-            files.Add(new GeneratedFile(path, render(CustomAreas.Read(path, read(path), HeaderStart))));
+            files.Add(new GeneratedFile(path, render(CodeFiles.Kept(path, read))));
     }
 
     /// <summary>Renders over the files on disk and writes those that changed, whose paths it returns.</summary>
     public IReadOnlyList<string> Write(CodeLayout layout)
     {
         // Everything is rendered before anything is written: a problem leaves the files as they were.
-        var files = Render(layout, path => File.Exists(path) ? File.ReadAllText(path) : null);
-        var written = new List<string>();
-        foreach (var file in files)
-        {
-            if (File.Exists(file.Path) && File.ReadAllText(file.Path).Replace("\r\n", "\n", StringComparison.Ordinal) == file.Content)
-            {
-                continue;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file.Path))!);
-            File.WriteAllText(file.Path, file.Content);
-            written.Add(file.Path);
-        }
-
-        return written;
+        return CodeFiles.Write(Render(layout, path => File.Exists(path) ? File.ReadAllText(path) : null));
     }
 
     internal EntityDefinition Find(string name) =>

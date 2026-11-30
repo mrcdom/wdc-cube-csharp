@@ -31,6 +31,7 @@ namespace Wdc.Cube;
 public abstract class Scope : INotifyPropertyChanged
 {
     private List<Scope>? _awaitingAdoption;
+    private SortedDictionary<int, ScopeEvent>? _events;
     private HashSet<string>? _changedProperties;
     private bool _changedWhileRendering;
     private IScopeView? _view;
@@ -72,6 +73,35 @@ public abstract class Scope : INotifyPropertyChanged
 
         MarkDirty(propertyName);
         return true;
+    }
+
+    /// <summary>
+    /// The actions a remote view can fire on this scope, by code, in the order of their codes: those the presenters
+    /// bound with <c>Action(code, ...)</c>.
+    /// </summary>
+    public IReadOnlyCollection<ScopeEvent> BoundEvents => _events is null ? [] : _events.Values;
+
+    /// <summary>Runs the action bound to <paramref name="code"/>, with its arguments read from <paramref name="form"/>.</summary>
+    /// <exception cref="ArgumentException">No action of this scope has that code.</exception>
+    /// <exception cref="FormatException">An argument is missing or malformed in the form.</exception>
+    public Task DispatchEvent(int code, FormData form)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        if (_events is null || !_events.TryGetValue(code, out var scopeEvent))
+        {
+            throw new ArgumentException($"{GetType().Name} has no action for the event code {code}.", nameof(code));
+        }
+
+        return scopeEvent.Run(form);
+    }
+
+    internal void AddEvent(ScopeEvent scopeEvent)
+    {
+        _events ??= [];
+        if (!_events.TryAdd(scopeEvent.Code, scopeEvent))
+        {
+            throw new InvalidOperationException($"{GetType().Name}: the event code {scopeEvent.Code} is bound twice.");
+        }
     }
 
     /// <summary>

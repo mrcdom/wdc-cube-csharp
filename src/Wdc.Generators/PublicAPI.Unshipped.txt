@@ -87,3 +87,57 @@ Wdc.Generators.SortColumn.<Clone>$() -> Wdc.Generators.SortColumn!
 Wdc.Generators.SortColumn.Descending.get -> bool
 Wdc.Generators.SortColumn.Equals(Wdc.Generators.SortColumn? other) -> bool
 Wdc.Generators.SortColumn.Field.get -> string!
+Wdc.Generators.Param
+Wdc.Generators.ScopeDefinition
+Wdc.Generators.ScopeDefinition.Action(string! name, int code, params Wdc.Generators.Param![]! parameters) -> Wdc.Generators.ScopeDefinition!
+Wdc.Generators.ScopeDefinition.Field(string! name, Wdc.Generators.WireType! type) -> Wdc.Generators.ScopeDefinition!
+Wdc.Generators.ScopeDefinition.Using(string! namespace) -> Wdc.Generators.ScopeDefinition!
+Wdc.Generators.ScopeDefinition.View(string! name, string? of = null) -> Wdc.Generators.ScopeDefinition!
+Wdc.Generators.ScopeDefinition.Views(string! name, string! of) -> Wdc.Generators.ScopeDefinition!
+Wdc.Generators.ScopeModel
+Wdc.Generators.ScopeModel.Render(Wdc.Generators.WireLayout! layout, System.Func<string!, string?>! read) -> System.Collections.Generic.IReadOnlyList<Wdc.Generators.GeneratedFile!>!
+Wdc.Generators.ScopeModel.Scope(string! name, string! vid, string! namespace) -> Wdc.Generators.ScopeDefinition!
+Wdc.Generators.ScopeModel.ScopeModel() -> void
+Wdc.Generators.ScopeModel.Value(string! name, string! namespace) -> Wdc.Generators.ValueDefinition!
+Wdc.Generators.ScopeModel.Write(Wdc.Generators.WireLayout! layout) -> System.Collections.Generic.IReadOnlyList<string!>!
+Wdc.Generators.ValueDefinition
+Wdc.Generators.ValueDefinition.Field(string! name, Wdc.Generators.WireType! type) -> Wdc.Generators.ValueDefinition!
+Wdc.Generators.WireLayout
+Wdc.Generators.WireLayout.<Clone>$() -> Wdc.Generators.WireLayout!
+Wdc.Generators.WireLayout.Catalog.get -> string!
+Wdc.Generators.WireLayout.Catalog.init -> void
+Wdc.Generators.WireLayout.Deconstruct(out string! Source, out string! Directory, out string! Namespace, out string! Catalog) -> void
+Wdc.Generators.WireLayout.Directory.get -> string!
+Wdc.Generators.WireLayout.Directory.init -> void
+Wdc.Generators.WireLayout.Equals(Wdc.Generators.WireLayout? other) -> bool
+Wdc.Generators.WireLayout.Namespace.get -> string!
+Wdc.Generators.WireLayout.Namespace.init -> void
+Wdc.Generators.WireLayout.Source.get -> string!
+Wdc.Generators.WireLayout.Source.init -> void
+Wdc.Generators.WireLayout.WireLayout(string! Source, string! Directory, string! Namespace, string! Catalog) -> void
+Wdc.Generators.WireType
+Wdc.Generators.WireType.Optional.get -> Wdc.Generators.WireType!
+override Wdc.Generators.WireLayout.Equals(object? obj) -> bool
+override Wdc.Generators.WireLayout.GetHashCode() -> int
+override Wdc.Generators.WireLayout.ToString() -> string!
+static Wdc.Generators.Param.Boolean(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Decimal(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Double(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Int32(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Int64(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Secret(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Text(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.WireLayout.operator !=(Wdc.Generators.WireLayout? left, Wdc.Generators.WireLayout? right) -> bool
+static Wdc.Generators.WireLayout.operator ==(Wdc.Generators.WireLayout? left, Wdc.Generators.WireLayout? right) -> bool
+static Wdc.Generators.WireType.Boolean.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Date.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Decimal.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Double.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Enum(string! name, string! namespace) -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Instant.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Int32.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Int64.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.ListOf(Wdc.Generators.WireType! element) -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Message.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Text.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Value(string! name) -> Wdc.Generators.WireType!

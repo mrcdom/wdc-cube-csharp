@@ -266,3 +266,47 @@ Wdc.Cube.Message.Args.get -> System.Collections.Generic.IReadOnlyDictionary<stri
 Wdc.Cube.Message.Equals(Wdc.Cube.Message? other) -> bool
 Wdc.Cube.Message.Key.get -> string!
 Wdc.Cube.Message.Message(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, object!>? args = null) -> void
+Wdc.Cube.ApplicationPresenter<TScope>.Action(int code, System.Action! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<System.Threading.Tasks.Task!>!
+Wdc.Cube.ApplicationPresenter<TScope>.Action(int code, System.Func<System.Threading.Tasks.Task!>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<System.Threading.Tasks.Task!>!
+Wdc.Cube.ApplicationPresenter<TScope>.Action<T1, T2, T3>(int code, Wdc.Cube.FormParam<T1>! first, Wdc.Cube.FormParam<T2>! second, Wdc.Cube.FormParam<T3>! third, System.Func<T1, T2, T3, System.Threading.Tasks.Task!>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<T1, T2, T3, System.Threading.Tasks.Task!>!
+Wdc.Cube.ApplicationPresenter<TScope>.Action<T1, T2>(int code, Wdc.Cube.FormParam<T1>! first, Wdc.Cube.FormParam<T2>! second, System.Func<T1, T2, System.Threading.Tasks.Task!>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<T1, T2, System.Threading.Tasks.Task!>!
+Wdc.Cube.ApplicationPresenter<TScope>.Action<T>(int code, Wdc.Cube.FormParam<T>! param, System.Action<T>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<T, System.Threading.Tasks.Task!>!
+Wdc.Cube.ApplicationPresenter<TScope>.Action<T>(int code, Wdc.Cube.FormParam<T>! param, System.Func<T, System.Threading.Tasks.Task!>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<T, System.Threading.Tasks.Task!>!
+Wdc.Cube.ApplicationPresenter<TScope>.Mirror<T>(int code, Wdc.Cube.FormParam<T>! param, System.Action<T>! handler, Wdc.Cube.Scope? target = null) -> System.Func<T, System.Threading.Tasks.Task!>!
+Wdc.Cube.FormData
+Wdc.Cube.FormData.Decipher(string! value) -> string!
+Wdc.Cube.FormData.FormData(System.Collections.Generic.IReadOnlyDictionary<string!, string?>! values, System.Func<string!, string!>? decipher = null) -> void
+Wdc.Cube.FormData.this[string! name].get -> string?
+Wdc.Cube.FormKind
+Wdc.Cube.FormKind.Boolean = 4 -> Wdc.Cube.FormKind
+Wdc.Cube.FormKind.Decimal = 3 -> Wdc.Cube.FormKind
+Wdc.Cube.FormKind.Double = 2 -> Wdc.Cube.FormKind
+Wdc.Cube.FormKind.Int32 = 0 -> Wdc.Cube.FormKind
+Wdc.Cube.FormKind.Int64 = 1 -> Wdc.Cube.FormKind
+Wdc.Cube.FormKind.Secret = 6 -> Wdc.Cube.FormKind
+Wdc.Cube.FormKind.Text = 5 -> Wdc.Cube.FormKind
+Wdc.Cube.FormParam
+Wdc.Cube.FormParam.Kind.get -> Wdc.Cube.FormKind
+Wdc.Cube.FormParam.Name.get -> string!
+Wdc.Cube.FormParam<T>
+Wdc.Cube.FormParam<T>.Read(Wdc.Cube.FormData! form) -> T
+Wdc.Cube.Presenter<TApp, TScope>.Action(int code, System.Action! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<System.Threading.Tasks.Task!>!
+Wdc.Cube.Presenter<TApp, TScope>.Action(int code, System.Func<System.Threading.Tasks.Task!>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<System.Threading.Tasks.Task!>!
+Wdc.Cube.Presenter<TApp, TScope>.Action<T1, T2, T3>(int code, Wdc.Cube.FormParam<T1>! first, Wdc.Cube.FormParam<T2>! second, Wdc.Cube.FormParam<T3>! third, System.Func<T1, T2, T3, System.Threading.Tasks.Task!>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<T1, T2, T3, System.Threading.Tasks.Task!>!
+Wdc.Cube.Presenter<TApp, TScope>.Action<T1, T2>(int code, Wdc.Cube.FormParam<T1>! first, Wdc.Cube.FormParam<T2>! second, System.Func<T1, T2, System.Threading.Tasks.Task!>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<T1, T2, System.Threading.Tasks.Task!>!
+Wdc.Cube.Presenter<TApp, TScope>.Action<T>(int code, Wdc.Cube.FormParam<T>! param, System.Action<T>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<T, System.Threading.Tasks.Task!>!
+Wdc.Cube.Presenter<TApp, TScope>.Action<T>(int code, Wdc.Cube.FormParam<T>! param, System.Func<T, System.Threading.Tasks.Task!>! action, Wdc.Cube.Scope? target = null, string? name = null) -> System.Func<T, System.Threading.Tasks.Task!>!
+Wdc.Cube.Presenter<TApp, TScope>.Mirror<T>(int code, Wdc.Cube.FormParam<T>! param, System.Action<T>! handler, Wdc.Cube.Scope? target = null) -> System.Func<T, System.Threading.Tasks.Task!>!
+Wdc.Cube.Scope.DispatchEvent(int code, Wdc.Cube.FormData! form) -> System.Threading.Tasks.Task!
+Wdc.Cube.Scope.BoundEvents.get -> System.Collections.Generic.IReadOnlyCollection<Wdc.Cube.ScopeEvent!>!
+Wdc.Cube.ScopeEvent
+Wdc.Cube.ScopeEvent.Code.get -> int
+Wdc.Cube.ScopeEvent.Parameters.get -> System.Collections.Generic.IReadOnlyList<Wdc.Cube.FormParam!>!
+static Wdc.Cube.FormData.Empty.get -> Wdc.Cube.FormData!
+static Wdc.Cube.FormParam.Boolean(string! name) -> Wdc.Cube.FormParam<bool>!
+static Wdc.Cube.FormParam.Decimal(string! name) -> Wdc.Cube.FormParam<decimal>!
+static Wdc.Cube.FormParam.Double(string! name) -> Wdc.Cube.FormParam<double>!
+static Wdc.Cube.FormParam.Int32(string! name) -> Wdc.Cube.FormParam<int>!
+static Wdc.Cube.FormParam.Int64(string! name) -> Wdc.Cube.FormParam<long>!
+static Wdc.Cube.FormParam.Secret(string! name) -> Wdc.Cube.FormParam<string!>!
+static Wdc.Cube.FormParam.Text(string! name) -> Wdc.Cube.FormParam<string!>!
