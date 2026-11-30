@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The host of remote views on ASP.NET Core: the presenters run here, one application per session, and the
+       browser only draws their scopes, over the bridge protocol's WebSocket. -->
+  <PropertyGroup>
+    <Description>Cube remote views host: presenters on ASP.NET Core, scopes drawn by the browser over the bridge protocol (compatible with the Kotlin version).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Wdc.Cube.Remote/Wdc.Cube.Remote.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wdc.Cube.Remote.Server.Tests" />
+  </ItemGroup>
+</Project>

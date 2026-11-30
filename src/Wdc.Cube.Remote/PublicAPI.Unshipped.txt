@@ -87,3 +87,52 @@ abstract Wdc.Cube.Remote.ScopeWire<TScope>.Vid.get -> string!
 abstract Wdc.Cube.Remote.ScopeWire<TScope>.Write(TScope! scope, Wdc.Cube.Remote.ScopeWriter! json) -> void
 const Wdc.Cube.Remote.SessionCipher.KeyInfo = "wdc-cube-remote/aes-256-gcm/v1" -> string!
 static Wdc.Cube.Remote.WireCheck.Events(Wdc.Cube.Scope! root, Wdc.Cube.Remote.WireCatalog! catalog) -> System.Collections.Generic.IReadOnlyList<string!>!
+Wdc.Cube.Remote.BrowserAlert
+Wdc.Cube.Remote.BrowserAlert.<Clone>$() -> Wdc.Cube.Remote.BrowserAlert!
+Wdc.Cube.Remote.BrowserAlert.Args.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Wdc.Cube.Remote.BrowserAlert.Args.init -> void
+Wdc.Cube.Remote.BrowserAlert.BrowserAlert(int Id, System.Collections.Generic.IReadOnlyList<string!>! Args) -> void
+Wdc.Cube.Remote.BrowserAlert.Deconstruct(out int Id, out System.Collections.Generic.IReadOnlyList<string!>! Args) -> void
+Wdc.Cube.Remote.BrowserAlert.Equals(Wdc.Cube.Remote.BrowserAlert? other) -> bool
+Wdc.Cube.Remote.BrowserAlert.Id.get -> int
+Wdc.Cube.Remote.BrowserAlert.Id.init -> void
+Wdc.Cube.Remote.BrowserScope
+Wdc.Cube.Remote.BrowserScope.AlertMessage.get -> Wdc.Cube.Remote.BrowserAlert?
+Wdc.Cube.Remote.BrowserScope.AlertMessage.set -> void
+Wdc.Cube.Remote.BrowserScope.BrowserScope() -> void
+Wdc.Cube.Remote.BrowserScope.Content.get -> Wdc.Cube.Scope?
+Wdc.Cube.Remote.BrowserScope.Content.set -> void
+Wdc.Cube.Remote.BrowserScope.OnAlertOk.get -> System.Func<System.Threading.Tasks.Task!>!
+Wdc.Cube.Remote.BrowserScope.OnAlertOk.set -> void
+Wdc.Cube.Remote.BrowserScope.OnHistoryChanged.get -> System.Func<string!, System.Threading.Tasks.Task!>!
+Wdc.Cube.Remote.BrowserScope.OnHistoryChanged.set -> void
+Wdc.Cube.Remote.BrowserScope.OnKeepAlive.get -> System.Func<System.Threading.Tasks.Task!>!
+Wdc.Cube.Remote.BrowserScope.OnKeepAlive.set -> void
+Wdc.Cube.Remote.BrowserScope.OnStart.get -> System.Func<string!, System.Threading.Tasks.Task!>!
+Wdc.Cube.Remote.BrowserScope.OnStart.set -> void
+Wdc.Cube.Remote.BrowserScopeWire
+Wdc.Cube.Remote.BrowserScopeWire.BrowserScopeWire() -> void
+Wdc.Cube.Remote.RemoteProtocol
+const Wdc.Cube.Remote.BrowserScope.AlertOkEvent = 1 -> int
+const Wdc.Cube.Remote.BrowserScope.HistoryEvent = -2 -> int
+const Wdc.Cube.Remote.BrowserScope.KeepAliveEvent = 2 -> int
+const Wdc.Cube.Remote.BrowserScope.PathParam = "p.path" -> string!
+const Wdc.Cube.Remote.BrowserScope.StartEvent = -1 -> int
+const Wdc.Cube.Remote.RemoteProtocol.BrowserVid = "7b32e816a191" -> string!
+const Wdc.Cube.Remote.RemoteProtocol.BrowserViewId = "7b32e816a191:0" -> string!
+const Wdc.Cube.Remote.RemoteProtocol.SessionCookie = "app_id" -> string!
+const Wdc.Cube.Remote.RemoteProtocol.Subprotocol = "wdc" -> string!
+const Wdc.Cube.Remote.RemoteProtocol.Unsupported = "unsupported-protocol" -> string!
+const Wdc.Cube.Remote.RemoteProtocol.Version = 1 -> int
+override Wdc.Cube.Remote.BrowserAlert.Equals(object? obj) -> bool
+override Wdc.Cube.Remote.BrowserAlert.GetHashCode() -> int
+override Wdc.Cube.Remote.BrowserAlert.ToString() -> string!
+override Wdc.Cube.Remote.BrowserScopeWire.Bind(Wdc.Cube.Remote.BrowserScope! scope, Wdc.Cube.Remote.IRemoteView! view) -> void
+override Wdc.Cube.Remote.BrowserScopeWire.Create() -> Wdc.Cube.Remote.BrowserScope!
+override Wdc.Cube.Remote.BrowserScopeWire.Events.get -> System.Collections.Generic.IReadOnlyList<Wdc.Cube.Remote.WireEvent!>!
+override Wdc.Cube.Remote.BrowserScopeWire.Read(Wdc.Cube.Remote.BrowserScope! scope, Wdc.Cube.Remote.ScopeReader! json) -> void
+override Wdc.Cube.Remote.BrowserScopeWire.Vid.get -> string!
+override Wdc.Cube.Remote.BrowserScopeWire.Write(Wdc.Cube.Remote.BrowserScope! scope, Wdc.Cube.Remote.ScopeWriter! json) -> void
+static Wdc.Cube.Remote.BrowserAlert.operator !=(Wdc.Cube.Remote.BrowserAlert? left, Wdc.Cube.Remote.BrowserAlert? right) -> bool
+static Wdc.Cube.Remote.BrowserAlert.operator ==(Wdc.Cube.Remote.BrowserAlert? left, Wdc.Cube.Remote.BrowserAlert? right) -> bool
+static Wdc.Cube.Remote.RemoteProtocol.Versions.get -> System.Collections.Generic.IReadOnlyList<int>!

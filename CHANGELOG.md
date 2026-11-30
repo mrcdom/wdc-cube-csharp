@@ -21,7 +21,15 @@ The first version, not yet published.
 - **`Wdc.Cube.Remote`:** the pieces of remote views both sides share: scopes written and read on the wire of the
   bridge protocol (by the rules of the Kotlin host), forms of events, wires and their catalog, `WireCheck` (the codes
   of the presenters against the wires), and the session's cipher (ECDH P-256, HKDF-SHA256, AES-256-GCM, the same as
-  the browser's Web Crypto client). The host and the client come next.
+  the browser's Web Crypto client). The browser tab's scope and wire (`BrowserScope`), the same on every host and
+  client.
+- **`Wdc.Cube.Remote.Server`:** the host of remote views on ASP.NET Core (`AddCubeRemote`, `MapCubeRemote`,
+  `UseCubeRemoteSession`): one application per session on its own dispatcher, the views of the scopes the client
+  draws (released when nothing refers to them), session ids and addresses signed by the host (`RemoteOptions.Key`,
+  required outside Development), a request sent again after a reconnection answered but not run again, the page's
+  address followed when the session starts, a queue of answers per socket, limits of sessions and message size, and
+  metrics (`Wdc.Cube.Remote.Server`). It passes the host fixtures of the Kotlin implementation. The client comes
+  next.
 - **`Wdc.Cube.Testing`:** driving an application in tests, without a view.
 - **`Wdc.Domain`:** entity models, criteria, projections, repository and transaction contracts, protected
   repositories (rules per role), resource calls (a write opens its own transaction), alternative groups in criteria (`anyOf`, server-side
