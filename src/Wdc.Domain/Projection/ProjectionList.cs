@@ -7,6 +7,8 @@ namespace Wdc.Domain;
 public sealed class ProjectionList<T> : List<T>, IProjectionList
     where T : class
 {
+    /// <summary>Creates the projection of a collection whose items look like <paramref name="shape"/>.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A negative limit or offset.</exception>
     public ProjectionList(T shape, object? criteria = null, int? limit = null, int? offset = null)
         : base(1)
     {
@@ -28,8 +30,10 @@ public sealed class ProjectionList<T> : List<T>, IProjectionList
     /// <summary>The child criteria (filter and order), or <see langword="null"/>.</summary>
     public object? Criteria { get; }
 
+    /// <summary>The most items to fetch; null for all.</summary>
     public int? Limit { get; }
 
+    /// <summary>How many items to skip; null for none.</summary>
     public int? Offset { get; }
 
     object IProjectionList.Shape => Shape;

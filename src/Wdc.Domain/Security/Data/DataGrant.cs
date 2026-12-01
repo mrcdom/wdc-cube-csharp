@@ -47,6 +47,7 @@ public sealed class DataGrant<TEntity, TCriteria>
     /// <summary>Whether it reads the field, as it is or masked.</summary>
     public bool Sees(string field) => Read.Contains(field) || Masked.ContainsKey(field);
 
+    /// <summary>The rows, fields and operations the grant allows, for logs and test messages.</summary>
     public override string ToString() =>
         $"DataGrant(rows={Rows}, read=[{string.Join(", ", Read)}], masked=[{string.Join(", ", Masked.Keys)}], " +
         $"create=[{string.Join(", ", Create)}], update=[{string.Join(", ", Update)}], delete={Delete})";

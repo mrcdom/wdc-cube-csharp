@@ -18,6 +18,7 @@ public sealed class Mask
 
     private Mask(Func<string, string> apply) => _apply = apply;
 
+    /// <summary>The value as the mask shows it.</summary>
     public string Apply(string value)
     {
         ArgumentNullException.ThrowIfNull(value);

@@ -59,6 +59,7 @@ public class ProtectedRepository<TEntity, TCriteria, TKey> : IRepository<TEntity
         protection.Add(typeof(TEntity), this);
     }
 
+    /// <summary>The repository protected.</summary>
     protected IRepository<TEntity, TCriteria, TKey> Inner { get; }
 
     /// <summary>The hooks, when the repository is protected by them.</summary>
@@ -67,14 +68,18 @@ public class ProtectedRepository<TEntity, TCriteria, TKey> : IRepository<TEntity
     /// <summary>The data policy, when the repository is protected by one.</summary>
     protected DataPolicy<TEntity, TCriteria>? Data { get; }
 
+    /// <summary>The fields of the entity.</summary>
     protected EntityModel<TEntity> Model { get; }
 
+    /// <summary>What the protected repositories of the session share: who is acting and the transaction.</summary>
     protected Protection Protection { get; }
 
+    /// <inheritdoc/>
     public TEntity OwnFieldsProjection() => Inner.OwnFieldsProjection();
 
     // :: Reads
 
+    /// <inheritdoc/>
     public Task<int> Count(TCriteria criteria, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(criteria);
@@ -91,6 +96,7 @@ public class ProtectedRepository<TEntity, TCriteria, TKey> : IRepository<TEntity
         return Inner.Count(criteria, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<TEntity>> Fetch(TCriteria criteria, int offset = 0, int limit = 0,
         CancellationToken cancellationToken = default)
     {
@@ -98,6 +104,7 @@ public class ProtectedRepository<TEntity, TCriteria, TKey> : IRepository<TEntity
         return await Output(context, plan, await Inner.Fetch(criteria, offset, limit, cancellationToken), cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task<Page<TEntity>> FetchPage(TCriteria criteria, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var (context, plan) = Narrow(RepositoryOperation.FetchPage, criteria);
@@ -106,6 +113,7 @@ public class ProtectedRepository<TEntity, TCriteria, TKey> : IRepository<TEntity
         return found;
     }
 
+    /// <inheritdoc/>
     public async Task<TEntity?> FetchById(TKey id, TEntity? projection = null, CancellationToken cancellationToken = default)
     {
         var context = Enter(RepositoryOperation.FetchById);
@@ -147,6 +155,7 @@ public class ProtectedRepository<TEntity, TCriteria, TKey> : IRepository<TEntity
 
     // :: Writes
 
+    /// <inheritdoc/>
     public async Task<bool> Insert(TEntity bean, TEntity? projection = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(bean);
@@ -180,6 +189,7 @@ public class ProtectedRepository<TEntity, TCriteria, TKey> : IRepository<TEntity
         return inserted;
     }
 
+    /// <inheritdoc/>
     public Task<bool> Update(TEntity newBean, TEntity? oldBean = null, TEntity? projection = null,
         CancellationToken cancellationToken = default)
     {
@@ -211,6 +221,8 @@ public class ProtectedRepository<TEntity, TCriteria, TKey> : IRepository<TEntity
         }, cancellationToken);
     }
 
+    /// <inheritdoc/>
+    /// <exception cref="InvalidRequestException">The criteria has no filter.</exception>
     public Task<int> Delete(TCriteria criteria, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(criteria);

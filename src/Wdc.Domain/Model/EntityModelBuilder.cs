@@ -36,6 +36,7 @@ public sealed class EntityModelBuilder<TEntity>
         where TChild : class =>
         Add(new CollectionField<TEntity, TChild>(name, get, set, model, newCriteria));
 
+    /// <summary>The model with the fields declared so far.</summary>
     public EntityModel<TEntity> Build() => new(_name, _factory, [.. _fields]);
 
     private EntityModelBuilder<TEntity> Add(FieldModel<TEntity> field)

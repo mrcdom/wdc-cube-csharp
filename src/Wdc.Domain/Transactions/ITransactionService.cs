@@ -6,6 +6,8 @@ namespace Wdc.Domain;
 /// </summary>
 public interface ITransactionService
 {
+    /// <summary>Runs <paramref name="work"/> in the transaction <paramref name="propagation"/> asks for.</summary>
+    /// <returns>What the work returned.</returns>
     Task<T> Execute<T>(Propagation propagation, Func<ITransactionContext, Task<T>> work,
         CancellationToken cancellationToken = default);
 

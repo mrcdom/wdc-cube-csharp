@@ -23,5 +23,6 @@ namespace Wdc.Domain;
 /// </remarks>
 public abstract class ResourceCall<TResult>
 {
+    /// <summary>Runs the operation and returns its response.</summary>
     public abstract Task<TResult> Run(CancellationToken cancellationToken = default);
 }

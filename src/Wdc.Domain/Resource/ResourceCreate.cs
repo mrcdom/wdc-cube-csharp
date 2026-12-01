@@ -7,6 +7,7 @@ public abstract class ResourceCreate<TResult>(ITransactionService? transactions)
 {
     private protected sealed override Task<TResult> Write(CancellationToken cancellationToken) => Create(cancellationToken);
 
+    /// <summary>Creates the resource, inside the transaction <see cref="ResourceWrite{TResult}.Run"/> opened.</summary>
     protected abstract Task<TResult> Create(CancellationToken cancellationToken);
 }
 #pragma warning restore RS0022

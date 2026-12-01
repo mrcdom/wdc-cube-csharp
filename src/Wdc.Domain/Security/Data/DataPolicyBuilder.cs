@@ -132,6 +132,10 @@ public sealed class DataPolicyBuilder<TEntity, TCriteria>
         return this;
     }
 
+    /// <summary>The policy declared so far.</summary>
+    /// <exception cref="InvalidOperationException">
+    /// A field that points to another entity has no policy of its own, or a criteria field maps to no entity field.
+    /// </exception>
     public DataPolicy<TEntity, TCriteria> Build()
     {
         foreach (var field in _model.Fields)

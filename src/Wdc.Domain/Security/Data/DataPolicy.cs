@@ -30,6 +30,7 @@ public sealed class DataPolicy<TEntity, TCriteria> : IDataPolicy
         _grantsByRole = grantsByRole;
     }
 
+    /// <summary>The fields of the entity.</summary>
     public EntityModel<TEntity> Model => Entity.Model;
 
     internal PolicyEntity<TEntity, TCriteria> Entity { get; }

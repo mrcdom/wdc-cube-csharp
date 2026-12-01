@@ -6,6 +6,11 @@ namespace Wdc.Domain;
 public abstract class FieldModel<TEntity> : IFieldModel
     where TEntity : class
 {
+    /// <summary>Declares the field <paramref name="name"/>.</summary>
+    /// <param name="name">The name in JSON.</param>
+    /// <param name="kind">A scalar, a reference or a collection.</param>
+    /// <param name="isKey">Whether the field is the entity's key.</param>
+    /// <param name="inDefault">Whether a fetch without a projection brings it.</param>
     protected FieldModel(string name, FieldKind kind, bool isKey, bool inDefault)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -18,10 +23,13 @@ public abstract class FieldModel<TEntity> : IFieldModel
     /// <summary>The name in JSON (and, by default, how the SQL layer refers to it).</summary>
     public string Name { get; }
 
+    /// <inheritdoc/>
     public FieldKind Kind { get; }
 
+    /// <inheritdoc/>
     public bool IsKey { get; }
 
+    /// <inheritdoc/>
     public bool InDefaultProjection { get; }
 
     /// <summary>Whether the field holds a value (in a result) or is marked (in a projection).</summary>

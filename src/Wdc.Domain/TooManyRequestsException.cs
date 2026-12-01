@@ -6,21 +6,25 @@ namespace Wdc.Domain;
 /// </summary>
 public class TooManyRequestsException : Exception
 {
+    /// <summary>Creates the exception with a default message.</summary>
     public TooManyRequestsException()
     {
     }
 
+    /// <summary>Creates the exception with <paramref name="message"/>.</summary>
     public TooManyRequestsException(string message)
         : base(message)
     {
     }
 
+    /// <summary>Creates the exception with <paramref name="message"/> and how long to wait before trying again.</summary>
     public TooManyRequestsException(string message, TimeSpan? retryAfter)
         : base(message)
     {
         RetryAfter = retryAfter;
     }
 
+    /// <summary>Creates the exception with <paramref name="message"/>, caused by <paramref name="innerException"/>.</summary>
     public TooManyRequestsException(string message, Exception innerException)
         : base(message, innerException)
     {

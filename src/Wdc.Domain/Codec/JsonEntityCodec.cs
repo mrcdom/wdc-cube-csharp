@@ -20,14 +20,17 @@ namespace Wdc.Domain;
 public sealed class JsonEntityCodec<TEntity>
     where TEntity : class
 {
+    /// <summary>Creates the codec of the entity <paramref name="model"/> describes.</summary>
     public JsonEntityCodec(EntityModel<TEntity> model)
     {
         ArgumentNullException.ThrowIfNull(model);
         Model = model;
     }
 
+    /// <summary>The fields the codec reads and writes.</summary>
     public EntityModel<TEntity> Model { get; }
 
+    /// <summary>Writes the entity as an object, limited to <paramref name="projection"/> when there is one.</summary>
     public void Write(Utf8JsonWriter writer, TEntity entity, TEntity? projection = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -35,6 +38,7 @@ public sealed class JsonEntityCodec<TEntity>
         EntityJson.WriteObject(writer, Model, entity, projection, NewVisited());
     }
 
+    /// <summary>Writes the entities as an array, each one limited to <paramref name="projection"/> when there is one.</summary>
     public void WriteList(Utf8JsonWriter writer, IEnumerable<TEntity> entities, TEntity? projection = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -48,12 +52,14 @@ public sealed class JsonEntityCodec<TEntity>
         writer.WriteEndArray();
     }
 
+    /// <summary>The entity as a JSON object, limited to <paramref name="projection"/> when there is one.</summary>
     public string ToJson(TEntity entity, TEntity? projection = null) =>
         EntityJson.Serialize(w => Write(w, entity, projection));
 
     /// <summary>Reads an entity at the reader's current <c>{</c>.</summary>
     public TEntity Read(ref Utf8JsonReader reader) => EntityJson.ReadObject(ref reader, Model, null);
 
+    /// <summary>Reads an entity from a JSON object.</summary>
     public TEntity FromJson(string json)
     {
         var reader = EntityJson.Start(json);
@@ -68,6 +74,7 @@ public sealed class JsonEntityCodec<TEntity>
         return (entity, presence);
     }
 
+    /// <inheritdoc cref="ReadForUpdate(ref Utf8JsonReader)"/>
     public (TEntity Entity, TEntity Presence) ReadForUpdate(string json)
     {
         var reader = EntityJson.Start(json);

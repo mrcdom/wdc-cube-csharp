@@ -6,16 +6,22 @@ namespace Wdc.Domain;
 /// <summary>The value kinds the framework knows.</summary>
 public static class ValueKinds
 {
+    /// <summary>A 32-bit integer.</summary>
     public static ValueKind<int?> Int32 { get; } = new Int32Kind();
 
+    /// <summary>A 64-bit integer.</summary>
     public static ValueKind<long?> Int64 { get; } = new Int64Kind();
 
+    /// <summary>A double-precision number.</summary>
     public static ValueKind<double?> Double { get; } = new DoubleKind();
 
+    /// <summary>A decimal number (money, quantities that must add up exactly).</summary>
     public static ValueKind<decimal?> Decimal { get; } = new DecimalKind();
 
+    /// <summary>Text.</summary>
     public static ValueKind<string?> String { get; } = new StringKind();
 
+    /// <summary>A flag.</summary>
     public static ValueKind<bool?> Boolean { get; } = new BooleanKind();
 
     /// <summary>An instant. Travels as ISO-8601 in UTC (<c>2026-11-18T12:00:00Z</c>); reads offsets too.</summary>
@@ -24,6 +30,7 @@ public static class ValueKinds
     /// <summary>A calendar date (<c>2026-11-18</c>).</summary>
     public static ValueKind<DateOnly?> Date { get; } = new DateKind();
 
+    /// <summary>A UUID, as text (<c>3f2504e0-4f89-41d3-9a0c-0305e82c3301</c>).</summary>
     public static ValueKind<Guid?> Uuid { get; } = new UuidKind();
 
     /// <summary>Bytes; travel as Base64 (line breaks tolerated).</summary>

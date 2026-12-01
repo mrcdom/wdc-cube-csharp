@@ -7,17 +7,20 @@ public sealed class TextCriterion<TOwner> : ComparableCriterion<TOwner, string?>
     /// <summary>The escape character used by <see cref="Containing"/> and <see cref="StartingWith"/>.</summary>
     public const char EscapeChar = '\\';
 
+    /// <summary>Creates the filter of the text field <paramref name="name"/> of <paramref name="owner"/>.</summary>
     public TextCriterion(TOwner owner, string name)
         : base(owner, name, ValueKinds.String)
     {
     }
 
+    /// <inheritdoc/>
     public override TextCriterion<TOwner> Or()
     {
         base.Or();
         return this;
     }
 
+    /// <inheritdoc/>
     public override TextCriterion<TOwner> And()
     {
         base.And();

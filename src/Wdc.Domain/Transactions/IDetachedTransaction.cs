@@ -9,8 +9,10 @@ public interface IDetachedTransaction : IAsyncDisposable
     /// </summary>
     Task<T> Run<T>(Func<Task<T>> work);
 
+    /// <summary>Whether <see cref="Commit"/> will roll back instead.</summary>
     bool IsRollbackOnly { get; }
 
+    /// <summary>Makes <see cref="Commit"/> roll back, without throwing.</summary>
     void SetRollbackOnly();
 
     /// <summary>Commits (or rolls back, when rollback-only) and releases the connection; then runs the after-commit tasks.</summary>
