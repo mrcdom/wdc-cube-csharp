@@ -8,7 +8,9 @@ Released versions are immutable: a fix goes out in a new version.
 
 ## [Unreleased]
 
-The first version, not yet published.
+## [0.1.0] — 2026-12-01
+
+The first version.
 
 - **`Wdc.Cube`:** places in a tree declared by keys classes, flip intents and addresses, presenters and scopes,
   batched updates with a render handshake, a serial dispatcher per application, guarded actions that run one at a
@@ -61,4 +63,5 @@ The first version, not yet published.
   PostgreSQL, with tests of the presenters and of the page; `--Framework net10.0|net11.0`.
 - **Metrics:** `Wdc.Rest.Server` and `Wdc.Cube.Blazor` publish their instruments on `System.Diagnostics.Metrics`.
 
-[Unreleased]: https://github.com/mrcdom/wdc-cube-csharp/commits/main
+[Unreleased]: https://github.com/mrcdom/wdc-cube-csharp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mrcdom/wdc-cube-csharp/releases/tag/v0.1.0
