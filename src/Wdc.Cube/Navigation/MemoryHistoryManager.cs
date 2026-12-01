@@ -13,15 +13,19 @@ public sealed class MemoryHistoryManager : HistoryManager
     /// <param name="location">Where the application starts (a deep link, a restored address); empty for its default.</param>
     public MemoryHistoryManager(string location = "") => _current = location ?? string.Empty;
 
+    /// <inheritdoc/>
     public override string Location => DecodeAddress(_current);
 
+    /// <summary>Whether there is an entry to go back to.</summary>
     public bool CanGoBack => _back.Count > 0;
 
+    /// <summary>Whether there is an entry to go forward to.</summary>
     public bool CanGoForward => _forward.Count > 0;
 
     /// <summary>Raised after an entry is added or the position moves (for back/forward buttons).</summary>
     public event Action? EntriesChanged;
 
+    /// <inheritdoc/>
     public override void Update(CubeApplication app, Place place)
     {
         ArgumentNullException.ThrowIfNull(app);

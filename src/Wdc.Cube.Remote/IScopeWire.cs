@@ -10,6 +10,7 @@ public interface IScopeWire
     /// <summary>The id of the client component that draws this kind of scope: 12 hex digits.</summary>
     string Vid { get; }
 
+    /// <summary>The scope type this wire carries.</summary>
     Type ScopeType { get; }
 
     /// <summary>The events the client sends, with the form of each.</summary>

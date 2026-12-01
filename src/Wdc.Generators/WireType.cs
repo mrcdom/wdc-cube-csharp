@@ -16,21 +16,28 @@ public sealed class WireType
         IsOptional = optional;
     }
 
+    /// <summary>A 32-bit integer: <c>int</c>, 0 when it does not come.</summary>
     public static WireType Int32 { get; } = new(WireKind.Int32, "int");
 
+    /// <summary>A 64-bit integer: <c>long</c>, 0 when it does not come.</summary>
     public static WireType Int64 { get; } = new(WireKind.Int64, "long");
 
+    /// <summary>A double-precision number: <c>double</c>, 0 when it does not come.</summary>
     public static WireType Double { get; } = new(WireKind.Double, "double");
 
+    /// <summary>A decimal number: <c>decimal</c>, 0 when it does not come.</summary>
     public static WireType Decimal { get; } = new(WireKind.Decimal, "decimal");
 
+    /// <summary>A flag: <c>bool</c>, false when it does not come.</summary>
     public static WireType Boolean { get; } = new(WireKind.Boolean, "bool");
 
     /// <summary>Text: <c>string</c>, empty when it does not come.</summary>
     public static WireType Text { get; } = new(WireKind.Text, "string");
 
+    /// <summary>An instant: <c>DateTimeOffset</c>.</summary>
     public static WireType Instant { get; } = new(WireKind.Instant, "DateTimeOffset");
 
+    /// <summary>A calendar date: <c>DateOnly</c>.</summary>
     public static WireType Date { get; } = new(WireKind.Date, "DateOnly");
 
     /// <summary>A message to translate (<c>Message?</c>).</summary>

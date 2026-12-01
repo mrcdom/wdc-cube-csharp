@@ -31,11 +31,15 @@ public sealed class BrowserScope : Scope
     /// <summary>The application's root scope.</summary>
     public Scope? Content { get; set => Set(ref field, value); }
 
+    /// <summary>Runs when the user dismisses the alert (<see cref="AlertOkEvent"/>).</summary>
     public Func<Task> OnAlertOk { get; set; } = ScopeActions.Unbound();
 
+    /// <summary>Runs when the client says it is still there (<see cref="KeepAliveEvent"/>).</summary>
     public Func<Task> OnKeepAlive { get; set; } = ScopeActions.Unbound();
 
+    /// <summary>Runs when the client starts, with the page's address (<see cref="StartEvent"/>).</summary>
     public Func<string, Task> OnStart { get; set; } = ScopeActions.Unbound<string>();
 
+    /// <summary>Runs when the address changes in the browser, with the new one (<see cref="HistoryEvent"/>).</summary>
     public Func<string, Task> OnHistoryChanged { get; set; } = ScopeActions.Unbound<string>();
 }

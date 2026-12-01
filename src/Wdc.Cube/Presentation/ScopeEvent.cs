@@ -15,6 +15,7 @@ public sealed class ScopeEvent
         _run = run;
     }
 
+    /// <summary>The code the view fires the action by.</summary>
     public int Code { get; }
 
     /// <summary>The values the action reads from the form, in the order of its arguments.</summary>

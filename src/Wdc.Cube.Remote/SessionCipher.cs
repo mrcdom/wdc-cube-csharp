@@ -102,6 +102,7 @@ public sealed class SessionCipher : IDisposable
         return Encoding.UTF8.GetString(plain);
     }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         _offered?.Dispose();

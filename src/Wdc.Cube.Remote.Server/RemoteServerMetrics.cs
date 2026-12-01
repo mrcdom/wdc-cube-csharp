@@ -12,6 +12,7 @@ namespace Wdc.Cube.Remote.Server;
 /// </summary>
 public static class RemoteServerMetrics
 {
+    /// <summary>The name of the meter, to subscribe to it.</summary>
     public const string MeterName = "Wdc.Cube.Remote.Server";
 
     internal sealed class Instruments

@@ -36,6 +36,7 @@ public sealed class Message : IEquatable<Message>
         Args = args is null || args.Count == 0 ? s_none : new Dictionary<string, object>(args, StringComparer.Ordinal);
     }
 
+    /// <summary>The key of the text in the catalog.</summary>
     public string Key { get; }
 
     /// <summary>The values of the placeholders: a string, or a message to translate in the same language.</summary>
@@ -62,6 +63,7 @@ public sealed class Message : IEquatable<Message>
         return new Message(key, values);
     }
 
+    /// <inheritdoc/>
     public bool Equals(Message? other)
     {
         if (other is null || other.Key != Key || other.Args.Count != Args.Count)
@@ -80,8 +82,10 @@ public sealed class Message : IEquatable<Message>
         return true;
     }
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as Message);
 
+    /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();

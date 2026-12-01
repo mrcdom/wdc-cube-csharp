@@ -20,5 +20,6 @@ public sealed class RemoteSessionContext
     /// <summary>The application's services (the root provider).</summary>
     public IServiceProvider Services { get; }
 
+    /// <summary>The clock of the session's timeouts.</summary>
     public TimeProvider Time { get; }
 }

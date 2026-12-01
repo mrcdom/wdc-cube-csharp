@@ -46,6 +46,7 @@ public abstract class ScopeComponent<TScope> : Component<ScopeComponentState>
     /// <summary>Draws a row of a list with its view: <c>CollectionView().ItemsSource(Scope.Lines, Item)</c>.</summary>
     protected VisualNode Item(Scope scope) => Views.Render(scope);
 
+    /// <inheritdoc/>
     protected override void OnWillUnmount()
     {
         State.Release();

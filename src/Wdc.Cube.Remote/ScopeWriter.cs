@@ -23,6 +23,7 @@ public sealed class ScopeWriter
         _viewIdOf = viewIdOf;
     }
 
+    /// <summary>Writes a 32-bit integer; null writes nothing.</summary>
     public ScopeWriter Int32(string name, int? value)
     {
         if (value is { } number)
@@ -33,6 +34,7 @@ public sealed class ScopeWriter
         return this;
     }
 
+    /// <summary>Writes a 64-bit integer; null writes nothing.</summary>
     public ScopeWriter Int64(string name, long? value)
     {
         if (value is { } number)
@@ -43,6 +45,7 @@ public sealed class ScopeWriter
         return this;
     }
 
+    /// <summary>Writes a double-precision number; null writes nothing.</summary>
     public ScopeWriter Double(string name, double? value)
     {
         if (value is { } number)
@@ -53,6 +56,7 @@ public sealed class ScopeWriter
         return this;
     }
 
+    /// <summary>Writes a decimal number; null writes nothing.</summary>
     public ScopeWriter Decimal(string name, decimal? value)
     {
         if (value is { } number)
@@ -63,6 +67,7 @@ public sealed class ScopeWriter
         return this;
     }
 
+    /// <summary>Writes a flag; null writes nothing.</summary>
     public ScopeWriter Boolean(string name, bool? value)
     {
         if (value is { } flag)
