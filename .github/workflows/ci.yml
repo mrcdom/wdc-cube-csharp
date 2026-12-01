@@ -70,6 +70,9 @@ jobs:
             dotnet pack "$project" -c Release -o out
           done
 
+      - name: Check the packages from a project outside the repository
+        run: scripts/check-packages.sh out "$(dotnet msbuild src/Wdc.Cube/Wdc.Cube.csproj -getProperty:Version)"
+
       - name: Check the template from a project outside the repository
         run: scripts/check-template.sh out "$(dotnet msbuild src/Wdc.Cube/Wdc.Cube.csproj -getProperty:Version)"
 

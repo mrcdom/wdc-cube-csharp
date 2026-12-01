@@ -1,1 +1,22 @@
 #nullable enable
+override Wdc.Generators.GeneratedFile.Equals(object? obj) -> bool
+override Wdc.Generators.GeneratedFile.GetHashCode() -> int
+override Wdc.Generators.GeneratedFile.ToString() -> string!
+static Wdc.Generators.CodeGenerator.Render(string! metadataDirectory, System.Func<string!, string?>! read) -> System.Collections.Generic.IReadOnlyList<Wdc.Generators.GeneratedFile!>!
+static Wdc.Generators.CodeGenerator.Write(string! metadataDirectory) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Wdc.Generators.GeneratedFile.operator !=(Wdc.Generators.GeneratedFile? left, Wdc.Generators.GeneratedFile? right) -> bool
+static Wdc.Generators.GeneratedFile.operator ==(Wdc.Generators.GeneratedFile? left, Wdc.Generators.GeneratedFile? right) -> bool
+Wdc.Generators.CodeGenerator
+Wdc.Generators.GeneratedFile
+Wdc.Generators.GeneratedFile.<Clone>$() -> Wdc.Generators.GeneratedFile!
+Wdc.Generators.GeneratedFile.Content.get -> string!
+Wdc.Generators.GeneratedFile.Content.init -> void
+Wdc.Generators.GeneratedFile.Deconstruct(out string! Path, out string! Content) -> void
+Wdc.Generators.GeneratedFile.Equals(Wdc.Generators.GeneratedFile? other) -> bool
+Wdc.Generators.GeneratedFile.GeneratedFile(string! Path, string! Content) -> void
+Wdc.Generators.GeneratedFile.Path.get -> string!
+Wdc.Generators.GeneratedFile.Path.init -> void
+Wdc.Generators.ModelException
+Wdc.Generators.ModelException.ModelException() -> void
+Wdc.Generators.ModelException.ModelException(string! message) -> void
+Wdc.Generators.ModelException.ModelException(string! message, System.Exception! innerException) -> void

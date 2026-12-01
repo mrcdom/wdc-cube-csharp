@@ -8,10 +8,13 @@ version="$2"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# Its own package cache: a package of the same version restored earlier would stand in for the one being checked.
+# Its own package cache: a package of the same version restored earlier would stand in for the one being checked. It
+# is beside the project, not in it: the project compiles every .cs file under its folder.
 export NUGET_PACKAGES="$work/nuget"
+project="$work/check"
+mkdir -p "$project"
 
-cat > "$work/nuget.config" <<XML
+cat > "$project/nuget.config" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
   <packageSources>
@@ -29,11 +32,12 @@ XML
 references=""
 for package in "$packages"/Wdc.*."$version".nupkg; do
     id="$(basename "$package" ".$version.nupkg")"
+    [ "$id" != Wdc.Cube.Templates ] || continue # a template is installed with dotnet new: check-template.sh checks it
     references+="    <PackageReference Include=\"$id\" Version=\"$version\" />"$'\n'
 done
 [ -n "$references" ] || { echo "check-packages: no Wdc.* $version package in $packages" >&2; exit 1; }
 
-cat > "$work/Check.csproj" <<XML
+cat > "$project/Check.csproj" <<XML
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -47,7 +51,39 @@ $references  </ItemGroup>
 </Project>
 XML
 
-cat > "$work/Program.cs" <<'CS'
+# A metadata folder with one entity and one scope, for the generator taken from its package.
+mkdir -p "$work/metadata/entities" "$work/metadata/scopes" "$work/metadata/targets"
+cat > "$work/metadata/targets/csharp.json" <<'JSON'
+{
+  "format": 1,
+  "source": "metadata",
+  "domain": { "directory": "../domain", "namespace": "Check.Domain" },
+  "persistence": { "directory": "../persistence", "namespace": "Check.Persistence" },
+  "scopes": { "namespace": "Check" },
+  "wires": { "directory": "../wire", "namespace": "Check.Wire", "catalog": "CheckWires" }
+}
+JSON
+cat > "$work/metadata/entities/Item.json" <<'JSON'
+{
+  "format": 1,
+  "entity": "Item",
+  "module": "items",
+  "table": "item",
+  "alias": "it",
+  "key": { "name": "id", "type": "int64" },
+  "orderings": [ { "name": "BY_ID", "by": ["id"] } ]
+}
+JSON
+cat > "$work/metadata/scopes/ItemScope.json" <<'JSON'
+{
+  "format": 1,
+  "scope": "ItemScope",
+  "vid": "c0ffee000001",
+  "actions": [ { "name": "onOpen", "code": 1, "params": [ { "name": "p.id", "type": "int64" } ] } ]
+}
+JSON
+
+cat > "$project/Program.cs" <<'CS'
 using Wdc.Cube;
 using Wdc.Cube.Remote;
 using Wdc.Cube.Testing;
@@ -56,19 +92,16 @@ using Wdc.Generators;
 var dispatcher = new ManualDispatcher();
 var place = Place.Root.Child<CubeApplication>("check", _ => throw new NotSupportedException());
 
-// The writer, taken from its package: it renders a described entity.
-var model = new DomainModel();
-model.Entity("Item", "Items", "item", "it").Key("Id", FieldType.Int64).Ordering("ById", SortColumn.Asc("Id"));
-var files = model.Render(new CodeLayout("check", "domain", "Check.Domain", "persistence", "Check.Persistence"), _ => null);
+// The writer, taken from its package: the five files of the entity, the scope's wire and the catalog.
+var files = CodeGenerator.Render(args[0], _ => null);
 
-// And the wire of a described scope; the remote package reads a form.
-var scopes = new ScopeModel();
-scopes.Scope("ItemScope", "c0ffee000001", "Check").Action("OnOpen", 1, Param.Int64("p.id"));
-var wires = scopes.Render(new WireLayout("check", "wire", "Check.Wire", "CheckWires"), _ => null);
+// The remote package reads a form.
 var id = FormParam.Int64("p.id").Read(new FormData(new Dictionary<string, string?> { ["p.id"] = "7" }));
 
-Console.WriteLine(place.PathName == "check" && dispatcher.PendingCount == 0 && files.Count == 5 && wires.Count == 2 && id == 7
+Console.WriteLine(place.PathName == "check" && dispatcher.PendingCount == 0 && files.Count == 7 && id == 7
     && new WireCatalog([]).All.Count == 0 ? "packages ok" : "unexpected");
 CS
 
-dotnet run --project "$work/Check.csproj"
+result="$(dotnet run --project "$project/Check.csproj" -- "$work/metadata")"
+echo "$result"
+[ "$result" = "packages ok" ]

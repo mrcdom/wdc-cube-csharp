@@ -26,6 +26,7 @@ the repository, as CI does:
 
 ```bash
 for project in src/*/*.csproj templates/*/*.csproj; do dotnet pack "$project" -c Release -o out; done
+scripts/check-packages.sh out 0.1.0    # the packages in a console project, with the generator run from its package
 scripts/check-template.sh out 0.1.0    # its tests use TEST_POSTGRES, else WDC_TEST_POSTGRES
 ```
 
