@@ -13,7 +13,7 @@ already made (an errata, kept with who, when and why).
 | `WdcStore.Presentation.Tests` | The presentation without UI, against a real database in a throwaway schema. |
 | `WdcStore.Blazor.Views` | The Blazor views and CSS: they know the scopes and the texts, nothing else. |
 | `WdcStore.Blazor.Local` | The page of the Blazor hosts that run the presentation themselves. |
-| `WdcStore.Generators` | What `generate.cs` writes: the design tokens, the message keys, the description of the entities (`StoreModel.cs`) and of how the scopes travel (`StoreScopes.cs`). |
+| `WdcStore.Generators` | What `generate.cs` writes: the design tokens, the message keys, the description of the entities (`Metadata/`, JSON) and of how the scopes travel (`StoreScopes.cs`). |
 | `WdcStore.I18n` | The texts in every language (`Catalog/messages.<tag>.json`), the keys and typed messages generated from them, and the translation the views use. |
 | `WdcStore.Hosting` | Health checks (`/health/live`, `/health/ready`) and metrics over OTLP, for both web hosts. |
 | `WdcStore.Blazor` | The interactive-server host (one application per circuit), image endpoint, sealed addresses. |
@@ -128,7 +128,7 @@ The WdcStore presentation tests run twice: on the database and through the serve
 ## Entities
 
 The entities, criteria, orderings, repository contracts and SQL repositories are written by `generate.cs` from
-`WdcStore.Generators/StoreModel.cs` ([guide](../../docs/guides/code-generation.md)). Change the description and run it;
+the JSON files of `WdcStore.Generators/Metadata` ([guide](../../docs/guides/code-generation.md)). Change a file and run it;
 code written by hand goes between `// <custom-code>` and `// </custom-code>`, and survives.
 
 ## Design tokens

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "Order",
+  "module": "sales",
+  "table": "sales_order",
+  "alias": "so",
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "placedAt", "type": "instant" },
+    { "name": "total", "type": "decimal" }
+  ],
+  "references": [
+    { "name": "customer", "to": "Customer", "column": "customer_code" }
+  ],
+  "collections": [
+    { "name": "lines", "of": "OrderLine", "column": "order_id", "cascadeDelete": true }
+  ],
+  "filters": [
+    { "name": "customerCode", "match": "equality", "on": "customer" },
+    { "name": "total", "match": "comparable" },
+    { "name": "customerName", "match": "text", "custom": true, "type": "text" }
+  ],
+  "orderings": [
+    { "name": "NEWEST", "by": ["-id"] },
+    { "name": "BY_CUSTOMER", "by": ["customer", "-id"] }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "PurchaseAmendmentLine",
+  "module": "purchases",
+  "table": "purchase_amendment_line",
+  "alias": "pl",
+  "docs": {
+    "entity": "One item corrected by an errata: the amount it had and the one it has now (0: removed). The item is kept by its key only, since a removed item no longer exists; the product and the price say what it was.",
+    "repository": "The lines of the errata: written only with their errata."
+  },
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "itemId", "type": "int64", "doc": "The item corrected (of the amendment's purchase)." },
+    { "name": "price", "type": "decimal", "doc": "The unit price of the item, as bought (filled in from the item)." },
+    { "name": "amountBefore", "type": "int32",
+      "doc": "The amount before the correction (filled in from the item; if sent, it must match it)." },
+    { "name": "amountAfter", "type": "int32", "doc": "The amount after it: smaller than before; 0 removes the item." }
+  ],
+  "references": [
+    { "name": "amendment", "to": "PurchaseAmendment", "column": "amendment_id" },
+    { "name": "product", "to": "Product", "column": "product_id", "doc": "The item's product (filled in from the item)." }
+  ],
+  "filters": [
+    { "name": "purchaseAmendmentLineId", "match": "comparable", "on": "id" },
+    { "name": "purchaseAmendmentId", "match": "equality", "on": "amendment" },
+    { "name": "itemId", "match": "equality" },
+    { "name": "userId", "match": "equality", "custom": true, "type": "int64",
+      "doc": "Lines of errata of the purchases of this user (virtual: through the errata and its purchase)." }
+  ],
+  "orderings": [
+    { "name": "OLDEST_FIRST", "by": ["id"] },
+    { "name": "NEWEST_FIRST", "by": ["-id"] }
+  ]
+}

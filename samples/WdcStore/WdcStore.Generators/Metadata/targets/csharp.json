@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/csharp-target.schema.json",
+  "format": 1,
+  "source": "WdcStore.Generators/Metadata",
+  "domain": { "directory": "../../WdcStore.Domain", "namespace": "WdcStore.Domain" },
+  "persistence": { "directory": "../../WdcStore.Persistence", "namespace": "WdcStore.Persistence" }
+}

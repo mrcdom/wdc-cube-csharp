@@ -61,7 +61,7 @@ internal sealed class WireWriter(ScopeModel model, WireLayout layout, string hea
 
         code.Line("    }");
         code.Line();
-        code.CustomArea(kept);
+        code.Indented(() => code.CustomArea(kept));
         code.Line("}");
         return code.ToString();
     }
@@ -90,7 +90,7 @@ internal sealed class WireWriter(ScopeModel model, WireLayout layout, string hea
         }
 
         code.Line();
-        code.CustomArea(kept);
+        code.Indented(() => code.CustomArea(kept));
         code.Line("}");
         return code.ToString();
     }
@@ -110,7 +110,7 @@ internal sealed class WireWriter(ScopeModel model, WireLayout layout, string hea
 
         code.Line("    ]);");
         code.Line();
-        code.CustomArea(kept);
+        code.Indented(() => code.CustomArea(kept));
         code.Line("}");
         return code.ToString();
     }

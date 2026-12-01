@@ -15,7 +15,7 @@ internal static class SampleScopes
         model.Value("Badge", Namespace)
             .Field("Label", WireType.Text)
             .Field("Hint", WireType.Message)
-            .Field("Color", WireType.Enum("Color", SampleModel.Namespace + ".Domain"));
+            .Field("Color", WireType.Enum("Color", "Wdc.Generators.Tests.Sample.Domain"));
 
         model.Scope("BoardScope", vid: "0a0b0c0d0e01", Namespace)
             .Field("Title", WireType.Text)
@@ -27,7 +27,7 @@ internal static class SampleScopes
             .Field("Done", WireType.Boolean)
             .Field("Since", WireType.Date.Optional)
             .Field("Updated", WireType.Instant.Optional)
-            .Field("Color", WireType.Enum("Color", SampleModel.Namespace + ".Domain"))
+            .Field("Color", WireType.Enum("Color", "Wdc.Generators.Tests.Sample.Domain"))
             .Field("Notice", WireType.Message)
             .Field("Tags", WireType.ListOf(WireType.Text))
             .Field("Notes", WireType.ListOf(WireType.Message))

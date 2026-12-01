@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/csharp-target.schema.json",
+  "format": 1,
+  "source": "Metadata",
+  "domain": { "directory": "../Sample/Domain", "namespace": "Wdc.Generators.Tests.Sample.Domain" },
+  "persistence": { "directory": "../Sample/Persistence", "namespace": "Wdc.Generators.Tests.Sample.Persistence" },
+  "enums": { "Color": "Wdc.Generators.Tests.Sample.Domain" }
+}

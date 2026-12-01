@@ -47,9 +47,9 @@ The first version, not yet published.
 - **`Wdc.Persistence`, `.PostgreSql`, `.SqlServer`:** SQL repositories built from mappings, one statement per fetch,
   writes in cascade; PostgreSQL and SQL Server 2025. `FilterContext.AnyOf` and `TranslateAny` (a term over several
   columns).
-- **`Wdc.Generators`:** writes entities, criteria, contracts and SQL repositories from a description in code, as
-  plain C# files with a custom area in each type that is kept between generations. The `cube-blazor` template
-  describes its task this way (`generate.cs`). `ScopeModel` writes the wires of the scopes the same way.
+- **`Wdc.Generators`:** writes entities, criteria, contracts and SQL repositories from JSON metadata that does not
+  depend on C# (one file per entity, with a JSON Schema for the editor), as plain C# files with a custom area in each
+  type that is kept between generations. The `cube-blazor` template describes its task this way (`metadata/`). `ScopeModel` writes the wires of the scopes the same way.
 - **`Wdc.Rest`, `.Server`, `.Client`:** repositories and remote transactions over HTTP, with the wire of the Kotlin
   implementation. Security and cache headers on every answer, `Server-Timing`, a pluggable error map, 429 with
   `Retry-After` (`TooManyRequestsException`, also for ASP.NET's rate limiter), and metrics of the remote transactions.

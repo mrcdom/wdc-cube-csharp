@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "Product",
+  "module": "products",
+  "table": "product",
+  "alias": "pr",
+  "docs": {
+    "repository": "Products: their table, their criteria, and the image apart (it only comes when asked for).",
+    "mapping": "How a product is stored; every relation that reaches a product uses it (and its conditions)."
+  },
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "name", "type": "text" },
+    { "name": "price", "type": "decimal" },
+    { "name": "description", "type": "text", "doc": "HTML: a `<ul><li>` list, or plain text." },
+    { "name": "image", "type": "bytes", "defaultProjection": false, "doc": "PNG bytes. Only comes when asked for." }
+  ],
+  "filters": [
+    { "name": "productId", "match": "comparable", "on": "id" },
+    { "name": "name", "match": "text" },
+    { "name": "price", "match": "comparable" },
+    { "name": "description", "match": "text" }
+  ],
+  "orderings": [
+    { "name": "OLDEST_FIRST", "by": ["id"] },
+    { "name": "NEWEST_FIRST", "by": ["-id"] },
+    { "name": "NAME_A_TO_Z", "by": ["name"] },
+    { "name": "CHEAPEST_FIRST", "by": ["price"] },
+    { "name": "MOST_EXPENSIVE_FIRST", "by": ["-price"] }
+  ],
+  "csharp": { "usings": { "repository": ["Wdc.Domain"] } }
+}

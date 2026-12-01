@@ -1,7 +1,7 @@
 namespace Wdc.Generators;
 
 /// <summary>A field an ordering sorts by.</summary>
-public sealed record SortColumn
+internal sealed record SortColumn
 {
     private SortColumn(string field, bool descending)
     {

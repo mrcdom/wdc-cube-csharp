@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mrcdom/wdc-cube-csharp/main/src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "TaskItem",
+  "module": "domain",
+  "table": "task",
+  "alias": "tk",
+  "docs": {
+    "entity": "A task to do.",
+    "criteria": "Which tasks, in which order: `new TaskItemCriteria().Done.Eq(false)`.",
+    "contract": "Where the tasks are kept. The presenters only know this contract; the host gives them the one over the database.",
+    "repository": "The tasks in their table: how each field is stored, and how each criterion and ordering turn into SQL."
+  },
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "title", "type": "text" },
+    { "name": "done", "type": "boolean" }
+  ],
+  "filters": [
+    { "name": "taskId", "match": "comparable", "on": "id" },
+    { "name": "title", "match": "text" },
+    { "name": "done", "match": "equality" }
+  ],
+  "orderings": [
+    { "name": "OLDEST_FIRST", "by": ["id"] },
+    { "name": "TITLE_A_TO_Z", "by": ["title", "id"] }
+  ]
+}

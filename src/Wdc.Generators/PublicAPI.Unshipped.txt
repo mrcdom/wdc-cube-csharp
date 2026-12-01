@@ -1,64 +1,36 @@
 #nullable enable
-override Wdc.Generators.CodeLayout.Equals(object? obj) -> bool
-override Wdc.Generators.CodeLayout.GetHashCode() -> int
-override Wdc.Generators.CodeLayout.ToString() -> string!
 override Wdc.Generators.GeneratedFile.Equals(object? obj) -> bool
 override Wdc.Generators.GeneratedFile.GetHashCode() -> int
 override Wdc.Generators.GeneratedFile.ToString() -> string!
-override Wdc.Generators.SortColumn.Equals(object? obj) -> bool
-override Wdc.Generators.SortColumn.GetHashCode() -> int
-override Wdc.Generators.SortColumn.ToString() -> string!
-static Wdc.Generators.CodeLayout.operator !=(Wdc.Generators.CodeLayout? left, Wdc.Generators.CodeLayout? right) -> bool
-static Wdc.Generators.CodeLayout.operator ==(Wdc.Generators.CodeLayout? left, Wdc.Generators.CodeLayout? right) -> bool
-static Wdc.Generators.FieldType.Boolean.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Bytes.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Date.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Decimal.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Double.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Enum(string! name, string! namespace) -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Instant.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Int32.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Int64.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Text.get -> Wdc.Generators.FieldType!
-static Wdc.Generators.FieldType.Uuid.get -> Wdc.Generators.FieldType!
+override Wdc.Generators.WireLayout.Equals(object? obj) -> bool
+override Wdc.Generators.WireLayout.GetHashCode() -> int
+override Wdc.Generators.WireLayout.ToString() -> string!
+static Wdc.Generators.CodeGenerator.Render(string! metadataDirectory, System.Func<string!, string?>! read) -> System.Collections.Generic.IReadOnlyList<Wdc.Generators.GeneratedFile!>!
+static Wdc.Generators.CodeGenerator.Write(string! metadataDirectory) -> System.Collections.Generic.IReadOnlyList<string!>!
 static Wdc.Generators.GeneratedFile.operator !=(Wdc.Generators.GeneratedFile? left, Wdc.Generators.GeneratedFile? right) -> bool
 static Wdc.Generators.GeneratedFile.operator ==(Wdc.Generators.GeneratedFile? left, Wdc.Generators.GeneratedFile? right) -> bool
-static Wdc.Generators.SortColumn.Asc(string! field) -> Wdc.Generators.SortColumn!
-static Wdc.Generators.SortColumn.Desc(string! field) -> Wdc.Generators.SortColumn!
-static Wdc.Generators.SortColumn.operator !=(Wdc.Generators.SortColumn? left, Wdc.Generators.SortColumn? right) -> bool
-static Wdc.Generators.SortColumn.operator ==(Wdc.Generators.SortColumn? left, Wdc.Generators.SortColumn? right) -> bool
-Wdc.Generators.CodeLayout
-Wdc.Generators.CodeLayout.<Clone>$() -> Wdc.Generators.CodeLayout!
-Wdc.Generators.CodeLayout.CodeLayout(string! Source, string! DomainDirectory, string! DomainNamespace, string! PersistenceDirectory, string! PersistenceNamespace) -> void
-Wdc.Generators.CodeLayout.Deconstruct(out string! Source, out string! DomainDirectory, out string! DomainNamespace, out string! PersistenceDirectory, out string! PersistenceNamespace) -> void
-Wdc.Generators.CodeLayout.DomainDirectory.get -> string!
-Wdc.Generators.CodeLayout.DomainDirectory.init -> void
-Wdc.Generators.CodeLayout.DomainNamespace.get -> string!
-Wdc.Generators.CodeLayout.DomainNamespace.init -> void
-Wdc.Generators.CodeLayout.Equals(Wdc.Generators.CodeLayout? other) -> bool
-Wdc.Generators.CodeLayout.PersistenceDirectory.get -> string!
-Wdc.Generators.CodeLayout.PersistenceDirectory.init -> void
-Wdc.Generators.CodeLayout.PersistenceNamespace.get -> string!
-Wdc.Generators.CodeLayout.PersistenceNamespace.init -> void
-Wdc.Generators.CodeLayout.Source.get -> string!
-Wdc.Generators.CodeLayout.Source.init -> void
-Wdc.Generators.DomainModel
-Wdc.Generators.DomainModel.DomainModel() -> void
-Wdc.Generators.DomainModel.Entity(string! name, string! group, string! table, string! alias) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.DomainModel.Render(Wdc.Generators.CodeLayout! layout, System.Func<string!, string?>! read) -> System.Collections.Generic.IReadOnlyList<Wdc.Generators.GeneratedFile!>!
-Wdc.Generators.DomainModel.Write(Wdc.Generators.CodeLayout! layout) -> System.Collections.Generic.IReadOnlyList<string!>!
-Wdc.Generators.EntityDefinition
-Wdc.Generators.EntityDefinition.Collection(string! name, string! of, string! column, bool cascadeDelete = false, string? doc = null) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.CustomFilter(string! name, Wdc.Generators.Match match, Wdc.Generators.FieldType! type, string? doc = null) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.Field(string! name, Wdc.Generators.FieldType! type, string? column = null, bool inDefaultProjection = true, string? doc = null) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.Filter(string! name, Wdc.Generators.Match match, string? on = null, string? doc = null) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.Key(string! name, Wdc.Generators.FieldType! type, bool generated = false, string? column = null, string? doc = null) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.MappingSummary(string! text) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.Ordering(string! name, params Wdc.Generators.SortColumn![]! columns) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.Reference(string! name, string! to, string! column, string? doc = null) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.Summary(Wdc.Generators.GeneratedType type, string! text) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.EntityDefinition.Using(Wdc.Generators.GeneratedType type, string! namespace) -> Wdc.Generators.EntityDefinition!
-Wdc.Generators.FieldType
+static Wdc.Generators.Param.Boolean(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Decimal(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Double(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Int32(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Int64(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Secret(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.Param.Text(string! name) -> Wdc.Generators.Param!
+static Wdc.Generators.WireLayout.operator !=(Wdc.Generators.WireLayout? left, Wdc.Generators.WireLayout? right) -> bool
+static Wdc.Generators.WireLayout.operator ==(Wdc.Generators.WireLayout? left, Wdc.Generators.WireLayout? right) -> bool
+static Wdc.Generators.WireType.Boolean.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Date.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Decimal.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Double.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Enum(string! name, string! namespace) -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Instant.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Int32.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Int64.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.ListOf(Wdc.Generators.WireType! element) -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Message.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Text.get -> Wdc.Generators.WireType!
+static Wdc.Generators.WireType.Value(string! name) -> Wdc.Generators.WireType!
+Wdc.Generators.CodeGenerator
 Wdc.Generators.GeneratedFile
 Wdc.Generators.GeneratedFile.<Clone>$() -> Wdc.Generators.GeneratedFile!
 Wdc.Generators.GeneratedFile.Content.get -> string!
@@ -68,25 +40,10 @@ Wdc.Generators.GeneratedFile.Equals(Wdc.Generators.GeneratedFile? other) -> bool
 Wdc.Generators.GeneratedFile.GeneratedFile(string! Path, string! Content) -> void
 Wdc.Generators.GeneratedFile.Path.get -> string!
 Wdc.Generators.GeneratedFile.Path.init -> void
-Wdc.Generators.GeneratedType
-Wdc.Generators.GeneratedType.Contract = 3 -> Wdc.Generators.GeneratedType
-Wdc.Generators.GeneratedType.Criteria = 1 -> Wdc.Generators.GeneratedType
-Wdc.Generators.GeneratedType.Entity = 0 -> Wdc.Generators.GeneratedType
-Wdc.Generators.GeneratedType.OrderBy = 2 -> Wdc.Generators.GeneratedType
-Wdc.Generators.GeneratedType.Repository = 4 -> Wdc.Generators.GeneratedType
-Wdc.Generators.Match
-Wdc.Generators.Match.Comparable = 1 -> Wdc.Generators.Match
-Wdc.Generators.Match.Equality = 0 -> Wdc.Generators.Match
-Wdc.Generators.Match.Text = 2 -> Wdc.Generators.Match
 Wdc.Generators.ModelException
 Wdc.Generators.ModelException.ModelException() -> void
 Wdc.Generators.ModelException.ModelException(string! message) -> void
 Wdc.Generators.ModelException.ModelException(string! message, System.Exception! innerException) -> void
-Wdc.Generators.SortColumn
-Wdc.Generators.SortColumn.<Clone>$() -> Wdc.Generators.SortColumn!
-Wdc.Generators.SortColumn.Descending.get -> bool
-Wdc.Generators.SortColumn.Equals(Wdc.Generators.SortColumn? other) -> bool
-Wdc.Generators.SortColumn.Field.get -> string!
 Wdc.Generators.Param
 Wdc.Generators.ScopeDefinition
 Wdc.Generators.ScopeDefinition.Action(string! name, int code, params Wdc.Generators.Param![]! parameters) -> Wdc.Generators.ScopeDefinition!
@@ -117,27 +74,3 @@ Wdc.Generators.WireLayout.Source.init -> void
 Wdc.Generators.WireLayout.WireLayout(string! Source, string! Directory, string! Namespace, string! Catalog) -> void
 Wdc.Generators.WireType
 Wdc.Generators.WireType.Optional.get -> Wdc.Generators.WireType!
-override Wdc.Generators.WireLayout.Equals(object? obj) -> bool
-override Wdc.Generators.WireLayout.GetHashCode() -> int
-override Wdc.Generators.WireLayout.ToString() -> string!
-static Wdc.Generators.Param.Boolean(string! name) -> Wdc.Generators.Param!
-static Wdc.Generators.Param.Decimal(string! name) -> Wdc.Generators.Param!
-static Wdc.Generators.Param.Double(string! name) -> Wdc.Generators.Param!
-static Wdc.Generators.Param.Int32(string! name) -> Wdc.Generators.Param!
-static Wdc.Generators.Param.Int64(string! name) -> Wdc.Generators.Param!
-static Wdc.Generators.Param.Secret(string! name) -> Wdc.Generators.Param!
-static Wdc.Generators.Param.Text(string! name) -> Wdc.Generators.Param!
-static Wdc.Generators.WireLayout.operator !=(Wdc.Generators.WireLayout? left, Wdc.Generators.WireLayout? right) -> bool
-static Wdc.Generators.WireLayout.operator ==(Wdc.Generators.WireLayout? left, Wdc.Generators.WireLayout? right) -> bool
-static Wdc.Generators.WireType.Boolean.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Date.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Decimal.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Double.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Enum(string! name, string! namespace) -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Instant.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Int32.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Int64.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.ListOf(Wdc.Generators.WireType! element) -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Message.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Text.get -> Wdc.Generators.WireType!
-static Wdc.Generators.WireType.Value(string! name) -> Wdc.Generators.WireType!

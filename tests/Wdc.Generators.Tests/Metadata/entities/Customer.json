@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "Customer",
+  "module": "sales",
+  "table": "customer",
+  "alias": "cu",
+  "key": { "name": "code", "type": "text" },
+  "fields": [
+    { "name": "name", "type": "text" },
+    { "name": "since", "type": "date" },
+    { "name": "active", "type": "boolean" },
+    { "name": "reference", "type": "uuid", "column": "external_reference" },
+    { "name": "score", "type": "double" },
+    { "name": "favourite", "type": "enum:Color" },
+    { "name": "photo", "type": "bytes", "defaultProjection": false }
+  ],
+  "filters": [
+    { "name": "customerCode", "match": "equality", "on": "code" },
+    { "name": "name", "match": "text" },
+    { "name": "since", "match": "comparable" },
+    { "name": "favourite", "match": "equality" }
+  ],
+  "orderings": [
+    { "name": "BY_NAME", "by": ["name", "code"] }
+  ]
+}

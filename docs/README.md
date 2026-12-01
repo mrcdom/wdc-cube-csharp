@@ -38,7 +38,7 @@ How to do a given task, step by step.
 | [MAUI](guides/maui.md) | Drawing a Cube application on Android and iOS with .NET MAUI and MauiReactor. |
 | [Remote views](guides/remote-views.md) | The presenters on the server and only the screens in the browser, over the bridge protocol. |
 | [SQL repositories](guides/sql-repositories.md) | Writing a repository for a new entity, on PostgreSQL or SQL Server. |
-| [Code generation](guides/code-generation.md) | Writing entities, criteria and repositories from a description in code. |
+| [Code generation](guides/code-generation.md) | Writing entities, criteria and repositories from JSON metadata. |
 | [REST](guides/rest.md) | Serving repositories and transactions over HTTP, and calling them. |
 | [Roles and rules](guides/roles-and-rules.md) | Writing the data policy of an entity (rows, fields, writes per role) and keeping the business rules apart. |
 | [Sealed addresses](guides/sealed-addresses.md) | Encrypting the addresses, with a key per user. |
@@ -47,6 +47,8 @@ How to do a given task, step by step.
 
 ## Reference
 
+- [Metadata format](reference/metadata-format.md): the JSON files that describe the entities, for the generator of
+  any language.
 - [Wire protocol](reference/wire-protocol.md): routes, JSON of entities, projections and criteria, errors, remote
   transactions and the sealed-address envelope; enough to write a compatible client or server.
 - [Decisions](decisions/README.md): the structural decisions of the framework, with their context and alternatives.

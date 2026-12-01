@@ -1,4 +1,4 @@
-// Generated from WdcStore.Generators/StoreModel.cs: change the description there.
+// Generated from WdcStore.Generators/Metadata/entities/PurchaseItem.json: change the description there.
 // In this file, only the custom area is kept.
 using Wdc.Domain;
 using WdcStore.Domain.Products;

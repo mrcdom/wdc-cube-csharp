@@ -5,18 +5,23 @@ using Wdc.Generators.Tests.Sample.Persistence;
 
 namespace Wdc.Generators.Tests;
 
-/// <summary>The sample's files: in step with its description, and working as compiled.</summary>
+/// <summary>
+/// The sample's files: in step with its description (Metadata/ for the entities, SampleScopes for the wires), and
+/// working as compiled. The sample uses what the store does not: every field type, a key that is text and given by the
+/// application, an enum, and an ordering by a reference.
+/// </summary>
 public sealed class SampleTests
 {
     private static string Folder([CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here)!, "Sample");
 
+    private static string Metadata([CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here)!, "Metadata");
+
     [Fact]
     public void TheFiles_AreInStepWithTheDescription()
     {
-        var layout = SampleModel.Layout(Folder());
         if (Environment.GetEnvironmentVariable("WDC_REGENERATE") == "1")
         {
-            SampleModel.Describe().Write(layout);
+            CodeGenerator.Write(Metadata());
         }
 
         var wires = SampleScopes.Layout(Folder());
@@ -25,7 +30,7 @@ public sealed class SampleTests
             SampleScopes.Describe().Write(wires);
         }
 
-        var files = SampleModel.Describe().Render(layout, File.ReadAllText)
+        var files = CodeGenerator.Render(Metadata(), File.ReadAllText)
             .Concat(SampleScopes.Describe().Render(wires, File.ReadAllText));
         foreach (var file in files)
         {

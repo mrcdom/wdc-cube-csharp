@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/mrcdom/wdc-cube-csharp/main/src/Wdc.Generators/Schema/entity.schema.json",
+  "title": "Cube entity metadata, format 1",
+  "description": "One entity of a Cube application: its table, fields, relations, filters and orderings. The file is entities/<Entity>.json in the metadata folder. Nothing in it depends on a programming language, apart from the optional block of each language.",
+  "type": "object",
+  "required": ["format", "entity", "module", "table", "alias", "key", "orderings"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": 1, "description": "The version of this format." },
+    "entity": { "$ref": "#/$defs/typeName", "description": "The entity's name, which is also the file's name." },
+    "module": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]*(/[a-z][A-Za-z0-9]*)*$",
+      "description": "Where the entity belongs, in camel case, levels separated by '/' (\"purchases\", \"home/products\"). Each language turns it into a namespace or package."
+    },
+    "table": { "$ref": "#/$defs/text", "description": "The table the entity is stored in." },
+    "alias": { "$ref": "#/$defs/text", "description": "How the table is aliased in queries." },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The documentation of each generated type.",
+      "properties": {
+        "entity": { "$ref": "#/$defs/doc" },
+        "criteria": { "$ref": "#/$defs/doc" },
+        "orderBy": { "$ref": "#/$defs/doc" },
+        "contract": { "$ref": "#/$defs/doc" },
+        "repository": { "$ref": "#/$defs/doc" },
+        "mapping": { "$ref": "#/$defs/doc", "description": "The repository's mapping of the entity to its table." }
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": ["name", "type"],
+      "additionalProperties": false,
+      "description": "The primary key.",
+      "properties": {
+        "name": { "$ref": "#/$defs/memberName" },
+        "type": { "$ref": "#/$defs/valueType" },
+        "generated": { "type": "boolean", "default": false, "description": "Whether the database assigns it." },
+        "column": { "$ref": "#/$defs/column" },
+        "doc": { "$ref": "#/$defs/doc" }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "description": "The values stored in columns of the table, in order, after the key.",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/$defs/memberName" },
+          "type": { "$ref": "#/$defs/valueType" },
+          "column": { "$ref": "#/$defs/column" },
+          "defaultProjection": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether a fetch without a projection brings it (false for a large or secret value)."
+          },
+          "doc": { "$ref": "#/$defs/doc" }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "description": "Other entities this one points at, whose key is in a column of this table (N:1, 1:1), after the fields.",
+      "items": {
+        "type": "object",
+        "required": ["name", "to", "column"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/$defs/memberName" },
+          "to": { "$ref": "#/$defs/typeName", "description": "The entity pointed at." },
+          "column": { "$ref": "#/$defs/text", "description": "The column of this table that holds its key." },
+          "doc": { "$ref": "#/$defs/doc" }
+        }
+      }
+    },
+    "collections": {
+      "type": "array",
+      "description": "Lists of other entities whose column holds the key of this one (1:N), after the references.",
+      "items": {
+        "type": "object",
+        "required": ["name", "of", "column"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/$defs/memberName" },
+          "of": { "$ref": "#/$defs/typeName", "description": "The entity of the items." },
+          "column": { "$ref": "#/$defs/text", "description": "The column of the items' table that holds this entity's key." },
+          "cascadeDelete": { "type": "boolean", "default": false, "description": "Whether the items are deleted with this entity." },
+          "doc": { "$ref": "#/$defs/doc" }
+        }
+      }
+    },
+    "filters": {
+      "type": "array",
+      "description": "The criteria the repository accepts, in order.",
+      "items": {
+        "type": "object",
+        "required": ["name", "match"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/$defs/memberName", "description": "The criterion's name, as it travels." },
+          "match": {
+            "enum": ["equality", "comparable", "text"],
+            "description": "equality: equal, different, in a list, null; comparable: also greater and less than; text: also like, starting with, containing."
+          },
+          "on": { "$ref": "#/$defs/memberName", "description": "The field, key or reference it filters; the field of its own name when absent." },
+          "custom": {
+            "type": "boolean",
+            "default": false,
+            "description": "A filter over no column: its condition is written by hand, in the repository's custom area. It needs a type, and has no 'on'."
+          },
+          "type": { "$ref": "#/$defs/valueType", "description": "The value of a custom filter." },
+          "doc": { "$ref": "#/$defs/doc" }
+        },
+        "if": { "properties": { "custom": { "const": true } }, "required": ["custom"] },
+        "then": { "required": ["type"], "not": { "required": ["on"] } },
+        "else": { "not": { "required": ["type"] } }
+      }
+    },
+    "orderings": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The named orderings; the first one is the default.",
+      "items": {
+        "type": "object",
+        "required": ["name", "by"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(_[A-Z][A-Z0-9]*)*$",
+            "description": "As it travels: MOST_RECENT_FIRST."
+          },
+          "by": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The fields to sort by, in order; a '-' before a field sorts it from the largest down.",
+            "items": { "type": "string", "pattern": "^-?[a-z][A-Za-z0-9]*$" }
+          }
+        }
+      }
+    },
+    "csharp": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What only the C# generator needs.",
+      "properties": {
+        "usings": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The namespaces the custom area of each generated type needs.",
+          "properties": {
+            "entity": { "$ref": "#/$defs/names" },
+            "criteria": { "$ref": "#/$defs/names" },
+            "orderBy": { "$ref": "#/$defs/names" },
+            "contract": { "$ref": "#/$defs/names" },
+            "repository": { "$ref": "#/$defs/names" }
+          }
+        }
+      }
+    },
+    "java": { "type": "object", "description": "What only the Java generator needs." },
+    "kotlin": { "type": "object", "description": "What only the Kotlin generator needs." },
+    "php": { "type": "object", "description": "What only the PHP generator needs." },
+    "rust": { "type": "object", "description": "What only the Rust generator needs." },
+    "typescript": { "type": "object", "description": "What only the TypeScript generator needs." }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "names": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "typeName": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$", "description": "In Pascal case: PurchaseItem." },
+    "memberName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$", "description": "In camel case, as it travels: buyDate." },
+    "column": { "$ref": "#/$defs/text", "description": "The column; the name in snake case when absent (buyDate: buy_date)." },
+    "valueType": {
+      "type": "string",
+      "pattern": "^(int32|int64|double|decimal|text|boolean|instant|date|uuid|bytes|enum:[A-Z][A-Za-z0-9]*)$",
+      "description": "int32, int64, double, decimal, text, boolean, instant (a moment, with its offset), date (a calendar day), uuid, bytes, or enum:Name (an enum written by hand, stored by name)."
+    },
+    "doc": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Plain text with `code` and [TypeName] links, which each language renders in its own documentation."
+    }
+  }
+}

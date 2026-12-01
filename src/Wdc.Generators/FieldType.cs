@@ -1,7 +1,7 @@
 namespace Wdc.Generators;
 
 /// <summary>The type of a field: what the property is declared as and the value kind that reads and writes it.</summary>
-public sealed class FieldType
+internal sealed class FieldType
 {
     private FieldType(string typeName, string valueKind, string? @namespace = null)
     {

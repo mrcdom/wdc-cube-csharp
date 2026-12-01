@@ -1,7 +1,7 @@
 namespace Wdc.Generators;
 
 /// <summary>What a filter can ask of a value.</summary>
-public enum Match
+internal enum Match
 {
     /// <summary>Equal, different, in a list, null.</summary>
     Equality,

@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    A library a small program uses to describe entities and write their code: plain C# files that live in the
-    application's repository. Nothing of it is needed at run time.
+    A library a small program uses to write the code of the entities a metadata folder describes: plain C# files that
+    live in the application's repository. Nothing of it is needed at run time.
   -->
   <PropertyGroup>
-    <Description>Writes the entities, criteria and SQL repositories of a Cube application from a description in code.</Description>
+    <Description>Writes the entities, criteria and SQL repositories of a Cube application from JSON metadata.</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Wdc.Generators.Tests" />

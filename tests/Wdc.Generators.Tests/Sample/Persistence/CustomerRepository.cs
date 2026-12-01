@@ -1,4 +1,4 @@
-// Generated from SampleModel.cs: change the description there.
+// Generated from Metadata/entities/Customer.json: change the description there.
 // In this file, only the custom area is kept.
 using Wdc.Generators.Tests.Sample.Domain.Sales;
 using Wdc.Persistence;

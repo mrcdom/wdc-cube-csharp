@@ -1,150 +1,100 @@
 namespace Wdc.Generators;
 
 /// <summary>
-/// The entities of an application, described in code, and the writer of their files. For each one: the entity, its
-/// criteria and orderings, the repository's contract and the SQL repository.
+/// The entities of an application, read from their metadata files, and what holds between them: every reference and
+/// collection points at a described entity, and every filter and ordering at a field. Problems are reported in the
+/// terms of the metadata (its file, its camel-case names).
 /// </summary>
-/// <remarks>
-/// The files are ordinary C#, meant to be read and kept in the repository. Each type has an area between
-/// <c>// &lt;custom-code&gt;</c> and <c>// &lt;/custom-code&gt;</c> for code written by hand, kept when the file is
-/// generated again.
-/// </remarks>
-public sealed class DomainModel
+internal sealed class DomainModel(IReadOnlyList<EntityDefinition> entities)
 {
-    private readonly List<EntityDefinition> _entities = [];
+    public IReadOnlyList<EntityDefinition> Entities { get; } = entities;
 
-    /// <summary>
-    /// Adds an entity of the domain folder <paramref name="group"/>, stored in <paramref name="table"/>, whose rows are
-    /// aliased with <paramref name="alias"/> in queries.
-    /// </summary>
-    public EntityDefinition Entity(string name, string group, string table, string alias)
+    public EntityDefinition Find(string name) =>
+        Entities.FirstOrDefault(e => e.Name == name) ?? throw new ModelException($"No entity named {name} is described.");
+
+    /// <summary>Refuses a description the generated code could not compile or run with.</summary>
+    public void Validate()
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(group);
-        ArgumentException.ThrowIfNullOrWhiteSpace(table);
-        ArgumentException.ThrowIfNullOrWhiteSpace(alias);
-        if (_entities.Any(e => e.Name == name))
+        var repeated = Entities.GroupBy(e => e.Name, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
+        if (repeated is not null)
         {
-            throw new ModelException($"{name} is described twice.");
+            throw new ModelException($"{repeated.Key} is described twice.");
         }
 
-        var entity = new EntityDefinition(name, group, table, alias);
-        _entities.Add(entity);
-        return entity;
-    }
-
-    /// <summary>
-    /// The files as they should be. <paramref name="read"/> returns the current content of a path, or
-    /// <see langword="null"/>: its custom area is kept. Nothing is written.
-    /// </summary>
-    public IReadOnlyList<GeneratedFile> Render(CodeLayout layout, Func<string, string?> read)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(read);
-        Validate();
-
-        var writer = new TypeWriter(this, layout, CodeFiles.Header(layout.Source));
-        var files = new List<GeneratedFile>();
-        foreach (var entity in _entities)
+        foreach (var entity in Entities)
         {
-            var domain = Path.Combine(layout.DomainDirectory, entity.Group);
-            Add(Path.Combine(domain, $"{entity.Name}.cs"), kept => writer.Entity(entity, kept));
-            Add(Path.Combine(domain, $"{entity.Name}Criteria.cs"), kept => writer.Criteria(entity, kept));
-            var orderBy = Path.Combine(domain, $"{entity.Name}OrderBy.cs");
-            files.Add(new GeneratedFile(orderBy, writer.OrderBy(entity))); // an enum: nothing to add by hand
-            Add(Path.Combine(domain, $"I{entity.Name}Repository.cs"), kept => writer.Contract(entity, kept));
-            Add(Path.Combine(layout.PersistenceDirectory, $"{entity.Name}Repository.cs"), kept => writer.Repository(entity, kept));
-        }
-
-        return files;
-
-        void Add(string path, Func<IReadOnlyList<string>, string> render) =>
-            files.Add(new GeneratedFile(path, render(CodeFiles.Kept(path, read))));
-    }
-
-    /// <summary>Renders over the files on disk and writes those that changed, whose paths it returns.</summary>
-    public IReadOnlyList<string> Write(CodeLayout layout)
-    {
-        // Everything is rendered before anything is written: a problem leaves the files as they were.
-        return CodeFiles.Write(Render(layout, path => File.Exists(path) ? File.ReadAllText(path) : null));
-    }
-
-    internal EntityDefinition Find(string name) =>
-        _entities.FirstOrDefault(e => e.Name == name) ?? throw new ModelException($"No entity named {name} is described.");
-
-    private void Validate()
-    {
-        foreach (var entity in _entities)
-        {
-            if (entity.KeyField is null)
-            {
-                throw new ModelException($"{entity.Name} has no key.");
-            }
-
-            if (entity.Orderings.Count == 0)
-            {
-                throw new ModelException($"{entity.Name} has no ordering: declare at least the default one.");
-            }
-
-            Unique(entity, "field", entity.Members.Select(m => m.Name));
-            Unique(entity, "filter", entity.Filters.Select(f => f.Name));
-            Unique(entity, "ordering", entity.Orderings.Select(o => o.Name));
-
-            foreach (var member in entity.Members)
-            {
-                if (member is ReferenceMember reference && Find(reference.Target).KeyField is null)
-                {
-                    throw new ModelException($"{reference.Target}, referenced by {entity.Name}, has no key.");
-                }
-
-                if (member is CollectionMember collection)
-                {
-                    Find(collection.Target);
-                }
-            }
-
-            foreach (var filter in entity.Filters)
-            {
-                var type = filter.CustomType ?? TypeOf(entity, filter.On!);
-                if (filter.Match == Match.Text && type != FieldType.Text)
-                {
-                    throw new ModelException($"The filter {filter.Name} of {entity.Name} matches text, but its value is not text.");
-                }
-            }
-
-            foreach (var column in entity.Orderings.SelectMany(o => o.Columns))
-            {
-                ColumnOf(entity, column.Field);
-            }
+            Validate(entity);
         }
     }
 
     /// <summary>The column of a field, a key or a reference.</summary>
-    internal static string ColumnOf(EntityDefinition entity, string field) => entity.Members.FirstOrDefault(m => m.Name == field) switch
+    public static string ColumnOf(EntityDefinition entity, string field) => entity.Members.FirstOrDefault(m => m.Name == field) switch
     {
         ScalarMember scalar => scalar.Column,
         ReferenceMember reference => reference.Column,
-        CollectionMember => throw new ModelException($"{field} of {entity.Name} is a collection: it has no column."),
-        _ => throw new ModelException($"{entity.Name} has no field named {field}."),
+        CollectionMember => throw Problem(entity, $"{Naming.Camel(field)} is a collection: it has no column."),
+        _ => throw Problem(entity, $"there is no field named {Naming.Camel(field)}."),
     };
 
     /// <summary>The value a filter over a field compares: for a reference, the target's key.</summary>
-    internal FieldType TypeOf(EntityDefinition entity, string field)
+    public FieldType TypeOf(EntityDefinition entity, string field)
     {
         ColumnOf(entity, field);
         return entity.Members.First(m => m.Name == field) switch
         {
             ScalarMember scalar => scalar.Type,
             ReferenceMember reference => Find(reference.Target).KeyField!.Type,
-            _ => throw new ModelException($"{field} of {entity.Name} has no value to filter."),
+            _ => throw Problem(entity, $"{Naming.Camel(field)} has no value to filter."),
         };
+    }
+
+    private void Validate(EntityDefinition entity)
+    {
+        if (entity.Orderings.Count == 0)
+        {
+            throw Problem(entity, "there is no ordering: declare at least the default one, first.");
+        }
+
+        Unique(entity, "field", entity.Members.Select(m => Naming.Camel(m.Name)));
+        Unique(entity, "filter", entity.Filters.Select(f => Naming.Camel(f.Name)));
+        Unique(entity, "ordering", entity.Orderings.Select(o => Naming.Wire(o.Name)));
+
+        foreach (var member in entity.Members)
+        {
+            var target = member switch
+            {
+                ReferenceMember reference => reference.Target,
+                CollectionMember collection => collection.Target,
+                _ => null,
+            };
+            if (target is not null && Entities.All(e => e.Name != target))
+            {
+                throw Problem(entity, $"{Naming.Camel(member.Name)} points at {target}, and no entity named {target} is described.");
+            }
+        }
+
+        foreach (var filter in entity.Filters)
+        {
+            var type = filter.CustomType ?? TypeOf(entity, filter.On!);
+            if (filter.Match == Match.Text && type != FieldType.Text)
+            {
+                throw Problem(entity, $"the filter {Naming.Camel(filter.Name)} matches text, but its value is not text.");
+            }
+        }
+
+        foreach (var column in entity.Orderings.SelectMany(o => o.Columns))
+        {
+            ColumnOf(entity, column.Field);
+        }
     }
 
     private static void Unique(EntityDefinition entity, string kind, IEnumerable<string> names)
     {
         if (names.GroupBy(n => n, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } repeated)
         {
-            throw new ModelException($"{entity.Name} has two {kind}s named {repeated.Key}.");
+            throw Problem(entity, $"there are two {kind}s named {repeated.Key}.");
         }
     }
+
+    private static ModelException Problem(EntityDefinition entity, string problem) => new($"{entity.Source}: {problem}");
 }
