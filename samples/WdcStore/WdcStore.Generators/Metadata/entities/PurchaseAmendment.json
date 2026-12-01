@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "PurchaseAmendment",
+  "module": "purchases",
+  "table": "purchase_amendment",
+  "alias": "pa",
+  "docs": {
+    "entity": "An errata of a purchase already made: who corrected it, when, why, and what each item went from and to. Inserting it is what applies the correction to the purchase's items; once inserted it does not change.",
+    "repository": "The errata of the purchases: inserted with their lines, deleted with their purchase."
+  },
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "date", "type": "instant", "column": "amend_date",
+      "doc": "When the correction was made (set by whoever applies it, not by the request)." },
+    { "name": "reason", "type": "text", "doc": "Why: required." }
+  ],
+  "references": [
+    { "name": "purchase", "to": "Purchase", "column": "purchase_id" },
+    { "name": "author", "to": "User", "column": "author_id",
+      "doc": "Who corrected it (set by whoever applies it: the actor)." }
+  ],
+  "collections": [
+    { "name": "lines", "of": "PurchaseAmendmentLine", "column": "amendment_id", "cascadeDelete": true }
+  ],
+  "filters": [
+    { "name": "purchaseAmendmentId", "match": "comparable", "on": "id" },
+    { "name": "purchaseId", "match": "equality", "on": "purchase" },
+    { "name": "authorId", "match": "equality", "on": "author" },
+    { "name": "userId", "match": "equality", "custom": true, "type": "int64",
+      "doc": "Errata of the purchases of this user (virtual: through the purchase)." },
+    { "name": "date", "match": "comparable" }
+  ],
+  "orderings": [
+    { "name": "OLDEST_FIRST", "by": ["id"] },
+    { "name": "NEWEST_FIRST", "by": ["-id"] }
+  ]
+}

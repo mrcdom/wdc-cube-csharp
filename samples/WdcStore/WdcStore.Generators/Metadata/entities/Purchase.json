@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "Purchase",
+  "module": "purchases",
+  "table": "purchase",
+  "alias": "pu",
+  "docs": {
+    "contract": "Purchases. An insert writes the purchase and its items together.",
+    "repository": "A purchase is written with its items in one transaction, by the framework's cascade: its items belong to it — they are inserted with it, synchronised on update when the projection marks them, and deleted with it.",
+    "mapping": "How a purchase is stored. Its relations point at the other repositories' mappings, so a criteria carried by the projection of `items` is translated by [PurchaseItemRepository]'s own conditions."
+  },
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "buyDate", "type": "instant" }
+  ],
+  "references": [
+    { "name": "user", "to": "User", "column": "user_id" }
+  ],
+  "collections": [
+    { "name": "items", "of": "PurchaseItem", "column": "purchase_id", "cascadeDelete": true },
+    { "name": "amendments", "of": "PurchaseAmendment", "column": "purchase_id", "cascadeDelete": true,
+      "doc": "The errata of the purchase, written only by inserting them." }
+  ],
+  "filters": [
+    { "name": "purchaseId", "match": "comparable", "on": "id" },
+    { "name": "userId", "match": "equality", "on": "user" },
+    { "name": "buyDate", "match": "comparable" },
+    { "name": "productId", "match": "equality", "custom": true, "type": "int64",
+      "doc": "Purchases that contain the product (a field of the items, not of the purchase)." },
+    { "name": "customerName", "match": "text", "custom": true, "type": "text",
+      "doc": "Purchases of users whose name matches (a field of the user, not of the purchase)." }
+  ],
+  "orderings": [
+    { "name": "OLDEST_FIRST", "by": ["id"] },
+    { "name": "NEWEST_FIRST", "by": ["-id"] },
+    { "name": "MOST_RECENT_PURCHASE_FIRST", "by": ["-buyDate", "-id"] },
+    { "name": "EARLIEST_PURCHASE_FIRST", "by": ["buyDate"] }
+  ],
+  "csharp": { "usings": { "repository": ["Wdc.Domain"] } }
+}

@@ -1,4 +1,4 @@
-// Generated from generate.cs: change the description there.
+// Generated from metadata/entities/TaskItem.json: change the description there.
 // In this file, only the custom area is kept.
 using MyCubeApp.Domain;
 using Wdc.Persistence;

@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "User",
+  "module": "users",
+  "table": "user_account",
+  "alias": "us",
+  "docs": {
+    "repository": "Users: their table and their criteria. The password is a column, never a criterion.",
+    "mapping": "How a user is stored; every relation that reaches a user uses it (and its conditions)."
+  },
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "userName", "type": "text", "doc": "The login." },
+    { "name": "password", "type": "text", "defaultProjection": false,
+      "doc": "The password hash ([PasswordHash]). Never in the default projection." },
+    { "name": "name", "type": "text", "doc": "The display name." },
+    { "name": "roles", "type": "text", "doc": "Comma-separated [Role] names." }
+  ],
+  "filters": [
+    { "name": "userId", "match": "comparable", "on": "id" },
+    { "name": "userName", "match": "text", "doc": "The login. The password is deliberately not a criterion." },
+    { "name": "name", "match": "text" },
+    { "name": "roles", "match": "text" }
+  ],
+  "orderings": [
+    { "name": "OLDEST_FIRST", "by": ["id"] },
+    { "name": "NEWEST_FIRST", "by": ["-id"] },
+    { "name": "NAME_A_TO_Z", "by": ["name"] },
+    { "name": "LOGIN_A_TO_Z", "by": ["userName"] }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/mrcdom/wdc-cube-csharp/main/src/Wdc.Generators/Schema/csharp-target.schema.json",
+  "title": "Cube metadata, C# target, format 1",
+  "description": "Where the C# generator writes the code of a metadata folder: targets/csharp.json in that folder. Folders are relative to the metadata folder.",
+  "type": "object",
+  "required": ["format", "source", "domain", "persistence"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": 1 },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How the headers of the generated files name the metadata folder (each header adds the file's path inside it)."
+    },
+    "domain": {
+      "$ref": "#/$defs/place",
+      "description": "The entities, criteria, orderings and contracts: a folder and a namespace per module under these."
+    },
+    "persistence": { "$ref": "#/$defs/place", "description": "The SQL repositories." },
+    "enums": {
+      "type": "object",
+      "description": "The namespace of each enum a field uses (enum:Name), by the enum's name.",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "place": {
+      "type": "object",
+      "required": ["directory", "namespace"],
+      "additionalProperties": false,
+      "properties": {
+        "directory": { "type": "string", "minLength": 1 },
+        "namespace": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

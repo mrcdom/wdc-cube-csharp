@@ -1,7 +1,7 @@
 namespace Wdc.Generators;
 
 /// <summary>Each type written for an entity.</summary>
-public enum GeneratedType
+internal enum GeneratedType
 {
     /// <summary>The entity class and its model.</summary>
     Entity,

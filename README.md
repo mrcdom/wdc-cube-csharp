@@ -102,7 +102,7 @@ Tests drive the same scopes with no view at all. The full walkthrough, tests inc
 | `Wdc.Domain` | Entity models, criteria, projections, repository and transaction contracts, protected repositories (rules per role). |
 | `Wdc.Persistence` | SQL repositories built from mappings: one statement per fetch, writes in cascade. |
 | `Wdc.Persistence.PostgreSql`, `Wdc.Persistence.SqlServer` | The two dialects. |
-| `Wdc.Generators` | Writes entities, criteria and SQL repositories, and the wires of the scopes, from a description in code. |
+| `Wdc.Generators` | Writes entities, criteria and SQL repositories from JSON metadata, and the wires of the scopes from a description in code. |
 | `Wdc.Rest`, `Wdc.Rest.Server`, `Wdc.Rest.Client` | Repositories and transactions over HTTP: the same contracts, local or remote. |
 | `Wdc.Rest.Testing` | Testing a REST server in memory: the real pipeline, its client, raw requests. |
 | `Wdc.Cube.Templates` | `dotnet new cube-blazor`: a new application on Blazor Server and PostgreSQL, with its tests. |

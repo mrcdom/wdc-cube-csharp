@@ -1,50 +1,89 @@
 # Generating entities, criteria and repositories
 
 `Wdc.Generators` writes the code that [SQL repositories](sql-repositories.md) otherwise write by hand. You describe the
-entities in a small program; it writes ordinary C# files that live in your repository, made to be read. What runs is
-what you read: there are no attributes to interpret and nothing is generated during the build.
+entities in JSON metadata files; it writes ordinary C# files that live in your repository, made to be read. What runs
+is what you read: there are no attributes to interpret and nothing is generated during the build.
 
-## Describe the model
+The metadata does not depend on C#: the same files can drive the generator of another language. Its format is in
+the [metadata format reference](../reference/metadata-format.md).
+
+## Describe the entities
+
+A metadata folder holds one file per entity in `entities/`, and in `targets/csharp.json` where the C# files go:
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/mrcdom/wdc-cube-csharp/main/src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "PurchaseAmendment",
+  "module": "purchases",
+  "table": "purchase_amendment",
+  "alias": "pa",
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "date", "type": "instant", "column": "amend_date" },
+    { "name": "reason", "type": "text", "doc": "Why: required." }
+  ],
+  "references": [
+    { "name": "purchase", "to": "Purchase", "column": "purchase_id" },
+    { "name": "author", "to": "User", "column": "author_id" }
+  ],
+  "collections": [
+    { "name": "lines", "of": "PurchaseAmendmentLine", "column": "amendment_id", "cascadeDelete": true }
+  ],
+  "filters": [
+    { "name": "purchaseId", "match": "equality", "on": "purchase" },
+    { "name": "date", "match": "comparable" },
+    { "name": "userId", "match": "equality", "custom": true, "type": "int64" }
+  ],
+  "orderings": [
+    { "name": "OLDEST_FIRST", "by": ["id"] },
+    { "name": "NEWEST_FIRST", "by": ["-id"] }
+  ]
+}
+```
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/mrcdom/wdc-cube-csharp/main/src/Wdc.Generators/Schema/csharp-target.schema.json",
+  "format": 1,
+  "source": "metadata",
+  "domain": { "directory": "../Shop.Domain", "namespace": "Shop.Domain" },
+  "persistence": { "directory": "../Shop.Persistence", "namespace": "Shop.Persistence" }
+}
+```
+
+With `"$schema"`, the editor checks each file as you write it and completes its properties.
+
+## Generate
 
 Reference `Wdc.Generators` from the program that generates (a console project or a
 [script](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)), not from the application. Nothing of it is
 needed at run time.
 
 ```csharp
+#:package Wdc.Generators
+
 using Wdc.Generators;
 
-var model = new DomainModel();
-
-model.Entity("PurchaseAmendment", group: "Purchases", table: "purchase_amendment", alias: "pa")
-    .Key("Id", FieldType.Int64, generated: true)
-    .Field("Date", FieldType.Instant, column: "amend_date")
-    .Field("Reason", FieldType.Text, doc: "Why: required.")
-    .Reference("Purchase", to: "Purchase", column: "purchase_id")
-    .Reference("Author", to: "User", column: "author_id")
-    .Collection("Lines", of: "PurchaseAmendmentLine", column: "amendment_id", cascadeDelete: true)
-    .Filter("PurchaseId", Match.Equality, on: "Purchase")
-    .Filter("Date", Match.Comparable)
-    .CustomFilter("UserId", Match.Equality, FieldType.Int64)
-    .Ordering("OldestFirst", SortColumn.Asc("Id"))
-    .Ordering("NewestFirst", SortColumn.Desc("Id"));
-
-// Purchase, User and PurchaseAmendmentLine are described the same way.
-
-model.Write(new CodeLayout(
-    "Model.cs",                                   // named in the header of each file
-    "Shop.Domain", "Shop.Domain",                 // folder and namespace of the domain
-    "Shop.Persistence", "Shop.Persistence"));     // folder and namespace of the persistence
+foreach (var path in CodeGenerator.Write("metadata"))
+{
+    Console.WriteLine($"wrote {path}");
+}
 ```
 
 `Write` changes only the files that differ and returns their paths. `Render` returns the same content without writing:
 a test that compares it with the files on disk fails when someone forgets to generate.
 
 ```csharp
-foreach (var file in model.Render(layout, File.ReadAllText))
+foreach (var file in CodeGenerator.Render("metadata", File.ReadAllText))
 {
     Assert.Equal(file.Content, File.ReadAllText(file.Path).ReplaceLineEndings("\n"));
 }
 ```
+
+A mistake in the metadata throws `ModelException` before anything is written, naming the file and the property:
+`metadata/entities/PurchaseAmendment.json: there is no field named dates.`
 
 ## What is written
 
@@ -52,16 +91,17 @@ For each entity:
 
 | File | Where | What |
 |---|---|---|
-| `<Name>.cs` | domain, in the group's folder | The entity: its `Model` and properties. |
+| `<Name>.cs` | domain, in the module's folder | The entity: its `Model` and properties. |
 | `<Name>Criteria.cs` | domain | The criteria: one property per filter. |
 | `<Name>OrderBy.cs` | domain | The orderings, as an enum. |
 | `I<Name>Repository.cs` | domain | The repository's contract. |
 | `<Name>Repository.cs` | persistence | The SQL repository: `Mapping` (table, columns, relations, orderings) and the conditions of the criteria. |
 
 [The store sample](../../samples/WdcStore) is generated this way: read its
-[description](../../samples/WdcStore/WdcStore.Generators/StoreModel.cs) beside a
+[metadata](../../samples/WdcStore/WdcStore.Generators/Metadata) beside a
 [generated repository](../../samples/WdcStore/WdcStore.Persistence/PurchaseRepository.cs). A project made by
-`dotnet new cube-blazor` too, from a script with one entity (`generate.cs`, run with `dotnet run generate.cs`).
+`dotnet new cube-blazor` too, from its `metadata/` folder and a script (`generate.cs`, run with
+`dotnet run generate.cs`).
 
 ## Code written by hand
 
@@ -82,23 +122,13 @@ public sealed class PurchaseAmendment : IKeyedEntity
 There go computed properties, methods of a repository's contract and their implementation, overrides such as `Insert`,
 and the conditions of custom filters.
 
-- **Outside the area, changes are lost** at the next generation. Change the description instead.
+- **Outside the area, changes are lost** at the next generation. Change the metadata instead.
 - **The marks stay.** A file without exactly one pair of them, or a file that was not generated, is never written over:
   generating fails, and nothing is written.
-- **Imports** are written above the type, so a namespace your code needs is part of the description:
-  `.Using(GeneratedType.Repository, "Wdc.Domain")`.
-
-## The description
-
-- **`Key`, `Field`:** the property's name and type. The column is the name in snake case unless `column` says another.
-  A field left out of the default projection says `inDefaultProjection: false`. The types are those of `FieldType`, and
-  `FieldType.Enum(name, namespace)` for an enum you wrote.
-- **`Reference`, `Collection`:** the other entity, by name, and the column that holds the key: of this table in a
-  reference, of the other in a collection.
-- **`Filter`:** a criterion over the key, a value or a reference (`on`, the field of the same name when omitted).
-  `Match` says what it can ask. Only what is declared can be filtered.
-- **`CustomFilter`:** a criterion that is not a column. The repository calls `<Name>Condition(criteria, context)`, which
-  you write in its custom area; until you do, the project does not compile.
+- **Imports** are written above the type, so a namespace your code needs goes in the entity's C# block:
+  `"csharp": { "usings": { "repository": ["Wdc.Domain"] } }`.
+- **A custom filter** (`"custom": true`) is not a column. The repository calls `<Name>Condition(criteria, context)`,
+  which you write in its custom area; until you do, the project does not compile.
 
   ```csharp
   private static ISqlFragment? UserIdCondition(PurchaseAmendmentCriteria criteria, FilterContext context)
@@ -107,10 +137,7 @@ and the conditions of custom filters.
   }
   ```
 
-- **`Ordering`:** a name and the fields it sorts by. The first is the default.
-- **`Summary`, `MappingSummary`, `doc`:** the documentation comments of what is written.
-
-Removing an entity from the description leaves its files: delete them.
+Removing an entity's file leaves its generated files: delete them.
 
 ## The wires of the scopes
 
@@ -163,5 +190,6 @@ Assert.Empty(WireCheck.Events(app.Scope, ShopWires.Catalog));
 
 ## See also
 
+- [Metadata format](../reference/metadata-format.md): every property of the entity files and of the C# target.
 - [SQL repositories](sql-repositories.md): what the generated code does, and how conditions are built.
 - [Domain](../concepts/domain.md): models, projections, criteria.

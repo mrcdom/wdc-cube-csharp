@@ -1,0 +1,7 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mrcdom/wdc-cube-csharp/main/src/Wdc.Generators/Schema/csharp-target.schema.json",
+  "format": 1,
+  "source": "metadata",
+  "domain": { "directory": "../src/MyCubeApp.Presentation", "namespace": "MyCubeApp" },
+  "persistence": { "directory": "../src/MyCubeApp.Blazor/Data", "namespace": "MyCubeApp.Blazor.Data" }
+}

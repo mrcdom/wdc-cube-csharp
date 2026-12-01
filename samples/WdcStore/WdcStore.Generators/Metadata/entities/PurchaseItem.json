@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/entity.schema.json",
+  "format": 1,
+  "entity": "PurchaseItem",
+  "module": "purchases",
+  "table": "purchase_item",
+  "alias": "pi",
+  "docs": {
+    "repository": "The items of the purchases: their table and their criteria; written alone or with their purchase.",
+    "mapping": "How an item is stored; its relations point at the purchase's and the product's mappings, and a purchase's `items` are filtered here, by [Conditions]."
+  },
+  "key": { "name": "id", "type": "int64", "generated": true },
+  "fields": [
+    { "name": "amount", "type": "int32" },
+    { "name": "price", "type": "decimal", "doc": "The unit price when bought." }
+  ],
+  "references": [
+    { "name": "purchase", "to": "Purchase", "column": "purchase_id" },
+    { "name": "product", "to": "Product", "column": "product_id" }
+  ],
+  "filters": [
+    { "name": "purchaseItemId", "match": "comparable", "on": "id" },
+    { "name": "purchaseId", "match": "equality", "on": "purchase" },
+    { "name": "productId", "match": "equality", "on": "product" },
+    { "name": "userId", "match": "equality", "custom": true, "type": "int64",
+      "doc": "Items of the purchases of this user (virtual: through the purchase)." },
+    { "name": "amount", "match": "comparable" },
+    { "name": "price", "match": "comparable" }
+  ],
+  "orderings": [
+    { "name": "OLDEST_FIRST", "by": ["id"] },
+    { "name": "NEWEST_FIRST", "by": ["-id"] },
+    { "name": "MOST_EXPENSIVE_FIRST", "by": ["-price"] },
+    { "name": "LARGEST_QUANTITY_FIRST", "by": ["-amount"] }
+  ],
+  "csharp": { "usings": { "repository": ["Wdc.Domain"] } }
+}
