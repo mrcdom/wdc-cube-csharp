@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "RowScope",
+  "vid": "0a0b0c0d0e02",
+  "fields": [
+    { "name": "label", "type": "text" },
+    { "name": "amount", "type": "int64" }
+  ],
+  "actions": [
+    { "name": "onRemove", "code": 1 },
+    { "name": "onWeigh", "code": 2, "params": [ { "name": "p.weight", "type": "double" } ] }
+  ]
+}

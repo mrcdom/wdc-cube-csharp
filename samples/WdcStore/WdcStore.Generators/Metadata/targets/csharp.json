@@ -3,5 +3,7 @@
   "format": 1,
   "source": "WdcStore.Generators/Metadata",
   "domain": { "directory": "../../WdcStore.Domain", "namespace": "WdcStore.Domain" },
-  "persistence": { "directory": "../../WdcStore.Persistence", "namespace": "WdcStore.Persistence" }
+  "persistence": { "directory": "../../WdcStore.Persistence", "namespace": "WdcStore.Persistence" },
+  "scopes": { "namespace": "WdcStore.Scopes" },
+  "wires": { "directory": "../../WdcStore.Scopes/Wire", "namespace": "WdcStore.Scopes.Wire", "catalog": "StoreWires" }
 }

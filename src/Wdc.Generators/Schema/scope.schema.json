@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/mrcdom/wdc-cube-csharp/main/src/Wdc.Generators/Schema/scope.schema.json",
+  "title": "Cube scope metadata, format 1",
+  "description": "How one kind of scope travels between a remote host and its client: its fields and child views, in order, and the events its actions send. The file is scopes/<Scope>.json in the metadata folder; the scope itself is written by hand.",
+  "type": "object",
+  "required": ["format", "scope", "vid"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": 1, "description": "The version of this format." },
+    "scope": { "$ref": "#/$defs/typeName", "description": "The scope's name, which is also the file's name." },
+    "vid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{12}$",
+      "description": "The id of the client component that draws this kind of scope: 12 hex digits, lowercase."
+    },
+    "module": { "$ref": "#/$defs/module" },
+    "fields": {
+      "type": "array",
+      "description": "The fields and child views, in the order they travel. A field named id is refused: it would clash with the view's own id.",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/$defs/memberName" },
+          "type": {
+            "anyOf": [
+              { "$ref": "#/$defs/wireType" },
+              {
+                "type": "string",
+                "pattern": "^(view|view<[A-Z][A-Za-z0-9]*>|views<[A-Z][A-Za-z0-9]*>)$",
+                "description": "view: a child scope of any kind; view<Scope>: a child scope of that kind; views<Scope>: a list of them."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "description": "The actions the client fires, each as an event with a code and the values of its form.",
+      "items": {
+        "type": "object",
+        "required": ["name", "code"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/$defs/memberName", "description": "The action, in camel case: onOpenProduct." },
+          "code": { "type": "integer", "description": "The event's code, the same the presenter binds; one per action of the scope." },
+          "params": {
+            "type": "array",
+            "description": "The values of the form, in the order of the action's arguments.",
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "description": "The value's name in the form: p.quantity." },
+                "type": {
+                  "enum": ["int32", "int64", "double", "decimal", "boolean", "text", "secret"],
+                  "description": "secret: text ciphered with the session's key on its way (a password)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "csharp": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What only the C# generator needs.",
+      "properties": {
+        "usings": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The namespaces the custom area of the wire needs." }
+      }
+    },
+    "java": { "type": "object" },
+    "kotlin": { "type": "object" },
+    "php": { "type": "object" },
+    "rust": { "type": "object" },
+    "typescript": { "type": "object" }
+  },
+  "$defs": {
+    "typeName": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$", "description": "In Pascal case: ProductsPanelScope." },
+    "memberName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$", "description": "In camel case, as it travels: cartCount." },
+    "module": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]*(/[a-z][A-Za-z0-9]*)*$",
+      "description": "Where the scope belongs, in camel case, levels separated by '/' (\"home/products\"); the scopes' own namespace when absent."
+    },
+    "wireType": {
+      "type": "string",
+      "pattern": "^((int32|int64|double|decimal|boolean|text|instant|date|enum:[A-Z][A-Za-z0-9]*)\\??|message|[A-Z][A-Za-z0-9]*|list<(text|message|[A-Z][A-Za-z0-9]*)>)$",
+      "description": "int32, int64, double, decimal, boolean, text, instant, date, enum:Name (each with '?' when it may not come: otherwise it reads as its default), message, the name of a value (ProductCard), or list<text>, list<message>, list<Value>."
+    }
+  }
+}

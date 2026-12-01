@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/value.schema.json",
+  "format": 1,
+  "value": "PurchaseCard",
+  "module": "home/purchases",
+  "fields": [
+    { "name": "id", "type": "int64" },
+    { "name": "dateLabel", "type": "message" },
+    { "name": "itemsLabel", "type": "text" },
+    { "name": "totalLabel", "type": "text" }
+  ]
+}

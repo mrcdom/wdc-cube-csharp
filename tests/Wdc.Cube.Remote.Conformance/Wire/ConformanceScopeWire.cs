@@ -1,4 +1,4 @@
-// Generated from ConformanceScopes.cs: change the description there.
+// Generated from Metadata/scopes/ConformanceScope.json: change the description there.
 // In this file, only the custom area is kept.
 namespace Wdc.Cube.Remote.Conformance.Wire;
 

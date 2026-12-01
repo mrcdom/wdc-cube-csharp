@@ -4,7 +4,7 @@ namespace Wdc.Generators;
 /// A value of the form an event sends: an argument of the scope's action, by the name the presenter reads it with
 /// (<c>FormParam.Int32("p.quantity")</c>).
 /// </summary>
-public sealed class Param
+internal sealed class Param
 {
     private Param(string name, string kind, string typeName)
     {

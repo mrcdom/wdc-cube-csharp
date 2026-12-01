@@ -4,5 +4,7 @@
   "source": "Metadata",
   "domain": { "directory": "../Sample/Domain", "namespace": "Wdc.Generators.Tests.Sample.Domain" },
   "persistence": { "directory": "../Sample/Persistence", "namespace": "Wdc.Generators.Tests.Sample.Persistence" },
+  "scopes": { "namespace": "Wdc.Generators.Tests.Sample.Screens" },
+  "wires": { "directory": "../Sample/Wire", "namespace": "Wdc.Generators.Tests.Sample.Wire", "catalog": "SampleWires" },
   "enums": { "Color": "Wdc.Generators.Tests.Sample.Domain" }
 }

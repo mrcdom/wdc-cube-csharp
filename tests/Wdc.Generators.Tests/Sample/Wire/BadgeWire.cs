@@ -1,4 +1,4 @@
-// Generated from SampleScopes.cs: change the description there.
+// Generated from Metadata/values/Badge.json: change the description there.
 // In this file, only the custom area is kept.
 using Wdc.Cube.Remote;
 using Wdc.Generators.Tests.Sample.Domain;

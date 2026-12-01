@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "AmendLineScope",
+  "vid": "9a6e1c4b2d03",
+  "module": "home/admin/amend",
+  "fields": [
+    { "name": "itemId", "type": "int64" },
+    { "name": "name", "type": "text" },
+    { "name": "priceLabel", "type": "text" },
+    { "name": "quantity", "type": "int32" },
+    { "name": "newQuantity", "type": "int32" }
+  ],
+  "actions": [
+    { "name": "onChangeNewQuantity", "code": 1, "params": [ { "name": "p.quantity", "type": "int32" } ] }
+  ]
+}

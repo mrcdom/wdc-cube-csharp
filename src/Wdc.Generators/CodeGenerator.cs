@@ -1,8 +1,10 @@
 namespace Wdc.Generators;
 
 /// <summary>
-/// Writes the C# code an application describes in a metadata folder: for each file of <c>entities/</c>, the entity,
-/// its criteria, its orderings, its repository's contract and its SQL repository, where <c>targets/csharp.json</c> says.
+/// Writes the C# code an application describes in a metadata folder, where <c>targets/csharp.json</c> says: for each
+/// file of <c>entities/</c>, the entity, its criteria, its orderings, its repository's contract and its SQL repository;
+/// for each file of <c>scopes/</c> and <c>values/</c>, the wire that carries it to a remote client, and a catalog of the
+/// scopes' wires.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -39,9 +41,29 @@ public static class CodeGenerator
     internal static IReadOnlyList<GeneratedFile> Render(MetadataFolder metadata, Func<string, string?> read)
     {
         var target = metadata.Target();
-        var reader = new EntityReader(target);
-        var model = new DomainModel([.. metadata.EntityFiles().Select(file => reader.Read(file.Key, file.Value))]);
-        model.Validate();
-        return new EntityFiles(model, target).Render(read);
+        var files = new List<GeneratedFile>();
+
+        var entityFiles = metadata.FilesOf(MetadataFolder.Entities);
+        if (entityFiles.Count > 0)
+        {
+            var reader = new EntityReader(target);
+            var entities = new DomainModel([.. entityFiles.Select(file => reader.Read(file.Key, file.Value))]);
+            entities.Validate();
+            files.AddRange(new EntityFiles(entities, target).Render(read));
+        }
+
+        var scopeFiles = metadata.FilesOf(MetadataFolder.Scopes);
+        var valueFiles = metadata.FilesOf(MetadataFolder.Values);
+        if (scopeFiles.Count + valueFiles.Count > 0)
+        {
+            var reader = new ScopeMetadataReader(target);
+            var scopes = new ScopeModel(
+                [.. scopeFiles.Select(file => reader.ReadScope(file.Key, file.Value))],
+                [.. valueFiles.Select(file => reader.ReadValue(file.Key, file.Value))]);
+            scopes.Validate();
+            files.AddRange(new WireFiles(scopes, target).Render(read));
+        }
+
+        return files;
     }
 }

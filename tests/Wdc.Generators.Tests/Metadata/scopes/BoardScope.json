@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "BoardScope",
+  "vid": "0a0b0c0d0e01",
+  "fields": [
+    { "name": "title", "type": "text" },
+    { "name": "nickname", "type": "text?" },
+    { "name": "count", "type": "int32" },
+    { "name": "total", "type": "int64" },
+    { "name": "ratio", "type": "double?" },
+    { "name": "price", "type": "decimal" },
+    { "name": "done", "type": "boolean" },
+    { "name": "since", "type": "date?" },
+    { "name": "updated", "type": "instant?" },
+    { "name": "color", "type": "enum:Color" },
+    { "name": "notice", "type": "message" },
+    { "name": "tags", "type": "list<text>" },
+    { "name": "notes", "type": "list<message>" },
+    { "name": "badge", "type": "Badge" },
+    { "name": "badges", "type": "list<Badge>" },
+    { "name": "body", "type": "view" },
+    { "name": "selected", "type": "view<RowScope>" },
+    { "name": "rows", "type": "views<RowScope>" }
+  ],
+  "actions": [
+    { "name": "onRefresh", "code": 1 },
+    { "name": "onRename", "code": 2, "params": [ { "name": "p.title", "type": "text" } ] },
+    { "name": "onSignIn", "code": 3, "params": [ { "name": "p.userName", "type": "text" }, { "name": "p.password", "type": "secret" } ] },
+    { "name": "onMove", "code": 4, "params": [ { "name": "p.rowId", "type": "int64" }, { "name": "p.position", "type": "int32" }, { "name": "p.after", "type": "boolean" } ] }
+  ]
+}

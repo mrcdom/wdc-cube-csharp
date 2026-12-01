@@ -49,7 +49,8 @@ The first version, not yet published.
   columns).
 - **`Wdc.Generators`:** writes entities, criteria, contracts and SQL repositories from JSON metadata that does not
   depend on C# (one file per entity, with a JSON Schema for the editor), as plain C# files with a custom area in each
-  type that is kept between generations. The `cube-blazor` template describes its task this way (`metadata/`). `ScopeModel` writes the wires of the scopes the same way.
+  type that is kept between generations. The `cube-blazor` template describes its task this way (`metadata/`). The
+  wires of the scopes are written the same way, from a file per scope and value.
 - **`Wdc.Rest`, `.Server`, `.Client`:** repositories and remote transactions over HTTP, with the wire of the Kotlin
   implementation. Security and cache headers on every answer, `Server-Timing`, a pluggable error map, 429 with
   `Retry-After` (`TooManyRequestsException`, also for ASP.NET's rate limiter), and metrics of the remote transactions.

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "ReceiptScope",
+  "vid": "e8d0bd8ae3bc",
+  "module": "home/receipt",
+  "fields": [
+    { "name": "notifySuccess", "type": "boolean" },
+    { "name": "dateLabel", "type": "message" },
+    { "name": "lines", "type": "list<ReceiptLine>" },
+    { "name": "totalLabel", "type": "text" },
+    { "name": "corrections", "type": "list<message>" }
+  ],
+  "actions": [
+    { "name": "onContinue", "code": 1 }
+  ]
+}

@@ -26,7 +26,7 @@ internal sealed class RepositoryWriter(EntityFiles files)
     {
         var name = entity.Name;
         var usings = new[] { "Wdc.Persistence", files.DomainNamespaceOf(entity) };
-        var code = files.Start(entity, GeneratedType.Repository, files.Target.Persistence.Namespace, usings);
+        var code = files.Start(entity, GeneratedType.Repository, files.Persistence.Namespace, usings);
         code.Line($"public sealed class {name}Repository(Database database)");
         code.Indented(() => code.Line(
             $": SqlRepository<{name}, {name}Criteria, {entity.KeyField!.Type.TypeName}>(database, Mapping), I{name}Repository"));

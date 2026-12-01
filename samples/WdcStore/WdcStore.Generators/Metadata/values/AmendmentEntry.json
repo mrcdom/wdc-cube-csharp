@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/value.schema.json",
+  "format": 1,
+  "value": "AmendmentEntry",
+  "module": "home/admin/amend",
+  "fields": [
+    { "name": "dateLabel", "type": "message" },
+    { "name": "authorLabel", "type": "text" },
+    { "name": "reason", "type": "text" },
+    { "name": "changes", "type": "list<message>" }
+  ]
+}

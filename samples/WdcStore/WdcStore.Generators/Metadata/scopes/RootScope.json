@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "RootScope",
+  "vid": "f2d345c4a610",
+  "fields": [
+    { "name": "body", "type": "view" },
+    { "name": "errorMessage", "type": "message" }
+  ],
+  "actions": [
+    { "name": "onDismissError", "code": 1 }
+  ]
+}

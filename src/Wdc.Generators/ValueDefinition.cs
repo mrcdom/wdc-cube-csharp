@@ -4,28 +4,15 @@ namespace Wdc.Generators;
 /// A value with fields of its own that a scope holds (a record such as <c>ProductCard</c>): its fields, in the order
 /// of its constructor.
 /// </summary>
-public sealed class ValueDefinition
+internal sealed class ValueDefinition(string name, IReadOnlyList<string> module, string source)
 {
-    private readonly List<WireField> _fields = [];
+    public string Name { get; } = name;
 
-    internal ValueDefinition(string name, string @namespace)
-    {
-        Name = name;
-        Namespace = @namespace;
-    }
+    /// <summary>The module, one Pascal-case name per level; empty for the scopes' own namespace.</summary>
+    public IReadOnlyList<string> Module { get; } = module;
 
-    internal string Name { get; }
+    /// <summary>The metadata file, as the headers of the generated files name it.</summary>
+    public string Source { get; } = source;
 
-    internal string Namespace { get; }
-
-    internal IReadOnlyList<WireField> Fields => _fields;
-
-    /// <summary>A field, which is also the next argument of the constructor.</summary>
-    public ValueDefinition Field(string name, WireType type)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentNullException.ThrowIfNull(type);
-        _fields.Add(new WireField(name, type));
-        return this;
-    }
+    public List<WireField> Fields { get; } = [];
 }

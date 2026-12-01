@@ -142,36 +142,58 @@ Removing an entity's file leaves its generated files: delete them.
 ## The wires of the scopes
 
 A remote view draws on the client a scope that lives on the host: the host writes the scope as JSON, and the client
-reads it back into the same scope class and turns its actions into events. `ScopeModel` writes that code, one wire per
-scope, from a description in the same program. The scopes themselves stay written by hand.
+reads it back into the same scope class and turns its actions into events. The generator writes that code, one wire
+per scope, from a file per scope in `scopes/` of the same metadata folder. The scopes themselves stay written by hand.
 
-```csharp
-var scopes = new ScopeModel();
+```json
+{
+  "format": 1,
+  "scope": "CartLineScope",
+  "vid": "5d9e3c7a1f42",
+  "module": "cart",
+  "fields": [
+    { "name": "productId", "type": "int64" },
+    { "name": "name", "type": "text" },
+    { "name": "quantity", "type": "int32" }
+  ],
+  "actions": [
+    { "name": "onRemove", "code": 1 },
+    { "name": "onChangeQuantity", "code": 2, "params": [ { "name": "p.quantity", "type": "int32" } ] }
+  ]
+}
+```
 
-scopes.Scope("CartLineScope", vid: "5d9e3c7a1f42", "Shop.Presentation.Cart")
-    .Field("ProductId", WireType.Int64)
-    .Field("Name", WireType.Text)
-    .Field("Quantity", WireType.Int32)
-    .Action("OnChangeQuantity", code: 2, Param.Int32("p.quantity"))
-    .Action("OnRemove", code: 1);
+```json
+{
+  "format": 1,
+  "scope": "CartScope",
+  "vid": "7eb485e5f843",
+  "module": "cart",
+  "fields": [
+    { "name": "lines", "type": "views<CartLineScope>" },
+    { "name": "totalLabel", "type": "text" },
+    { "name": "errorMessage", "type": "message" }
+  ],
+  "actions": [ { "name": "onBuy", "code": 1 } ]
+}
+```
 
-scopes.Scope("CartScope", vid: "7eb485e5f843", "Shop.Presentation.Cart")
-    .Views("Lines", of: "CartLineScope")
-    .Field("TotalLabel", WireType.Text)
-    .Field("ErrorMessage", WireType.Message)
-    .Action("OnBuy", code: 1);
+The C# target says where the scopes are and where their wires go:
 
-scopes.Write(new WireLayout("Model.cs", "Shop.Presentation/Wire", "Shop.Presentation.Wire", "ShopWires"));
+```json
+"scopes": { "namespace": "Shop.Presentation" },
+"wires": { "directory": "../Shop.Presentation/Wire", "namespace": "Shop.Presentation.Wire", "catalog": "ShopWires" }
 ```
 
 - **`vid`:** the id of the client component that draws the scope, 12 hex digits.
-- **`Field`:** a property with `Set`, by its name; on the wire, in camel case. Numbers, flags and text read as their
-  default when they do not come, unless `.Optional` (`WireType.Text.Optional` is a `string?`). A record the scope holds
-  is described with `scopes.Value(name, namespace)` and used as `WireType.Value(name)`; lists hold texts, messages or
-  values (`WireType.ListOf(...)`). A property left out stays on the host (a password).
-  No field may be named `Id`: on the wire it would clash with `id`, the view's own id.
-- **`View`, `Views`:** a child scope, or a `ScopeList<T>`, each drawn by a view of its own.
-- **`Action`:** the event the client sends, and the values of its form, in the order of the action's arguments.
+- **`fields`:** the scope's properties with `Set`, in the order they travel, named as on the wire. Numbers, flags and
+  text read as their default when they do not come, unless the type ends with `?` (`text?` is a `string?`). A record
+  the scope holds is described in `values/` and used by its name (`ReceiptLine`); lists hold texts, messages or values
+  (`list<message>`, `list<ReceiptLine>`). A child scope is `view` (of any kind), `view<RowScope>`, or
+  `views<RowScope>` for a `ScopeList<T>`, each drawn by a view of its own. A property left out stays on the host (a
+  password). No field may be named `id`: on the wire it would clash with the view's own id.
+- **`actions`:** the event the client sends, its code, and the values of its form, in the order of the action's
+  arguments (`secret` is text ciphered with the session's key on its way).
 
 Each wire (`CartScopeWire`) writes the scope, reads it, binds its actions, and lists its events; `ShopWires.Catalog`
 holds them all. A field or an action the scope does not have, or of another type, does not compile.

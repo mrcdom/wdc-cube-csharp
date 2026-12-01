@@ -38,7 +38,7 @@ Demo users (the password is the login):
 | `WdcStore.Presentation` | `WdcStore.Domain`, `WdcStore.Scopes`, `Wdc.Cube`, `Wdc.Cube.Codec` | Places, keys, presenters, the session (`Infra/`). No view, no database. |
 | `WdcStore.Blazor.Views` | `WdcStore.Scopes`, `WdcStore.I18n`, `Wdc.Cube.Blazor` | Razor views and CSS: they know the scopes and the texts, nothing else. |
 | `WdcStore.Blazor.Local` | `WdcStore.Blazor.Views`, `WdcStore.Presentation` | The page of the hosts that run the presentation themselves: it creates the application. |
-| `WdcStore.Generators` | `Wdc.Generators` | What `generate.cs` writes: the design tokens, the message keys, the entities, criteria and repositories described in `Metadata/`, and the wires of the scopes described in `StoreScopes.cs`. |
+| `WdcStore.Generators` | `Wdc.Generators` | What `generate.cs` writes: the design tokens, the message keys, the entities, criteria and repositories, and the wires of the scopes, described in `Metadata/`. |
 | `WdcStore.I18n` | `Wdc.Cube` | The texts in en-US and pt-BR, the typed messages generated from them, and the translation. |
 | `WdcStore.Hosting` | `WdcStore.Persistence` | Health checks and metrics (OpenTelemetry), shared by the two web hosts. |
 | `WdcStore.Blazor` | `WdcStore.Blazor.Local`, `WdcStore.Persistence` | Blazor Server host: one application per circuit, repositories protected per circuit, image endpoint. |

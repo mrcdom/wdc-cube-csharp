@@ -1,154 +1,110 @@
 namespace Wdc.Generators;
 
 /// <summary>
-/// How the scopes of an application travel to the client of a remote host, described in code, and the writer of their
-/// wires: for each scope, a class that writes it as JSON (on the host), reads it back into the same scope class and
-/// binds its actions to events (on the client), and lists its events; and a catalog of them all.
+/// The scopes and values of an application, read from their metadata files, and what holds between them: one vid per
+/// scope, one code per event, child views and values that are described, and no field that would go as the view's own
+/// <c>id</c>. Problems are reported in the terms of the metadata (its file, its camel-case names).
 /// </summary>
 /// <remarks>
 /// The scopes are written by hand. A wire repeats their fields and actions, and does not compile when they disagree;
 /// the codes of the events are also in the presenters, and <c>WireCheck</c> compares them in a test.
 /// </remarks>
-public sealed class ScopeModel
+internal sealed class ScopeModel(IReadOnlyList<ScopeDefinition> scopes, IReadOnlyList<ValueDefinition> values)
 {
-    private readonly List<ScopeDefinition> _scopes = [];
-    private readonly List<ValueDefinition> _values = [];
+    public IReadOnlyList<ScopeDefinition> Scopes { get; } = scopes;
 
-    /// <summary>
-    /// Adds the scope <paramref name="name"/> of <paramref name="namespace"/>, drawn on the client by the component
-    /// <paramref name="vid"/> (12 hex digits, lowercase).
-    /// </summary>
-    public ScopeDefinition Scope(string name, string vid, string @namespace)
+    public IReadOnlyList<ValueDefinition> Values { get; } = values;
+
+    public ScopeDefinition FindScope(string name) =>
+        Scopes.FirstOrDefault(s => s.Name == name) ?? throw new ModelException($"No scope named {name} is described.");
+
+    /// <summary>Refuses a description the generated wires could not compile or run with.</summary>
+    public void Validate()
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(@namespace);
-        if (vid is null || vid.Length != 12 || !vid.All(char.IsAsciiHexDigitLower))
+        Unique(null, "scope or value", Scopes.Select(s => s.Name).Concat(Values.Select(v => v.Name)), describedTwice: true);
+        if (Scopes.GroupBy(s => s.Vid, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } shared)
         {
-            throw new ModelException($"The vid of {name} must be 12 hex digits, lowercase: '{vid}'.");
+            throw new ModelException($"{string.Join(" and ", shared.Select(s => s.Source))} have the same vid, {shared.Key}.");
         }
 
-        var scope = new ScopeDefinition(name, vid, @namespace);
-        _scopes.Add(scope);
-        return scope;
-    }
-
-    /// <summary>Adds the value <paramref name="name"/> of <paramref name="namespace"/> (a record a scope holds).</summary>
-    public ValueDefinition Value(string name, string @namespace)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(@namespace);
-        var value = new ValueDefinition(name, @namespace);
-        _values.Add(value);
-        return value;
-    }
-
-    /// <summary>
-    /// The files of the wires, with what their custom areas hold in the files <paramref name="read"/> gives (by path;
-    /// <see langword="null"/> when there is none). Nothing is written.
-    /// </summary>
-    public IReadOnlyList<GeneratedFile> Render(WireLayout layout, Func<string, string?> read)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(read);
-        Validate();
-
-        var writer = new WireWriter(this, layout, CodeFiles.Header(layout.Source));
-        var files = new List<GeneratedFile>();
-        foreach (var value in _values)
+        foreach (var scope in Scopes)
         {
-            Add($"{value.Name}Wire.cs", kept => writer.Value(value, kept));
+            Validate(scope);
         }
 
-        foreach (var scope in _scopes)
+        foreach (var value in Values)
         {
-            Add($"{scope.Name}Wire.cs", kept => writer.Scope(scope, kept));
-        }
-
-        Add($"{layout.Catalog}.cs", writer.Catalog);
-        return files;
-
-        void Add(string file, Func<IReadOnlyList<string>, string> render)
-        {
-            var path = Path.Combine(layout.Directory, file);
-            files.Add(new GeneratedFile(path, render(CodeFiles.Kept(path, read))));
-        }
-    }
-
-    /// <summary>Renders over the files on disk and writes those that changed, whose paths it returns.</summary>
-    public IReadOnlyList<string> Write(WireLayout layout) =>
-        CodeFiles.Write(Render(layout, path => File.Exists(path) ? File.ReadAllText(path) : null));
-
-    internal IReadOnlyList<ScopeDefinition> Scopes => _scopes;
-
-    internal ScopeDefinition FindScope(string name) =>
-        _scopes.FirstOrDefault(s => s.Name == name) ?? throw new ModelException($"No scope named {name} is described.");
-
-    internal ValueDefinition FindValue(string name) =>
-        _values.FirstOrDefault(v => v.Name == name) ?? throw new ModelException($"No value named {name} is described.");
-
-    private void Validate()
-    {
-        Unique("scope", _scopes.Select(s => s.Name).Concat(_values.Select(v => v.Name)));
-        Unique("vid", _scopes.Select(s => s.Vid));
-        foreach (var scope in _scopes)
-        {
-            Unique($"field of {scope.Name}", scope.Members.Select(m => m.Name));
-            Unique($"action of {scope.Name}", scope.Actions.Select(a => a.Name));
-            Unique($"event code of {scope.Name}", scope.Actions.Select(a => a.Code.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            if (scope.Members.FirstOrDefault(m => m.WireName == "id") is { } id)
-            {
-                throw new ModelException($"{scope.Name}.{id.Name} would go as \"id\", the id of the view: name it otherwise.");
-            }
-
-            foreach (var member in scope.Members)
-            {
-                switch (member)
-                {
-                    case WireField field:
-                        CheckType(field.Type);
-                        break;
-                    case WireView { Of: { } of }:
-                        FindScope(of);
-                        break;
-                    case WireViews views:
-                        FindScope(views.Of);
-                        break;
-                }
-            }
-
-            foreach (var action in scope.Actions)
-            {
-                Unique($"form value of {scope.Name}.{action.Name}", action.Parameters.Select(p => p.Name));
-            }
-        }
-
-        foreach (var value in _values)
-        {
-            Unique($"field of {value.Name}", value.Fields.Select(f => f.Name));
+            Unique(value.Source, "field", value.Fields.Select(f => f.WireName));
             foreach (var field in value.Fields)
             {
-                CheckType(field.Type);
+                CheckType(value.Source, field.Type);
             }
         }
     }
 
-    private void CheckType(WireType type)
+    private void Validate(ScopeDefinition scope)
     {
-        if (type.Kind == WireKind.Value)
+        Unique(scope.Source, "field", scope.Members.Select(m => m.WireName));
+        Unique(scope.Source, "action", scope.Actions.Select(a => Naming.Camel(a.Name)));
+        Unique(scope.Source, "event code", scope.Actions.Select(a => a.Code.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        if (scope.Members.Any(m => m.WireName == "id"))
         {
-            FindValue(type.TypeName);
+            throw new ModelException($"{scope.Source}: a field named id would go as \"id\", the id of the view: name it otherwise.");
         }
-        else if (type.Element is { } element)
+
+        foreach (var member in scope.Members)
         {
-            CheckType(element);
+            switch (member)
+            {
+                case WireField field:
+                    CheckType(scope.Source, field.Type);
+                    break;
+                case WireView { Of: { } of }:
+                    RequireScope(scope, member, of);
+                    break;
+                case WireViews views:
+                    RequireScope(scope, member, views.Of);
+                    break;
+            }
+        }
+
+        foreach (var action in scope.Actions)
+        {
+            Unique(scope.Source, $"form value of {Naming.Camel(action.Name)}", action.Parameters.Select(p => p.Name));
         }
     }
 
-    private static void Unique(string what, IEnumerable<string> names)
+    private void RequireScope(ScopeDefinition scope, WireMember member, string child)
     {
-        if (names.GroupBy(n => n, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } repeated)
+        if (Scopes.All(s => s.Name != child))
         {
-            throw new ModelException($"The {what} {repeated.Key} is described twice.");
+            throw new ModelException($"{scope.Source}: {member.WireName} is a view of {child}, and no scope named {child} is described.");
         }
+    }
+
+    // A value a field holds, itself or in a list, is described.
+    private void CheckType(string source, WireType type)
+    {
+        if (type.Kind == WireKind.Value && Values.All(v => v.Name != type.TypeName))
+        {
+            throw new ModelException($"{source}: {type.TypeName} is used as a value, and no value named {type.TypeName} is described.");
+        }
+
+        if (type.Element is { } element)
+        {
+            CheckType(source, element);
+        }
+    }
+
+    private static void Unique(string? source, string kind, IEnumerable<string> names, bool describedTwice = false)
+    {
+        if (names.GroupBy(n => n, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is not { } repeated)
+        {
+            return;
+        }
+
+        throw new ModelException(describedTwice
+            ? $"The {kind} {repeated.Key} is described twice."
+            : $"{source}: there are two {kind}s named {repeated.Key}.");
     }
 }

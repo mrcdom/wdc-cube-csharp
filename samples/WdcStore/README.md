@@ -13,7 +13,7 @@ already made (an errata, kept with who, when and why).
 | `WdcStore.Presentation.Tests` | The presentation without UI, against a real database in a throwaway schema. |
 | `WdcStore.Blazor.Views` | The Blazor views and CSS: they know the scopes and the texts, nothing else. |
 | `WdcStore.Blazor.Local` | The page of the Blazor hosts that run the presentation themselves. |
-| `WdcStore.Generators` | What `generate.cs` writes: the design tokens, the message keys, the description of the entities (`Metadata/`, JSON) and of how the scopes travel (`StoreScopes.cs`). |
+| `WdcStore.Generators` | What `generate.cs` writes: the design tokens, the message keys, the description, in JSON, of the entities and of how the scopes travel (`Metadata/`). |
 | `WdcStore.I18n` | The texts in every language (`Catalog/messages.<tag>.json`), the keys and typed messages generated from them, and the translation the views use. |
 | `WdcStore.Hosting` | Health checks (`/health/live`, `/health/ready`) and metrics over OTLP, for both web hosts. |
 | `WdcStore.Blazor` | The interactive-server host (one application per circuit), image endpoint, sealed addresses. |

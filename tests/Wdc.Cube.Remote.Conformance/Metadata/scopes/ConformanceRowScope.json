@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "ConformanceRowScope",
+  "vid": "c0ffee000002",
+  "fields": [
+    { "name": "label", "type": "text" }
+  ],
+  "actions": [
+    { "name": "onRemove", "code": 1 }
+  ]
+}

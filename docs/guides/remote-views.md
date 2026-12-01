@@ -12,7 +12,7 @@ protocol as the Kotlin implementation, and the shared conformance fixtures run i
 | `Wdc.Cube.Remote` | Both sides | Scopes and forms on the wire, the session's cipher, `WireCheck`. |
 | `Wdc.Cube.Remote.Server` | The host (ASP.NET Core) | One application per session, the views the page draws, the socket. |
 | `Wdc.Cube.Remote.Blazor` | The page (Blazor WebAssembly) | The scopes rebuilt from the host's JSON, drawn by the application's views. |
-| `Wdc.Generators` | The program that generates | `ScopeModel`, which writes how each scope travels. |
+| `Wdc.Generators` | The program that generates | `CodeGenerator`, which writes how each scope travels from its metadata. |
 
 The WdcStore sample runs this way: `WdcStore.Remote` is the host, and `WdcStore.Remote.Wasm` the page.
 
@@ -30,25 +30,34 @@ of their own, with no presenter in it. In WdcStore this is `WdcStore.Scopes`:
 ## 2. How each scope travels
 
 Each kind of scope has a wire: a class that writes the scope as JSON on the host, reads it back into the same class
-on the page, and binds its actions to events. `ScopeModel` writes the wires from a description, as
-[code generation](code-generation.md#the-wires-of-the-scopes) explains:
+on the page, and binds its actions to events. The generator writes the wires from a JSON file per scope, as
+[code generation](code-generation.md#the-wires-of-the-scopes) explains. The cart's line, in
+`samples/WdcStore/WdcStore.Generators/Metadata/scopes/CartLineScope.json`:
 
-```csharp
-// samples/WdcStore/WdcStore.Generators/StoreScopes.cs
-model.Scope("CartLineScope", vid: "5d9e3c7a1f42", home + ".Cart")
-    .Field("ProductId", WireType.Int64)
-    .Field("Name", WireType.Text)
-    .Field("PriceLabel", WireType.Text)
-    .Field("Quantity", WireType.Int32)
-    .Field("ImageUrl", WireType.Text)
-    .Action("OnRemove", code: 1)
-    .Action("OnChangeQuantity", code: 2, Param.Int32("p.quantity"));
+```json
+{
+  "format": 1,
+  "scope": "CartLineScope",
+  "vid": "5d9e3c7a1f42",
+  "module": "home/cart",
+  "fields": [
+    { "name": "productId", "type": "int64" },
+    { "name": "name", "type": "text" },
+    { "name": "priceLabel", "type": "text" },
+    { "name": "quantity", "type": "int32" },
+    { "name": "imageUrl", "type": "text" }
+  ],
+  "actions": [
+    { "name": "onRemove", "code": 1 },
+    { "name": "onChangeQuantity", "code": 2, "params": [ { "name": "p.quantity", "type": "int32" } ] }
+  ]
+}
 ```
 
 - The **vid** is the id of the kind of view, 12 hex digits. A client in another language draws a scope by its vid, so
   keep a vid once it is published.
 - A field the description leaves out stays on the host.
-- No field may be named `Id`: on the wire it would clash with `id`, the view's own id.
+- No field may be named `id`: on the wire it would clash with the view's own id.
 
 ## 3. Event codes in the presenters
 

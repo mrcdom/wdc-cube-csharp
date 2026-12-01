@@ -1,13 +1,13 @@
 # Metadata format
 
-This is the reference for the metadata a Cube application describes its entities in: JSON files that say nothing
+This is the reference for the metadata a Cube application describes its entities and the scopes of its remote views in: JSON files that say nothing
 about a programming language, from which the generator of each language writes that language's code. It is written so
 that a generator can be built in another language from the same files. The C# generator is `Wdc.Generators`; the
 [code generation guide](../guides/code-generation.md) shows how to use it.
 
 Format version: **1**. The JSON Schemas are in
 [`src/Wdc.Generators/Schema`](https://github.com/mrcdom/wdc-cube-csharp/tree/main/src/Wdc.Generators/Schema):
-`entity.schema.json` and `csharp-target.schema.json`. A file that names one in `"$schema"` is checked by the editor
+`entity.schema.json`, `scope.schema.json`, `value.schema.json` and `csharp-target.schema.json`. A file that names one in `"$schema"` is checked by the editor
 as it is written.
 
 Contents:
@@ -17,9 +17,11 @@ Contents:
 3. [Value types](#value-types)
 4. [Documentation texts](#documentation-texts)
 5. [An entity](#an-entity)
-6. [Language blocks](#language-blocks)
-7. [The C# target](#the-c-target)
-8. [What a generator checks](#what-a-generator-checks)
+6. [A scope](#a-scope)
+7. [A value](#a-value)
+8. [Language blocks](#language-blocks)
+9. [The C# target](#the-c-target)
+10. [What a generator checks](#what-a-generator-checks)
 
 ## The folder
 
@@ -28,6 +30,10 @@ metadata/
   entities/
     Purchase.json        one file per entity, named after it
     PurchaseItem.json
+  scopes/
+    CartScope.json       one file per scope that travels to a remote view
+  values/
+    ReceiptLine.json     one file per record a scope holds
   targets/
     csharp.json          where the C# code goes (one file per language)
 ```
@@ -42,7 +48,7 @@ The files name things the way they travel on the wire, so that every language re
 | What | Form | Example | C# |
 |---|---|---|---|
 | An entity, a type | Pascal case | `PurchaseItem` | `PurchaseItem` |
-| A field, a filter | camel case, as it travels | `buyDate` | `BuyDate` |
+| A field, a filter, an action | camel case, as it travels | `buyDate`, `onBuy` | `BuyDate`, `OnBuy` |
 | An ordering | upper case with `_`, as it travels | `MOST_RECENT_FIRST` | `MostRecentFirst` |
 | A module | camel case, levels split by `/` | `home/products` | namespace `….Home.Products` |
 | A table, a column | as in the database | `purchase_item` | `purchase_item` |
@@ -130,6 +136,77 @@ A filter is over a field (`on`: the key, a field or a reference; the field of it
 reference, it compares the key of the entity pointed at. A filter with `"custom": true` is over no column: it has a
 `type` and no `on`, and its condition is written by hand in the repository.
 
+## A scope
+
+A scope is written by hand; its file says how it travels between a remote host and its client, which the generator
+turns into the scope's wire. See [Remote views](../guides/remote-views.md).
+
+```json
+{
+  "format": 1,
+  "scope": "CartScope",
+  "vid": "7eb485e5f843",
+  "module": "home/cart",
+  "fields": [
+    { "name": "lines", "type": "views<CartLineScope>" },
+    { "name": "totalLabel", "type": "text" },
+    { "name": "errorMessage", "type": "message" },
+    { "name": "buying", "type": "boolean" }
+  ],
+  "actions": [
+    { "name": "onBuy", "code": 1 },
+    { "name": "onChangeQuantity", "code": 2, "params": [ { "name": "p.quantity", "type": "int32" } ] }
+  ]
+}
+```
+
+| Property | Required | Meaning |
+|---|---|---|
+| `scope` | yes | The scope's name; the file is `scopes/<scope>.json`. |
+| `vid` | yes | The id of the client component that draws it: 12 hex digits, lowercase, one per scope. |
+| `module` | no | Where it belongs; the scopes' own namespace or package when absent. |
+| `fields` | no | `name` and `type` of each field and child view, in the order they travel. |
+| `actions` | no | `name`, `code` (the event's code, one per action of the scope, the same the presenter binds) and `params`, the values of the form in the order of the action's arguments: `name` (as in the form, `p.quantity`) and `type` (`int32`, `int64`, `double`, `decimal`, `boolean`, `text`, or `secret`: text ciphered with the session's key on its way). |
+
+The types of a field, as text:
+
+| Type | Value | When it does not come |
+|---|---|---|
+| `int32`, `int64`, `double`, `decimal` | a number | 0 |
+| `boolean` | true or false | false |
+| `text` | text | empty |
+| `instant`, `date` | a moment, a calendar day | the type's default |
+| `enum:Name` | an enum written by hand, by name | the type's default (the member valued 0) |
+| any of the above with `?` | the same, optional | absent (`text?`, `int32?`) |
+| `message` | a message to translate | absent |
+| `ReceiptLine` | a value (below), by its name | absent |
+| `list<text>`, `list<message>`, `list<ReceiptLine>` | a list | empty |
+| `view` | a child scope of any kind, drawn by a view of its own | absent |
+| `view<RowScope>` | a child scope of that kind | absent |
+| `views<RowScope>` | a list of child scopes of that kind | empty |
+
+No field is named `id`: on the wire it would clash with the id of the view.
+
+## A value
+
+A record a scope holds (a line of a receipt, a card of a list): its fields, in the order of its constructor.
+
+```json
+{
+  "format": 1,
+  "value": "ReceiptLine",
+  "module": "home/receipt",
+  "fields": [
+    { "name": "description", "type": "text" },
+    { "name": "quantity", "type": "int32" },
+    { "name": "valueLabel", "type": "text" }
+  ]
+}
+```
+
+`value` (the file is `values/<value>.json`) and at least one field are required; the types are those of a scope's
+fields, without views.
+
 ## Language blocks
 
 What only one language needs goes in a block named after it: `csharp`, `java`, `kotlin`, `php`, `rust`,
@@ -140,18 +217,22 @@ What only one language needs goes in a block named after it: `csharp`, `java`, `
 ```
 
 `usings` lists, for each generated type (`entity`, `criteria`, `orderBy`, `contract`, `repository`), the namespaces
-that the code written by hand in it needs.
+that the code written by hand in it needs. In a scope, `"csharp": { "usings": [...] }` does the same for its wire.
 
 ## The C# target
 
-`targets/csharp.json` says where the C# files go. Its folders are relative to the metadata folder.
+`targets/csharp.json` says where the C# files go. Its folders are relative to the metadata folder. A part is needed
+only when the folder describes what it is for: `domain` and `persistence` for entities, `scopes` and `wires` for
+scopes and values.
 
 ```json
 {
   "format": 1,
   "source": "WdcStore.Generators/Metadata",
   "domain": { "directory": "../../WdcStore.Domain", "namespace": "WdcStore.Domain" },
-  "persistence": { "directory": "../../WdcStore.Persistence", "namespace": "WdcStore.Persistence" }
+  "persistence": { "directory": "../../WdcStore.Persistence", "namespace": "WdcStore.Persistence" },
+  "scopes": { "namespace": "WdcStore.Scopes" },
+  "wires": { "directory": "../../WdcStore.Scopes/Wire", "namespace": "WdcStore.Scopes.Wire", "catalog": "StoreWires" }
 }
 ```
 
@@ -160,6 +241,8 @@ that the code written by hand in it needs.
 | `source` | How the header of each generated file names the metadata folder; the header adds the file's path in it. |
 | `domain` | The folder and namespace of the entities, criteria, orderings and contracts; a module adds its levels to both. |
 | `persistence` | The folder and namespace of the SQL repositories. |
+| `scopes` | The namespace of the scopes and values (written by hand); a module adds its levels to it. |
+| `wires` | The folder and namespace of the wires, and the class that lists them all (`catalog`). |
 | `enums` | The namespace of each enum an entity uses, by name: `{ "Color": "Shop.Domain" }` for `enum:Color`. |
 
 ## What a generator checks
@@ -168,9 +251,11 @@ Before writing anything, a generator refuses metadata whose code would not compi
 which property:
 
 - a property the format does not define, a value of the wrong kind, a name in the wrong case, another format version;
-- a file whose name is not its entity's;
-- two entities, fields, filters or orderings with the same name;
-- a reference or collection to an entity not described;
+- a file whose name is not its entity's, scope's or value's;
+- two entities, fields, filters or orderings with the same name; two scopes or values with the same name; two
+  scopes with the same vid; two actions of a scope with the same name or code;
+- a reference or collection to an entity not described; a child view of a scope, or a value, not described;
+- a field of a scope named `id`; a value with no fields;
 - a filter or ordering over a field that does not exist (an ordering by a collection, which has no column);
 - a `text` filter over a value that is not text;
 - an enum the target does not place.
