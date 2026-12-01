@@ -6,10 +6,13 @@ public interface IFieldModel
     /// <summary>The name in JSON.</summary>
     string Name { get; }
 
+    /// <summary>A scalar, a reference or a collection.</summary>
     FieldKind Kind { get; }
 
+    /// <summary>Whether the field is the entity's key.</summary>
     bool IsKey { get; }
 
+    /// <summary>Whether a fetch without a projection brings it (collections never do).</summary>
     bool InDefaultProjection { get; }
 
     /// <summary>The value kind of a scalar field; <see langword="null"/> for references and collections.</summary>

@@ -18,6 +18,9 @@ public sealed class RepositoryPolicy<TEntity, TCriteria, TKey>
     where TEntity : class
     where TCriteria : Criteria<TCriteria, TEntity>
 {
+    /// <summary>Creates a policy with no hooks yet.</summary>
+    /// <param name="model">The fields of the entity.</param>
+    /// <param name="newCriteria">Creates an empty criteria of the entity (used to reach one row by its key).</param>
     public RepositoryPolicy(EntityModel<TEntity> model, Func<TCriteria> newCriteria)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -26,8 +29,10 @@ public sealed class RepositoryPolicy<TEntity, TCriteria, TKey>
         NewCriteria = newCriteria;
     }
 
+    /// <summary>The fields of the entity.</summary>
     public EntityModel<TEntity> Model { get; }
 
+    /// <summary>Creates an empty criteria of the entity.</summary>
     public Func<TCriteria> NewCriteria { get; }
 
     /// <summary>Throws <see cref="AccessDeniedException"/> unless the actor may do the operation.</summary>

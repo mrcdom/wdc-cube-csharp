@@ -23,8 +23,10 @@ public sealed class EntityModel<TEntity> : IEntityModel
         Key = fields.FirstOrDefault(f => f.IsKey);
     }
 
+    /// <inheritdoc/>
     public string Name { get; }
 
+    /// <inheritdoc/>
     public Type EntityType => typeof(TEntity);
 
     /// <summary>Every field, in declaration order.</summary>
@@ -143,6 +145,9 @@ public sealed class EntityModel<TEntity> : IEntityModel
 /// <summary>Starts declaring an entity model.</summary>
 public static class EntityModel
 {
+    /// <summary>Starts the model of <typeparamref name="TEntity"/>.</summary>
+    /// <param name="factory">Creates an empty entity.</param>
+    /// <param name="name">The entity's name; the CLR type's name by default.</param>
     public static EntityModelBuilder<TEntity> For<TEntity>(Func<TEntity> factory, string? name = null)
         where TEntity : class
     {

@@ -22,6 +22,7 @@ public static class Operators
     public static bool ComparesValues(this Operator op) =>
         op is Operator.Gt or Operator.Ge or Operator.Lt or Operator.Le or Operator.Between or Operator.Like or Operator.ILike;
 
+    /// <summary>The name on the wire: <c>EQ</c>, <c>ILIKE</c>, <c>IS_NOT_NULL</c>...</summary>
     public static string WireName(this Operator op) => op switch
     {
         Operator.Eq => "EQ",

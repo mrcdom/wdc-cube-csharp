@@ -20,22 +20,31 @@ public sealed class ReferenceField<TEntity, TChild> : FieldModel<TEntity>
         _model = new Lazy<EntityModel<TChild>>(model);
     }
 
+    /// <summary>The fields of the referenced entity.</summary>
     public EntityModel<TChild> Model => _model.Value;
 
+    /// <inheritdoc/>
     public override IEntityModel ChildModel => Model;
 
+    /// <summary>Reads the value from an entity.</summary>
     public Func<TEntity, TChild?> Get { get; }
 
+    /// <summary>Writes the value into an entity.</summary>
     public Action<TEntity, TChild?> Set { get; }
 
+    /// <inheritdoc/>
     public override bool HasValue(TEntity entity) => Get(entity) is not null;
 
+    /// <inheritdoc/>
     public override object? GetValue(TEntity entity) => Get(entity);
 
+    /// <inheritdoc/>
     public override void SetValue(TEntity entity, object? value) => Set(entity, (TChild?)value);
 
+    /// <inheritdoc/>
     public override void MarkOwnFields(TEntity projection) => Set(projection, Model.KeyProjection());
 
+    /// <inheritdoc/>
     public override bool Differs(TEntity next, TEntity previous)
     {
         var a = Get(next);

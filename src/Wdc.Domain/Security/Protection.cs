@@ -10,6 +10,7 @@ public sealed class Protection
 {
     private readonly ConcurrentDictionary<Type, ICascadePolicy> _policies = new();
 
+    /// <summary>Creates what the session's repositories share.</summary>
     public Protection(IActorSource actors, ITransactionService transactions)
     {
         ArgumentNullException.ThrowIfNull(actors);
@@ -18,8 +19,10 @@ public sealed class Protection
         Transactions = transactions;
     }
 
+    /// <summary>Where the repositories learn who is acting.</summary>
     public IActorSource Actors { get; }
 
+    /// <summary>The transactions a protected write runs in.</summary>
     public ITransactionService Transactions { get; }
 
     /// <summary>Who is acting; nobody is refused.</summary>

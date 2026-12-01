@@ -25,23 +25,32 @@ public sealed class CollectionField<TEntity, TChild> : FieldModel<TEntity>
     /// <summary>Creates the child's criteria, to read a projection envelope that filters the collection.</summary>
     public override Func<ICriteria>? NewCriteria { get; }
 
+    /// <summary>The fields of each item.</summary>
     public EntityModel<TChild> Model => _model.Value;
 
+    /// <inheritdoc/>
     public override IEntityModel ChildModel => Model;
 
+    /// <summary>Reads the value from an entity.</summary>
     public Func<TEntity, List<TChild>?> Get { get; }
 
+    /// <summary>Writes the value into an entity.</summary>
     public Action<TEntity, List<TChild>?> Set { get; }
 
+    /// <inheritdoc/>
     public override bool HasValue(TEntity entity) => Get(entity) is not null;
 
+    /// <inheritdoc/>
     public override object? GetValue(TEntity entity) => Get(entity);
 
+    /// <inheritdoc/>
     public override void SetValue(TEntity entity, object? value) => Set(entity, (List<TChild>?)value);
 
+    /// <inheritdoc/>
     public override void MarkOwnFields(TEntity projection) =>
         Set(projection, new ProjectionList<TChild>(Model.OwnFieldsProjection()));
 
+    /// <inheritdoc/>
     public override bool Differs(TEntity next, TEntity previous) => false;
 
     internal override void WriteJson(Utf8JsonWriter writer, TEntity entity, TEntity? projection, HashSet<object> visited)

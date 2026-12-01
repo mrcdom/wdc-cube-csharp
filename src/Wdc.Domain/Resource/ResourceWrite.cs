@@ -13,6 +13,7 @@ public abstract class ResourceWrite<TResult> : ResourceCall<TResult>
 
     private protected ResourceWrite(ITransactionService? transactions) => _transactions = transactions;
 
+    /// <inheritdoc/>
     public sealed override Task<TResult> Run(CancellationToken cancellationToken = default) =>
         _transactions is null ? Write(cancellationToken) : _transactions.Required(_ => Write(cancellationToken), cancellationToken);
 

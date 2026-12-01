@@ -27,8 +27,13 @@ public abstract class Criteria<TSelf, TEntity> : ICriteria, IProjectionCarrier<T
     private readonly List<Criterion> _criterions = [];
     private TSelf[] _anyOf = [];
 
+    /// <summary>The criteria's fields, in the order the constructor declared them.</summary>
     public IReadOnlyList<Criterion> Criterions => _criterions;
 
+    /// <summary>
+    /// Whether anything restricts the result: a field with a value or a restriction, or alternative groups that all
+    /// filter (one empty group would accept everything).
+    /// </summary>
     public bool HasFilter =>
         _criterions.Exists(c => c.IsSet || c.IsRestricted) || (_anyOf.Length > 0 && Array.TrueForAll(_anyOf, g => g.HasFilter));
 
@@ -40,18 +45,23 @@ public abstract class Criteria<TSelf, TEntity> : ICriteria, IProjectionCarrier<T
     /// <summary>What to fetch (a bean filled with <see cref="Mark"/> values); the repository's default when null.</summary>
     public TEntity? Projection { get; set; }
 
+    /// <summary>The ordering as it travels on the wire (<c>CHEAPEST_FIRST</c>); null for the repository's default.</summary>
     public virtual string? OrderByName => null;
 
+    /// <summary>The wire names <see cref="SetOrderByName"/> accepts; empty when the criteria has no ordering.</summary>
     public virtual IReadOnlyList<string> AcceptedOrderBy => [];
 
     private TSelf Self => (TSelf)this;
 
+    /// <summary>Sets <see cref="Projection"/> and returns this criteria, for chaining.</summary>
     public TSelf WithProjection(TEntity? projection)
     {
         Projection = projection;
         return Self;
     }
 
+    /// <summary>Sets the ordering from its wire name; null clears it.</summary>
+    /// <exception cref="InvalidRequestException">The name is not one of <see cref="AcceptedOrderBy"/>.</exception>
     public virtual void SetOrderByName(string? name)
     {
         if (name is not null)
@@ -78,8 +88,10 @@ public abstract class Criteria<TSelf, TEntity> : ICriteria, IProjectionCarrier<T
         return Self;
     }
 
+    /// <summary>The field with this name, or null.</summary>
     public Criterion? Find(string name) => _criterions.Find(c => c.Name == name);
 
+    /// <summary>The fields in use, the groups and the ordering, for logs and test messages.</summary>
     public override string ToString()
     {
         var parts = _criterions.Where(c => c.IsSet || c.IsRestricted).Select(c => c.ToString()).ToList();
@@ -122,7 +134,7 @@ public abstract class Criteria<TSelf, TEntity> : ICriteria, IProjectionCarrier<T
 /// <summary>
 /// A criteria with a named ordering. The ordering is named by its effect (<c>CheapestFirst</c>), not by columns: the
 /// repository turns the name into columns and adds the key as a tie-breaker. On the wire it travels as
-/// <c>CHEAPEST_FIRST</c>, as on the wire.
+/// <c>CHEAPEST_FIRST</c>.
 /// </summary>
 public abstract class Criteria<TSelf, TEntity, TOrderBy> : Criteria<TSelf, TEntity>
     where TSelf : Criteria<TSelf, TEntity, TOrderBy>
@@ -132,19 +144,24 @@ public abstract class Criteria<TSelf, TEntity, TOrderBy> : Criteria<TSelf, TEnti
     private static readonly (TOrderBy Value, string Wire)[] s_names =
         [.. Enum.GetValues<TOrderBy>().Select(v => (v, OrderByNames.ToWire(v.ToString())))];
 
+    /// <summary>The ordering asked for; null for the repository's default.</summary>
     public TOrderBy? OrderBy { get; set; }
 
+    /// <inheritdoc/>
     public override string? OrderByName =>
         OrderBy is { } value ? Array.Find(s_names, n => EqualityComparer<TOrderBy>.Default.Equals(n.Value, value)).Wire : null;
 
+    /// <inheritdoc/>
     public override IReadOnlyList<string> AcceptedOrderBy => [.. s_names.Select(n => n.Wire)];
 
+    /// <summary>Sets <see cref="OrderBy"/> and returns this criteria, for chaining.</summary>
     public TSelf WithOrderBy(TOrderBy? orderBy)
     {
         OrderBy = orderBy;
         return (TSelf)this;
     }
 
+    /// <inheritdoc/>
     public override void SetOrderByName(string? name)
     {
         if (name is null)

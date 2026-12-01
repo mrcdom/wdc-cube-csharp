@@ -5,6 +5,7 @@ namespace Wdc.Domain;
 /// <summary>A filter on one field: the requests made on it, combined by AND, or by OR after <c>Or()</c>.</summary>
 public abstract class Criterion
 {
+    /// <summary>Creates the filter of the field <paramref name="name"/>.</summary>
     protected Criterion(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -20,6 +21,7 @@ public abstract class Criterion
     /// <summary>Whether anything was asked; an empty criterion does not filter.</summary>
     public abstract bool IsSet { get; }
 
+    /// <summary>The requests made on this field, in the order they were made.</summary>
     public abstract IReadOnlyList<IPredicate> Predicates { get; }
 
     /// <summary>
@@ -32,12 +34,14 @@ public abstract class Criterion
     /// <summary>Whether the server restricted this field.</summary>
     public bool IsRestricted => Restrictions.Count > 0;
 
+    /// <summary>How the field's values are compared and written to JSON.</summary>
     public abstract IValueKind ValueKind { get; }
 
     internal abstract void WriteJson(Utf8JsonWriter writer);
 
     internal abstract void ReadJson(ref Utf8JsonReader reader);
 
+    /// <summary>The requests and the restrictions, for logs and test messages.</summary>
     public override string ToString()
     {
         var text = !IsSet ? $"{Name} (not set)" : $"{Name} {(Disjunctive ? "any of" : "all of")} [{Describe(Predicates)}]";
@@ -62,6 +66,7 @@ public class Criterion<TOwner, T> : Criterion
     private readonly List<Predicate> _requests = [];
     private readonly List<Predicate> _restrictions = [];
 
+    /// <summary>Creates the filter of the field <paramref name="name"/> of <paramref name="owner"/>.</summary>
     public Criterion(TOwner owner, string name, ValueKind<T> kind)
         : base(name)
     {
@@ -71,12 +76,16 @@ public class Criterion<TOwner, T> : Criterion
         _kind = kind;
     }
 
+    /// <inheritdoc/>
     public override bool IsSet => _requests.Count > 0;
 
+    /// <inheritdoc/>
     public override IReadOnlyList<IPredicate> Predicates => _requests;
 
+    /// <inheritdoc/>
     public override IReadOnlyList<IPredicate> Restrictions => _restrictions;
 
+    /// <inheritdoc/>
     public override IValueKind ValueKind => _kind;
 
     /// <summary>The kind of the values.</summary>
@@ -153,8 +162,10 @@ public class Criterion<TOwner, T> : Criterion
     /// <summary>One of <paramref name="values"/>.</summary>
     public TOwner In(params T[] values) => In((IEnumerable<T>)values);
 
+    /// <summary>Has no value.</summary>
     public TOwner IsNull() => Add(Operator.IsNull);
 
+    /// <summary>Has a value.</summary>
     public TOwner IsNotNull() => Add(Operator.IsNotNull);
 
     /// <summary>
@@ -185,6 +196,7 @@ public class Criterion<TOwner, T> : Criterion
     public IEnumerable<(Operator Operator, IReadOnlyList<T> Values)> TypedPredicates =>
         _requests.Select(p => (p.Operator, (IReadOnlyList<T>)p.TypedValues));
 
+    /// <summary>Records a request as given, null values included, and returns the owner for chaining.</summary>
     protected TOwner Add(Operator op, params T[] values)
     {
         _requests.Add(new Predicate(op, values));

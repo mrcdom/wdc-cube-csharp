@@ -5,6 +5,7 @@ public static class CascadeGuard
 {
     private static readonly AsyncLocal<ICascadeGuard?> s_current = new();
 
+    /// <summary>The guard watching the calling flow's cascade writes; null when none is.</summary>
     public static ICascadeGuard? Current => s_current.Value;
 
     /// <summary>Runs <paramref name="work"/> with <paramref name="guard"/> watching its cascade writes.</summary>

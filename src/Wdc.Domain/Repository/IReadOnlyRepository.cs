@@ -8,6 +8,7 @@ public interface IReadOnlyRepository<TEntity, in TCriteria, in TKey>
     where TEntity : class
     where TCriteria : ICriteria
 {
+    /// <summary>How many entities match the criteria.</summary>
     Task<int> Count(TCriteria criteria, CancellationToken cancellationToken = default);
 
     /// <summary>

@@ -13,6 +13,7 @@ namespace Wdc.Domain;
 /// </remarks>
 public static class CriteriaCodec
 {
+    /// <summary>The property that carries the ordering's wire name.</summary>
     public const string OrderByProperty = "orderBy";
 
     /// <summary>The name the alternative groups (<see cref="ICriteria.AnyOf"/>) would have on the wire, where they are refused.</summary>
@@ -101,8 +102,11 @@ public static class CriteriaCodec
         return true;
     }
 
+    /// <summary>The criteria as a JSON object.</summary>
     public static string ToJson(ICriteria criteria) => EntityJson.Serialize(w => Write(w, criteria));
 
+    /// <summary>Fills <paramref name="criteria"/> from a JSON object and returns it.</summary>
+    /// <exception cref="InvalidRequestException">A value or an ordering the criteria cannot take.</exception>
     public static TCriteria FromJson<TCriteria>(string json, TCriteria criteria)
         where TCriteria : ICriteria
     {

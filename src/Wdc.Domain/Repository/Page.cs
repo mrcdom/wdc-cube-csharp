@@ -7,6 +7,7 @@ namespace Wdc.Domain;
 /// <param name="TotalItems">How many items exist.</param>
 public sealed record Page<T>(IReadOnlyList<T> Items, int Number, int TotalPages, int TotalItems)
 {
+    /// <summary>Page <paramref name="page"/> (zero-based) of a listing of <paramref name="totalItems"/> items, <paramref name="pageSize"/> per page.</summary>
     public static Page<T> Of(IReadOnlyList<T> items, int page, int pageSize, int totalItems)
     {
         ArgumentNullException.ThrowIfNull(items);

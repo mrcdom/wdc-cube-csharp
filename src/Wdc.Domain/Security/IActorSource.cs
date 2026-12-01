@@ -6,5 +6,6 @@ namespace Wdc.Domain;
 /// </summary>
 public interface IActorSource
 {
+    /// <summary>Who is acting now; null for nobody.</summary>
     Actor? Current { get; }
 }
