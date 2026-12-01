@@ -73,6 +73,42 @@ jobs:
       - name: Check the template from a project outside the repository
         run: scripts/check-template.sh out "$(dotnet msbuild src/Wdc.Cube/Wdc.Cube.csproj -getProperty:Version)"
 
+  browser:
+    name: Browser (the WdcStore's web hosts in Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust # a throwaway server reachable only from this job
+          POSTGRES_DB: wdc_cube_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      WDC_TEST_POSTGRES: Host=localhost;Database=wdc_cube_test;Username=postgres
+      TESTS: samples/WdcStore/WdcStore.Browser.Tests
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+
+      - run: dotnet build "$TESTS"
+
+      - name: Install Chromium for Playwright
+        run: pwsh "$TESTS/bin/Debug/net11.0/playwright.ps1" install --with-deps chromium
+
+      - run: dotnet test --project "$TESTS" --no-build
+
   compose:
     name: Compose (two instances of each host, nginx, Prometheus)
     runs-on: ubuntu-latest

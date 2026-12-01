@@ -51,6 +51,7 @@ Demo users (the password is the login):
 | `WdcStore.Maui` | `WdcStore.Client`, `Wdc.Cube.Maui` | Android and iOS app: the same presentation drawn by MAUI with MauiReactor. |
 | `WdcStore.Presentation.Tests` | | The presentation without UI, against a real database, in process and over HTTP. |
 | `WdcStore.Blazor.Tests` | | The pages on Blazor's renderer (bUnit), and the host in memory. |
+| `WdcStore.Browser.Tests` | | The three web hosts in Chromium (Playwright), each on a free port. |
 | `WdcStore.Avalonia.Tests` | | The desktop app headless, against the server in memory. |
 
 The dependency rule is the one from [Architecture](../concepts/architecture.md): the presentation does not reference
@@ -239,7 +240,9 @@ scope actions as a view would. The base class runs twice, unchanged:
   `WdcStore.Client`, as the WebAssembly and desktop apps do.
 
 The same scenario is clicked through the rendered page in `WdcStore.Blazor.Tests/StorePageTests.cs`
-(`Buying_FromTheCatalogue_ToTheReceipt`), and through the desktop app in `WdcStore.Avalonia.Tests/DesktopTests.cs`.
+(`Buying_FromTheCatalogue_ToTheReceipt`), through the desktop app in `WdcStore.Avalonia.Tests/DesktopTests.cs`, and
+in Chromium, on Blazor Server, WebAssembly and the remote views, in `WdcStore.Browser.Tests/StoreFlowsTestsBase.cs`
+(`Buying_GoesFromTheProductToTheReceipt`), with a reload and the browser's Back and Forward.
 
 ## A second feature worth reading: the errata
 

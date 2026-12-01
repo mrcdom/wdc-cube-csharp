@@ -49,9 +49,11 @@ source scripts/test-env.sh
 
 ### Browser and desktop
 
-The Blazor views are tested with bUnit and the Avalonia views headless; both run in the normal test run. When you
-change something only a real browser shows (JavaScript interop, reload, Back/Forward, layout), also run the sample and
-check it by hand.
+The Blazor views are tested with bUnit and the Avalonia views headless; both run in the normal test run.
+`WdcStore.Browser.Tests` runs the WdcStore's three web hosts in Chromium (sign-in, a purchase, reload, Back/Forward);
+without Chromium installed it is skipped (see [its README](samples/WdcStore/WdcStore.Browser.Tests/README.md)), and CI
+runs it in its own job. When you change something those flows do not reach (layout, another screen), also run the
+sample and check it by hand.
 
 ## Conventions
 
