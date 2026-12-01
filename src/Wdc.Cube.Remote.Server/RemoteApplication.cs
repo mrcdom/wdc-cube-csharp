@@ -13,6 +13,7 @@ public sealed class RemoteApplication
         Start = start;
     }
 
+    /// <summary>The application the session runs.</summary>
     public CubeApplication Application { get; }
 
     /// <summary>The application's root scope.</summary>

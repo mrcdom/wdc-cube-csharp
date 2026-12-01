@@ -22,14 +22,19 @@ public sealed class ScopeReader
         _viewOf = viewOf;
     }
 
+    /// <summary>A 32-bit integer, or null when missing or of another type.</summary>
     public int? Int32(string name) => Number(name) is { } number && number.TryGetInt32(out var value) ? value : null;
 
+    /// <summary>A 64-bit integer, or null when missing or of another type.</summary>
     public long? Int64(string name) => Number(name) is { } number && number.TryGetInt64(out var value) ? value : null;
 
+    /// <summary>A double-precision number, or null when missing or of another type.</summary>
     public double? Double(string name) => Number(name) is { } number && number.TryGetDouble(out var value) ? value : null;
 
+    /// <summary>A decimal number, or null when missing or of another type.</summary>
     public decimal? Decimal(string name) => Number(name) is { } number && number.TryGetDecimal(out var value) ? value : null;
 
+    /// <summary>A flag, or null when missing or of another type.</summary>
     public bool? Boolean(string name) => Field(name) switch
     {
         { ValueKind: JsonValueKind.True } => true,
@@ -37,11 +42,14 @@ public sealed class ScopeReader
         _ => null,
     };
 
+    /// <summary>Text, or null when missing or of another type.</summary>
     public string? Text(string name) => Field(name) is { ValueKind: JsonValueKind.String } text ? text.GetString() : null;
 
+    /// <summary>An instant written in ISO-8601, or null when missing or of another type.</summary>
     public DateTimeOffset? Instant(string name) =>
         DateTimeOffset.TryParse(Text(name), CultureInfo.InvariantCulture, DateTimeStyles.None, out var value) ? value : null;
 
+    /// <summary>A date written as <c>yyyy-MM-dd</c>, or null when missing or of another type.</summary>
     public DateOnly? Date(string name) =>
         DateOnly.TryParseExact(Text(name), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var value)
             ? value
@@ -52,6 +60,7 @@ public sealed class ScopeReader
         where TEnum : struct, System.Enum =>
         System.Enum.TryParse<TEnum>(Text(name), ignoreCase: false, out var value) ? value : null;
 
+    /// <summary>A message, or null when missing or of another type.</summary>
     public Message? Message(string name) => Field(name) is { ValueKind: JsonValueKind.Object } message ? ReadMessage(message) : null;
 
     /// <summary>The scope of the child view <c>&lt;name&gt;ViewId</c>.</summary>
@@ -97,11 +106,13 @@ public sealed class ScopeReader
             : null;
     }
 
+    /// <summary>A list of texts (items of another type are skipped), or null when missing.</summary>
     public IReadOnlyList<string>? Texts(string name) =>
         Field(name) is { ValueKind: JsonValueKind.Array } items
             ? [.. items.EnumerateArray().Where(i => i.ValueKind == JsonValueKind.String).Select(i => i.GetString()!)]
             : null;
 
+    /// <summary>A list of messages (items that are not messages are skipped), or null when missing.</summary>
     public IReadOnlyList<Message>? Messages(string name) =>
         Field(name) is { ValueKind: JsonValueKind.Array } items
             ? [.. items.EnumerateArray().Where(i => i.ValueKind == JsonValueKind.Object).Select(ReadMessage).OfType<Message>()]

@@ -35,6 +35,7 @@ public class ScopeView : UserControl, IScopeView
         }, DispatcherPriority.Background);
     }
 
+    /// <inheritdoc/>
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
@@ -44,6 +45,7 @@ public class ScopeView : UserControl, IScopeView
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -51,6 +53,7 @@ public class ScopeView : UserControl, IScopeView
         Bind();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _onScreen = false;

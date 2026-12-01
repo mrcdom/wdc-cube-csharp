@@ -35,8 +35,10 @@ public sealed class CubeRemote : IComponent, IAsyncDisposable
     internal static string ModulePath { get; } =
         $"./_content/Wdc.Cube.Remote.Blazor/cube-remote.js?v={typeof(CubeRemote).Assembly.ManifestModule.ModuleVersionId:N}";
 
+    /// <inheritdoc/>
     public void Attach(RenderHandle renderHandle) => _renderHandle = renderHandle;
 
+    /// <inheritdoc/>
     public async Task SetParametersAsync(ParameterView parameters)
     {
         parameters.SetParameterProperties(this);
@@ -84,6 +86,7 @@ public sealed class CubeRemote : IComponent, IAsyncDisposable
         Render();
     }
 
+    /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
         if (_client is not null)

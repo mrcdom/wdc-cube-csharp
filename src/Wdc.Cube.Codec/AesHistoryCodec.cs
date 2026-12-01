@@ -52,8 +52,10 @@ public sealed class AesHistoryCodec : IHistoryCodec
         }
     }
 
+    /// <inheritdoc/>
     public string Envelope { get; }
 
+    /// <inheritdoc/>
     public string? Encode(string queryString)
     {
         ArgumentNullException.ThrowIfNull(queryString);
@@ -69,6 +71,7 @@ public sealed class AesHistoryCodec : IHistoryCodec
         return Base64Url.Encode(envelope);
     }
 
+    /// <inheritdoc/>
     public string? Decode(string payload)
     {
         ArgumentNullException.ThrowIfNull(payload);

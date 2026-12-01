@@ -8,6 +8,7 @@ namespace Wdc.Cube.Blazor;
 /// </summary>
 public static class CubeBlazorMetrics
 {
+    /// <summary>The name of the meter, to subscribe to it.</summary>
     public const string MeterName = "Wdc.Cube.Blazor";
 
     private static readonly Meter s_meter = new(MeterName);

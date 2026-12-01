@@ -29,6 +29,7 @@ public sealed class WireCatalog
         }
     }
 
+    /// <summary>Every wire in the catalog.</summary>
     public IReadOnlyCollection<IScopeWire> All => _byVid.Values;
 
     /// <summary>The wire of the type of <paramref name="scope"/>, or <see langword="null"/>.</summary>

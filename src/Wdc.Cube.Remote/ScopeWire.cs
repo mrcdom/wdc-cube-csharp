@@ -7,6 +7,7 @@ public abstract class ScopeWire<TScope> : IScopeWire
     /// <inheritdoc/>
     public abstract string Vid { get; }
 
+    /// <inheritdoc/>
     public Type ScopeType => typeof(TScope);
 
     /// <inheritdoc/>

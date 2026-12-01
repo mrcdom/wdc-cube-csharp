@@ -29,8 +29,6 @@
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- Public members without documentation do not break the build. -->
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!--
       Overloads with optional parameters side by side (RS0026/RS0027) are part of the API's design; the listed API
       still catches any change to them.

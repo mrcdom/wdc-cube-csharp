@@ -9,5 +9,6 @@ public sealed class FormSecret(string text)
     /// <summary>The text, before it is ciphered.</summary>
     public string Text { get; } = text ?? string.Empty;
 
+    /// <summary>A placeholder, never the text (so a log does not show it).</summary>
     public override string ToString() => "(secret)";
 }

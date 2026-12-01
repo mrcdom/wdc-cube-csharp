@@ -26,8 +26,10 @@ public abstract class CubeKeys
         Intent = intent ?? app.NewFlipIntent(place);
     }
 
+    /// <summary>The application the intent navigates in.</summary>
     protected CubeApplication App { get; }
 
+    /// <summary>The intent being built: the keys class sets its parameters.</summary>
     protected FlipIntent Intent { get; }
 
     /// <summary>Navigates to the place of this intent, with what was set on it.</summary>

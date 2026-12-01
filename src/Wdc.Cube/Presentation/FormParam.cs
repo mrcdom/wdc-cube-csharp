@@ -18,6 +18,7 @@ public abstract class FormParam
     /// <summary>The name of the value in the form.</summary>
     public string Name { get; }
 
+    /// <summary>How the value is read.</summary>
     public FormKind Kind { get; }
 
     /// <summary>A whole number; a missing or malformed one fails the event.</summary>

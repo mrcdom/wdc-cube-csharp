@@ -21,8 +21,10 @@ public sealed class ScopeViewLocator : IDataTemplate
         return this;
     }
 
+    /// <inheritdoc/>
     public bool Match(object? data) => data is Scope;
 
+    /// <inheritdoc/>
     public Control? Build(object? param)
     {
         if (param is not Scope scope)
