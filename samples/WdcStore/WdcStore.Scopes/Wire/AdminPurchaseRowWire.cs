@@ -1,4 +1,4 @@
-// Generated from WdcStore.Generators/StoreScopes.cs: change the description there.
+// Generated from WdcStore.Generators/Metadata/values/AdminPurchaseRow.json: change the description there.
 // In this file, only the custom area is kept.
 using Wdc.Cube.Remote;
 using WdcStore.Scopes.Home.Admin;

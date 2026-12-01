@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/csharp-target.schema.json",
+  "format": 1,
+  "source": "Metadata",
+  "scopes": { "namespace": "Wdc.Cube.Remote.Conformance" },
+  "wires": { "directory": "../Wire", "namespace": "Wdc.Cube.Remote.Conformance.Wire", "catalog": "ConformanceWires" }
+}

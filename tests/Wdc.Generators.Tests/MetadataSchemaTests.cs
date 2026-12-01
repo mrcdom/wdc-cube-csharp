@@ -14,6 +14,10 @@ public sealed class MetadataSchemaTests
 
     private static readonly JsonSchema s_entity = Schema("entity.schema.json");
 
+    private static readonly JsonSchema s_scope = Schema("scope.schema.json");
+
+    private static readonly JsonSchema s_value = Schema("value.schema.json");
+
     private static readonly JsonSchema s_target = Schema("csharp-target.schema.json");
 
     public static TheoryData<string> MetadataFiles()
@@ -22,6 +26,7 @@ public sealed class MetadataSchemaTests
         {
             Path.Combine("samples", "WdcStore", "WdcStore.Generators", "Metadata"),
             Path.Combine("tests", "Wdc.Generators.Tests", "Metadata"),
+            Path.Combine("tests", "Wdc.Cube.Remote.Conformance", "Metadata"),
             Path.Combine("templates", "Wdc.Cube.Templates", "content", "cube-blazor", "metadata"),
         };
         var data = new TheoryData<string>();
@@ -37,7 +42,14 @@ public sealed class MetadataSchemaTests
     [MemberData(nameof(MetadataFiles))]
     public void EveryMetadataFile_PassesItsSchema(string file)
     {
-        var schema = file.Contains("targets", StringComparison.Ordinal) ? s_target : s_entity;
+        var folder = Path.GetFileName(Path.GetDirectoryName(file));
+        var schema = folder switch
+        {
+            "targets" => s_target,
+            "scopes" => s_scope,
+            "values" => s_value,
+            _ => s_entity,
+        };
 
         AssertValid(schema, File.ReadAllText(Path.Combine(s_root, file)), file);
     }
@@ -72,6 +84,36 @@ public sealed class MetadataSchemaTests
         var wrong = Note.Replace(original, mistake, StringComparison.Ordinal);
         Assert.NotEqual(Note, wrong);
         Assert.False(Evaluate(s_entity, wrong).IsValid, $"The schema accepts {mistake}.");
+    }
+
+    [Theory]
+    [InlineData("\"vid\": \"0a0b0c0d0e01\"", "\"vid\": \"0A0B0C0D0E01\"")]
+    [InlineData("\"type\": \"text?\"", "\"type\": \"message?\"")]
+    [InlineData("\"type\": \"list<text>\"", "\"type\": \"list<int32>\"")]
+    [InlineData("\"type\": \"views<RowScope>\"", "\"type\": \"views<rowScope>\"")]
+    [InlineData("\"type\": \"secret\"", "\"type\": \"password\"")]
+    [InlineData("\"code\": 1", "\"code\": \"1\"")]
+    public void WhatTheGeneratorRefusesInAScope_TheSchemaRefusesToo(string original, string mistake)
+    {
+        const string Board = """
+            {
+              "format": 1,
+              "scope": "BoardScope",
+              "vid": "0a0b0c0d0e01",
+              "module": "home/board",
+              "fields": [
+                { "name": "nickname", "type": "text?" },
+                { "name": "tags", "type": "list<text>" },
+                { "name": "rows", "type": "views<RowScope>" }
+              ],
+              "actions": [ { "name": "onSignIn", "code": 1, "params": [ { "name": "p.password", "type": "secret" } ] } ]
+            }
+            """;
+        AssertValid(s_scope, Board, "the board");
+
+        var wrong = Board.Replace(original, mistake, StringComparison.Ordinal);
+        Assert.NotEqual(Board, wrong);
+        Assert.False(Evaluate(s_scope, wrong).IsValid, $"The schema accepts {mistake}.");
     }
 
     private static void AssertValid(JsonSchema schema, string json, string what)

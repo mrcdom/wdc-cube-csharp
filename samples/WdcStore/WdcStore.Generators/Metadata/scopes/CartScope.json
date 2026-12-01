@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "CartScope",
+  "vid": "7eb485e5f843",
+  "module": "home/cart",
+  "fields": [
+    { "name": "lines", "type": "views<CartLineScope>" },
+    { "name": "totalLabel", "type": "text" },
+    { "name": "errorMessage", "type": "message" },
+    { "name": "buying", "type": "boolean" }
+  ],
+  "actions": [
+    { "name": "onBuy", "code": 1 },
+    { "name": "onContinue", "code": 2 }
+  ]
+}

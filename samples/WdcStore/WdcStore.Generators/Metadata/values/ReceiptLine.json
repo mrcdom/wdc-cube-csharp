@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/value.schema.json",
+  "format": 1,
+  "value": "ReceiptLine",
+  "module": "home/receipt",
+  "fields": [
+    { "name": "description", "type": "text" },
+    { "name": "quantity", "type": "int32" },
+    { "name": "valueLabel", "type": "text" }
+  ]
+}

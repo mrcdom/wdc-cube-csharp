@@ -1,4 +1,5 @@
 using Wdc.Cube.Remote.Conformance;
+using Wdc.Generators;
 
 namespace Wdc.Cube.Remote.Server.Tests;
 
@@ -8,13 +9,15 @@ public sealed class ConformanceWireTests
     [Fact]
     public void TheWires_AreInStepWithTheDescription()
     {
-        var layout = ConformanceScopes.Layout();
+        var metadata = ConformanceScopes.Metadata();
         if (Environment.GetEnvironmentVariable("WDC_REGENERATE") == "1")
         {
-            ConformanceScopes.Describe().Write(layout);
+            CodeGenerator.Write(metadata);
         }
 
-        foreach (var file in ConformanceScopes.Describe().Render(layout, File.ReadAllText))
+        var files = CodeGenerator.Render(metadata, File.ReadAllText);
+        Assert.NotEmpty(files);
+        foreach (var file in files)
         {
             Assert.True(File.ReadAllText(file.Path).ReplaceLineEndings("\n") == file.Content,
                 $"{file.Path} is out of date: run these tests with WDC_REGENERATE=1.");

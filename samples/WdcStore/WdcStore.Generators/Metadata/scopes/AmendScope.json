@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "AmendScope",
+  "vid": "9a6e1c4b2d02",
+  "module": "home/admin/amend",
+  "fields": [
+    { "name": "titleLabel", "type": "message" },
+    { "name": "customerLabel", "type": "text" },
+    { "name": "dateLabel", "type": "message" },
+    { "name": "lines", "type": "views<AmendLineScope>" },
+    { "name": "totalLabel", "type": "text" },
+    { "name": "newTotalLabel", "type": "text" },
+    { "name": "reason", "type": "text" },
+    { "name": "history", "type": "list<AmendmentEntry>" },
+    { "name": "canConfirm", "type": "boolean" },
+    { "name": "saving", "type": "boolean" },
+    { "name": "errorMessage", "type": "message" },
+    { "name": "successMessage", "type": "message" }
+  ],
+  "actions": [
+    { "name": "onChangeReason", "code": 1, "params": [ { "name": "p.reason", "type": "text" } ] },
+    { "name": "onConfirm", "code": 2 },
+    { "name": "onBack", "code": 3 }
+  ]
+}

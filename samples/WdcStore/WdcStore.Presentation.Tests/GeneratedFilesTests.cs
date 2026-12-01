@@ -41,8 +41,7 @@ public sealed class GeneratedFilesTests
         // Over what is on disk, so the custom areas are the same: any other difference means the model moved on, or a
         // file was changed by hand outside its custom area (generating would drop that change).
         var metadata = Path.Combine(s_wdcStore, "WdcStore.Generators", "Metadata");
-        var files = CodeGenerator.Render(metadata, path => File.Exists(path) ? File.ReadAllText(path) : null)
-            .Concat(StoreScopes.Describe().Render(StoreScopes.Layout(s_wdcStore), File.ReadAllText)).ToList();
+        var files = CodeGenerator.Render(metadata, path => File.Exists(path) ? File.ReadAllText(path) : null);
 
         Assert.NotEmpty(files);
         foreach (var file in files)

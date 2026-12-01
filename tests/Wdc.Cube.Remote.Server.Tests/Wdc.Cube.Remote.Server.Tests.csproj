@@ -8,6 +8,7 @@
     <ProjectReference Include="../../src/Wdc.Cube.Remote.Server/Wdc.Cube.Remote.Server.csproj" />
     <ProjectReference Include="../../src/Wdc.Cube.Testing/Wdc.Cube.Testing.csproj" />
     <ProjectReference Include="../Wdc.Cube.Remote.Conformance/Wdc.Cube.Remote.Conformance.csproj" />
+    <ProjectReference Include="../../src/Wdc.Generators/Wdc.Generators.csproj" />
     <ProjectReference Include="../../src/Wdc.Cube.Remote.Blazor/Wdc.Cube.Remote.Blazor.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="xunit.v3" />

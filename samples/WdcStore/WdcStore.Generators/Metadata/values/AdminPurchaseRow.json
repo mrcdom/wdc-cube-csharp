@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/value.schema.json",
+  "format": 1,
+  "value": "AdminPurchaseRow",
+  "module": "home/admin",
+  "fields": [
+    { "name": "id", "type": "int64" },
+    { "name": "numberLabel", "type": "message" },
+    { "name": "customerLabel", "type": "text" },
+    { "name": "dateLabel", "type": "message" },
+    { "name": "itemsLabel", "type": "text" },
+    { "name": "totalLabel", "type": "text" },
+    { "name": "corrected", "type": "boolean" }
+  ]
+}

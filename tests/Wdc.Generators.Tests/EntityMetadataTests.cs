@@ -177,7 +177,7 @@ public sealed class EntityMetadataTests
 
     [Theory]
     [InlineData("\"createdAt\", \"type\": \"instant\"", "\"createdAt\", \"type\": \"datetime\"", "fields[0].type is \"datetime\"")]
-    [InlineData("\"createdAt\", \"type\": \"instant\"", "\"CreatedAt\", \"type\": \"instant\"", "a field is named in camel case")]
+    [InlineData("\"createdAt\", \"type\": \"instant\"", "\"CreatedAt\", \"type\": \"instant\"", "is named in camel case, as it travels")]
     [InlineData("\"createdAt\", \"type\": \"instant\"", "\"createdAt\", \"type\": \"enum:Mood\"", "add it to \"enums\" in targets/csharp.json")]
     [InlineData("\"OLDEST_FIRST\"", "\"OldestFirst\"", "an ordering is named as on the wire")]
     [InlineData("\"by\": [\"id\"]", "\"by\": []", "orderings[0].by is missing or empty")]

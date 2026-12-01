@@ -22,13 +22,14 @@ internal sealed class EntityReader(CSharpTarget target)
         var file = JsonFields.Root(source, json);
         MetadataFormat.Check(file);
 
-        var name = TypeName(file, "entity");
-        if (Path.GetFileNameWithoutExtension(path) != name)
+        var name = MetadataNames.TypeName(file, "entity");
+        MetadataNames.CheckFileName(file, path, "entity", name);
+        if (file.OptionalText("module") is null)
         {
-            throw file.Error("entity", $"is {name}, but the file is named {Path.GetFileName(path)}: name it {name}.json.");
+            throw file.Error("module", "is missing.");
         }
 
-        var entity = new EntityDefinition(name, Module(file), file.Text("table"), file.Text("alias"), source);
+        var entity = new EntityDefinition(name, MetadataNames.Module(file), file.Text("table"), file.Text("alias"), source);
         ReadDocs(file.OptionalObject("docs"), entity);
         ReadKey(file.Object("key"), entity);
         foreach (var field in file.Objects("fields"))
@@ -86,7 +87,7 @@ internal sealed class EntityReader(CSharpTarget target)
 
     private void ReadKey(JsonFields key, EntityDefinition entity)
     {
-        var name = MemberName(key, "name");
+        var name = MetadataNames.MemberName(key, "name");
         entity.SetKey(new KeyMember(name, Type(key), key.OptionalText("column") ?? Naming.Snake(name),
             key.Flag("generated", absent: false), Doc(key, "doc")));
         key.Done();
@@ -94,7 +95,7 @@ internal sealed class EntityReader(CSharpTarget target)
 
     private void ReadField(JsonFields field, EntityDefinition entity)
     {
-        var name = MemberName(field, "name");
+        var name = MetadataNames.MemberName(field, "name");
         entity.Members.Add(new ScalarMember(name, Type(field), field.OptionalText("column") ?? Naming.Snake(name),
             field.Flag("defaultProjection", absent: true), Doc(field, "doc")));
         field.Done();
@@ -102,14 +103,14 @@ internal sealed class EntityReader(CSharpTarget target)
 
     private static void ReadReference(JsonFields reference, EntityDefinition entity)
     {
-        entity.Members.Add(new ReferenceMember(MemberName(reference, "name"), TypeName(reference, "to"),
+        entity.Members.Add(new ReferenceMember(MetadataNames.MemberName(reference, "name"), MetadataNames.TypeName(reference, "to"),
             reference.Text("column"), Doc(reference, "doc")));
         reference.Done();
     }
 
     private static void ReadCollection(JsonFields collection, EntityDefinition entity)
     {
-        entity.Members.Add(new CollectionMember(MemberName(collection, "name"), TypeName(collection, "of"),
+        entity.Members.Add(new CollectionMember(MetadataNames.MemberName(collection, "name"), MetadataNames.TypeName(collection, "of"),
             collection.Text("column"), collection.Flag("cascadeDelete", absent: false), Doc(collection, "doc")));
         collection.Done();
     }
@@ -117,7 +118,7 @@ internal sealed class EntityReader(CSharpTarget target)
     // A filter over a field ("on", or the field of its own name), or a custom one, whose condition is written by hand.
     private void ReadFilter(JsonFields filter, EntityDefinition entity)
     {
-        var name = MemberName(filter, "name");
+        var name = MetadataNames.MemberName(filter, "name");
         var match = filter.Text("match") switch
         {
             "equality" => Match.Equality,
@@ -142,7 +143,7 @@ internal sealed class EntityReader(CSharpTarget target)
                 throw filter.Error("type", "is only for a custom filter: a filter over a field has the field's type.");
             }
 
-            var on = filter.OptionalText("on") is not null ? MemberName(filter, "on") : name;
+            var on = filter.OptionalText("on") is not null ? MetadataNames.MemberName(filter, "on") : name;
             entity.Filters.Add(new FilterMember(name, match, on, CustomType: null, doc));
         }
 
@@ -224,34 +225,6 @@ internal sealed class EntityReader(CSharpTarget target)
             _ => throw owner.Error("type", $"is \"{type}\": int32, int64, double, decimal, text, boolean, instant, date, "
                                             + "uuid, bytes, or enum:Name."),
         };
-    }
-
-    private static IReadOnlyList<string> Module(JsonFields file)
-    {
-        var module = file.Text("module");
-        var levels = module.Split('/');
-        if (!levels.All(Naming.IsCamel))
-        {
-            throw file.Error("module", $"is \"{module}\": names in camel case, separated by \"/\" (\"home/products\").");
-        }
-
-        return [.. levels.Select(Naming.Pascal)];
-    }
-
-    private static string TypeName(JsonFields owner, string property)
-    {
-        var name = owner.Text(property);
-        return Naming.IsPascal(name)
-            ? name
-            : throw owner.Error(property, $"is \"{name}\": a type is named in Pascal case, like PurchaseItem.");
-    }
-
-    private static string MemberName(JsonFields owner, string property)
-    {
-        var name = owner.Text(property);
-        return Naming.IsCamel(name)
-            ? Naming.Pascal(name)
-            : throw owner.Error(property, $"is \"{name}\": a field is named in camel case, as it travels, like buyDate.");
     }
 
     private static string? Doc(JsonFields owner, string property)

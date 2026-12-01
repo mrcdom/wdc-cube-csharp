@@ -2,13 +2,20 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/mrcdom/wdc-cube-csharp/main/src/Wdc.Generators/Schema/csharp-target.schema.json",
   "title": "Cube metadata, C# target, format 1",
-  "description": "Where the C# generator writes the code of a metadata folder: targets/csharp.json in that folder. Folders are relative to the metadata folder.",
+  "description": "Where the C# generator writes the code of a metadata folder: targets/csharp.json in that folder. Folders are relative to the metadata folder. Each part is needed only when the folder describes what it is for: domain and persistence for entities, scopes and wires for scopes and values.",
   "type": "object",
-  "required": ["format", "source", "domain", "persistence"],
+  "required": [
+    "format",
+    "source"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "format": { "const": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": 1
+    },
     "source": {
       "type": "string",
       "minLength": 1,
@@ -18,21 +25,75 @@
       "$ref": "#/$defs/place",
       "description": "The entities, criteria, orderings and contracts: a folder and a namespace per module under these."
     },
-    "persistence": { "$ref": "#/$defs/place", "description": "The SQL repositories." },
+    "persistence": {
+      "$ref": "#/$defs/place",
+      "description": "The SQL repositories."
+    },
+    "scopes": {
+      "type": "object",
+      "required": [
+        "namespace"
+      ],
+      "additionalProperties": false,
+      "description": "The namespace of the scopes and values (written by hand); a module adds its levels to it.",
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "wires": {
+      "type": "object",
+      "required": [
+        "directory",
+        "namespace",
+        "catalog"
+      ],
+      "additionalProperties": false,
+      "description": "The folder and namespace of the wires, and the class that lists them all.",
+      "properties": {
+        "directory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalog": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$",
+          "description": "The catalog class: StoreWires."
+        }
+      }
+    },
     "enums": {
       "type": "object",
       "description": "The namespace of each enum a field uses (enum:Name), by the enum's name.",
-      "additionalProperties": { "type": "string", "minLength": 1 }
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "$defs": {
     "place": {
       "type": "object",
-      "required": ["directory", "namespace"],
+      "required": [
+        "directory",
+        "namespace"
+      ],
       "additionalProperties": false,
       "properties": {
-        "directory": { "type": "string", "minLength": 1 },
-        "namespace": { "type": "string", "minLength": 1 }
+        "directory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     }
   }

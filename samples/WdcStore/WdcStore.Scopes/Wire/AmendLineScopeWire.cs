@@ -1,4 +1,4 @@
-// Generated from WdcStore.Generators/StoreScopes.cs: change the description there.
+// Generated from WdcStore.Generators/Metadata/scopes/AmendLineScope.json: change the description there.
 // In this file, only the custom area is kept.
 using Wdc.Cube;
 using Wdc.Cube.Remote;

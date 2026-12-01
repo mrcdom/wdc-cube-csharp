@@ -5,7 +5,7 @@ namespace Wdc.Generators;
 /// when they do not come, unless <see cref="Optional"/>; a message or a value as <see langword="null"/>; a list as
 /// empty.
 /// </summary>
-public sealed class WireType
+internal sealed class WireType
 {
     private WireType(WireKind kind, string typeName, string? @namespace = null, WireType? element = null, bool optional = false)
     {
@@ -67,7 +67,7 @@ public sealed class WireType
         return new WireType(WireKind.Enum, name, @namespace);
     }
 
-    /// <summary>A value with fields of its own (a record), described with <see cref="ScopeModel.Value"/>.</summary>
+    /// <summary>A value with fields of its own (a record), described in its own metadata file.</summary>
     public static WireType Value(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

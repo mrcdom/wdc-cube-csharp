@@ -6,9 +6,12 @@ namespace Wdc.Generators;
 /// </summary>
 internal sealed class EntityFiles(DomainModel model, CSharpTarget target)
 {
+    private readonly CodePlace _domain = target.RequireDomain();
+
     public DomainModel Model => model;
 
-    public CSharpTarget Target => target;
+    /// <summary>The folder and namespace of the SQL repositories.</summary>
+    public CodePlace Persistence { get; } = target.RequirePersistence();
 
     /// <summary>Every file of every entity, with what its custom area holds now (<paramref name="read"/> gives it).</summary>
     public IReadOnlyList<GeneratedFile> Render(Func<string, string?> read)
@@ -22,7 +25,7 @@ internal sealed class EntityFiles(DomainModel model, CSharpTarget target)
             var orderBy = Path.Combine(domain, $"{entity.Name}OrderBy.cs");
             files.Add(new GeneratedFile(orderBy, new OrderByWriter(this).Write(entity))); // an enum: nothing to add by hand
             Add(Path.Combine(domain, $"I{entity.Name}Repository.cs"), kept => new ContractWriter(this).Write(entity, kept));
-            Add(Path.Combine(target.Persistence.Directory, $"{entity.Name}Repository.cs"),
+            Add(Path.Combine(Persistence.Directory, $"{entity.Name}Repository.cs"),
                 kept => new RepositoryWriter(this).Write(entity, kept));
         }
 
@@ -33,7 +36,7 @@ internal sealed class EntityFiles(DomainModel model, CSharpTarget target)
     }
 
     /// <summary>The namespace of the entity's domain files: the module's, under the domain namespace.</summary>
-    public string DomainNamespaceOf(EntityDefinition entity) => string.Join('.', [target.Domain.Namespace, .. entity.Module]);
+    public string DomainNamespaceOf(EntityDefinition entity) => string.Join('.', [_domain.Namespace, .. entity.Module]);
 
     /// <summary>
     /// A file of the entity up to its type: the header, the imports (the generated type's own, then those its custom
@@ -46,5 +49,5 @@ internal sealed class EntityFiles(DomainModel model, CSharpTarget target)
         return code.Doc(entity.Docs.GetValueOrDefault(type));
     }
 
-    private string DomainDirectoryOf(EntityDefinition entity) => Path.Combine([target.Domain.Directory, .. entity.Module]);
+    private string DomainDirectoryOf(EntityDefinition entity) => Path.Combine([_domain.Directory, .. entity.Module]);
 }

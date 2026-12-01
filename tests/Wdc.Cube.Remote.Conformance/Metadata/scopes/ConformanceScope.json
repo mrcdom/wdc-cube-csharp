@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "ConformanceScope",
+  "vid": "c0ffee000001",
+  "fields": [
+    { "name": "count", "type": "int32" },
+    { "name": "rows", "type": "views<ConformanceRowScope>" }
+  ],
+  "actions": [
+    { "name": "onIncrement", "code": 1 },
+    { "name": "onAdd", "code": 2, "params": [ { "name": "p.label", "type": "text" } ] }
+  ]
+}

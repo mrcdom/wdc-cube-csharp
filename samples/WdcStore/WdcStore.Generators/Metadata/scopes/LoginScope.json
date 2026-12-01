@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "LoginScope",
+  "vid": "c677cda52d14",
+  "module": "login",
+  "fields": [
+    { "name": "userName", "type": "text?" },
+    { "name": "errorMessage", "type": "message" },
+    { "name": "loading", "type": "boolean" }
+  ],
+  "actions": [
+    { "name": "onEnter", "code": 1, "params": [ { "name": "p.userName", "type": "text" }, { "name": "p.password", "type": "secret" } ] }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "CartLineScope",
+  "vid": "5d9e3c7a1f42",
+  "module": "home/cart",
+  "fields": [
+    { "name": "productId", "type": "int64" },
+    { "name": "name", "type": "text" },
+    { "name": "priceLabel", "type": "text" },
+    { "name": "quantity", "type": "int32" },
+    { "name": "imageUrl", "type": "text" }
+  ],
+  "actions": [
+    { "name": "onRemove", "code": 1 },
+    { "name": "onChangeQuantity", "code": 2, "params": [ { "name": "p.quantity", "type": "int32" } ] }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "ProductsPanelScope",
+  "vid": "a1b2c3d4e5f6",
+  "module": "home/products",
+  "fields": [
+    { "name": "products", "type": "list<ProductCard>" },
+    { "name": "loading", "type": "boolean" },
+    { "name": "countLabel", "type": "message" }
+  ],
+  "actions": [
+    { "name": "onOpenProduct", "code": 1, "params": [ { "name": "p.productId", "type": "int64" } ] }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "HomeScope",
+  "vid": "473dbdd7a36a",
+  "module": "home",
+  "fields": [
+    { "name": "greeting", "type": "message" },
+    { "name": "cartCount", "type": "int32" },
+    { "name": "content", "type": "view" },
+    { "name": "products", "type": "view<ProductsPanelScope>" },
+    { "name": "purchases", "type": "view<PurchasesPanelScope>" },
+    { "name": "showAdmin", "type": "boolean" }
+  ],
+  "actions": [
+    { "name": "onOpenCart", "code": 1 },
+    { "name": "onOpenAdmin", "code": 2 },
+    { "name": "onExit", "code": 3 },
+    { "name": "onHome", "code": 4 }
+  ]
+}

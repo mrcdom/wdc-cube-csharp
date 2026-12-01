@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../src/Wdc.Generators/Schema/value.schema.json",
+  "format": 1,
+  "value": "Badge",
+  "fields": [
+    { "name": "label", "type": "text" },
+    { "name": "hint", "type": "message" },
+    { "name": "color", "type": "enum:Color" }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../src/Wdc.Generators/Schema/scope.schema.json",
+  "format": 1,
+  "scope": "AdminScope",
+  "vid": "9a6e1c4b2d01",
+  "module": "home/admin",
+  "fields": [
+    { "name": "content", "type": "view" },
+    { "name": "customerFilter", "type": "text" },
+    { "name": "purchases", "type": "list<AdminPurchaseRow>" },
+    { "name": "loading", "type": "boolean" },
+    { "name": "countLabel", "type": "message" },
+    { "name": "pageLabel", "type": "message" },
+    { "name": "hasPrevious", "type": "boolean" },
+    { "name": "hasNext", "type": "boolean" }
+  ],
+  "actions": [
+    { "name": "onFilter", "code": 1, "params": [ { "name": "p.filter", "type": "text" } ] },
+    { "name": "onPrevious", "code": 2 },
+    { "name": "onNext", "code": 3 },
+    { "name": "onOpenPurchase", "code": 4, "params": [ { "name": "p.purchaseId", "type": "int64" } ] },
+    { "name": "onBack", "code": 5 }
+  ]
+}
