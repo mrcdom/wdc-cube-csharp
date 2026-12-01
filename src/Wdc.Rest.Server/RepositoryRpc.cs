@@ -34,13 +34,17 @@ public sealed class RepositoryRpc<TEntity, TCriteria, TKey>
         _repository = repository;
     }
 
+    /// <summary>Where the routes are served (<c>/api/repo/product</c>).</summary>
     public string BasePath { get; }
 
+    /// <summary>Reads the requests and writes the answers.</summary>
     public RepositoryWire<TEntity, TCriteria> Wire { get; }
 
     /// <summary>Whether the write routes are served (the repository must then be an <see cref="IRepository{TEntity,TCriteria,TKey}"/>).</summary>
     public bool Writes { get; set; } = true;
 
+    /// <summary>Maps the repository's routes under <see cref="BasePath"/> (the write routes only when <see cref="Writes"/>).</summary>
+    /// <returns>The route group, to add filters or authorization.</returns>
     public RouteGroupBuilder Map(IEndpointRouteBuilder routes)
     {
         ArgumentNullException.ThrowIfNull(routes);

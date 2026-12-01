@@ -32,12 +32,16 @@ public sealed class EntityMapping<TEntity>
         }
     }
 
+    /// <summary>The fields of the entity.</summary>
     public EntityModel<TEntity> Model { get; }
 
+    /// <summary>The table, unqualified (the database adds the schema).</summary>
     public string Table { get; }
 
+    /// <summary>The start of the aliases this table gets in a statement (<c>p</c> gives <c>p1</c>, <c>p2</c>...).</summary>
     public string AliasPrefix { get; }
 
+    /// <summary>The key's column.</summary>
     public string KeyColumn { get; }
 
     /// <summary>Whether the database generates the key (identity); then an insert never writes it.</summary>
@@ -111,6 +115,10 @@ public sealed class EntityMapping<TEntity>
 /// <summary>Starts a mapping.</summary>
 public static class EntityMapping
 {
+    /// <summary>Starts the mapping of <paramref name="model"/> to <paramref name="table"/>.</summary>
+    /// <param name="model">The fields of the entity.</param>
+    /// <param name="table">The table, unqualified.</param>
+    /// <param name="aliasPrefix">The start of the table's aliases in a statement.</param>
     public static EntityMappingBuilder<TEntity> For<TEntity>(EntityModel<TEntity> model, string table, string aliasPrefix)
         where TEntity : class
     {

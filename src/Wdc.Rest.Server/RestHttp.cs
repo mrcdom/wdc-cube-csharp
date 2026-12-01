@@ -12,6 +12,8 @@ public static class RestHttp
 {
     private const string Json = "application/json; charset=utf-8";
 
+    /// <summary>The request body, up to <see cref="RestServerOptions.MaxBodyBytes"/>.</summary>
+    /// <exception cref="InvalidRequestException">The body is larger than allowed.</exception>
     public static async Task<byte[]> ReadBody(HttpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -63,6 +65,7 @@ public static class RestHttp
         await Write(context, HttpStatusCode.OK, body);
     }
 
+    /// <summary>Writes a JSON answer with <paramref name="status"/>, with the headers the server options add.</summary>
     public static Task Write(HttpContext context, HttpStatusCode status, byte[] body)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -74,6 +77,10 @@ public static class RestHttp
         return context.Response.Body.WriteAsync(body, context.RequestAborted).AsTask();
     }
 
+    /// <summary>
+    /// Writes the answer <see cref="RestServerOptions.Errors"/> gives for <paramref name="error"/>, logging it when it is
+    /// a server failure (5xx). Nothing is written when the answer already started.
+    /// </summary>
     public static Task WriteError(HttpContext context, Exception error)
     {
         ArgumentNullException.ThrowIfNull(context);

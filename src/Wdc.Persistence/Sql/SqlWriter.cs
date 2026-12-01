@@ -12,6 +12,7 @@ public sealed class SqlWriter
     private readonly List<object?> _parameters = [];
     private int _aliases;
 
+    /// <summary>Starts an empty statement for <paramref name="dialect"/>, with tables qualified by <paramref name="schema"/>.</summary>
     public SqlWriter(ISqlDialect dialect, string? schema = null)
     {
         ArgumentNullException.ThrowIfNull(dialect);
@@ -19,23 +20,27 @@ public sealed class SqlWriter
         Schema = schema;
     }
 
+    /// <summary>The database the statement is for.</summary>
     public ISqlDialect Dialect { get; }
 
     /// <summary>The schema tables are qualified with, if any.</summary>
     public string? Schema { get; }
 
+    /// <summary>Appends text as it is.</summary>
     public SqlWriter Append(string text)
     {
         _text.Append(text);
         return this;
     }
 
+    /// <summary>Appends a character as it is.</summary>
     public SqlWriter Append(char ch)
     {
         _text.Append(ch);
         return this;
     }
 
+    /// <summary>Appends a name quoted by the dialect.</summary>
     public SqlWriter Identifier(string name) => Append(Dialect.QuoteIdentifier(name));
 
     /// <summary>A table, qualified with the schema.</summary>
@@ -83,7 +88,9 @@ public sealed class SqlWriter
         return this;
     }
 
+    /// <summary>The text and the parameters written so far.</summary>
     public SqlStatement ToStatement() => new(_text.ToString(), [.. _parameters]);
 
+    /// <summary>The text written so far.</summary>
     public override string ToString() => _text.ToString();
 }

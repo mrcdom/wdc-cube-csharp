@@ -30,6 +30,12 @@ public sealed class RemoteTransactionCoordinator : IAsyncDisposable
     private readonly Lock _admission = new();
     private long _begun, _committed, _rolledBack, _reaped, _rejected;
 
+    /// <summary>Creates the coordinator.</summary>
+    /// <param name="source">Opens the transactions held between requests (the database).</param>
+    /// <param name="options">Limits and timeouts; the defaults when null.</param>
+    /// <param name="time">The clock of the timeouts; the system's when null.</param>
+    /// <param name="logger">Where transactions reaped or refused are logged.</param>
+    /// <param name="meters">Where the open and finished transactions are measured, if anywhere.</param>
     public RemoteTransactionCoordinator(IDetachedTransactionSource source, RemoteTransactionOptions? options = null,
         TimeProvider? time = null, ILogger<RemoteTransactionCoordinator>? logger = null, IMeterFactory? meters = null)
     {
@@ -58,8 +64,10 @@ public sealed class RemoteTransactionCoordinator : IAsyncDisposable
         yield return new(stats.RejectedByLimit, new KeyValuePair<string, object?>("event", "refused"));
     }
 
+    /// <summary>The limits and timeouts in force.</summary>
     public RemoteTransactionOptions Options => _options;
 
+    /// <summary>How many transactions are open now, and how many began, finished, were reaped or refused so far.</summary>
     public RemoteTransactionStats Stats =>
         new(_open.Count, Interlocked.Read(ref _begun), Interlocked.Read(ref _committed), Interlocked.Read(ref _rolledBack),
             Interlocked.Read(ref _reaped), Interlocked.Read(ref _rejected));
@@ -153,6 +161,7 @@ public sealed class RemoteTransactionCoordinator : IAsyncDisposable
     public Task<RemoteTransactionStatus> Rollback(string id, string? owner, CancellationToken cancellationToken = default) =>
         Finish(id, owner, commit: false, cancellationToken);
 
+    /// <summary>Where the transaction <paramref name="id"/> of <paramref name="owner"/> is; another owner's is unknown.</summary>
     public RemoteTransactionStatus Status(string id, string? owner)
     {
         if (_open.TryGetValue(id, out var entry))
@@ -215,6 +224,7 @@ public sealed class RemoteTransactionCoordinator : IAsyncDisposable
         }
     }
 
+    /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
         foreach (var entry in _open.Values)

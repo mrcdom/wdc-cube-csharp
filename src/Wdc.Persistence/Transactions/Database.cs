@@ -44,8 +44,10 @@ public sealed class Database : ITransactionService, IDetachedTransactionSource
         _logger = logger ?? NullLogger.Instance;
     }
 
+    /// <summary>The database's dialect.</summary>
     public ISqlDialect Dialect { get; }
 
+    /// <summary>The schema tables are qualified with; null for the connection's default.</summary>
     public string? Schema { get; }
 
     /// <summary>Whether the caller runs inside a transaction of this database.</summary>
@@ -56,6 +58,7 @@ public sealed class Database : ITransactionService, IDetachedTransactionSource
 
     // :: ITransactionService
 
+    /// <inheritdoc/>
     public Task<T> Execute<T>(Propagation propagation, Func<ITransactionContext, Task<T>> work,
         CancellationToken cancellationToken = default)
     {
@@ -77,6 +80,7 @@ public sealed class Database : ITransactionService, IDetachedTransactionSource
         };
     }
 
+    /// <inheritdoc/>
     public Task AfterCommit(Func<Task> task)
     {
         ArgumentNullException.ThrowIfNull(task);
@@ -103,6 +107,7 @@ public sealed class Database : ITransactionService, IDetachedTransactionSource
 
     // :: Detached transactions
 
+    /// <inheritdoc/>
     public async Task<IDetachedTransaction> BeginDetached(CancellationToken cancellationToken = default)
     {
         var (connection, transaction) = await Open(cancellationToken).ConfigureAwait(false);

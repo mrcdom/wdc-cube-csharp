@@ -8,8 +8,10 @@ namespace Wdc.Persistence;
 /// </summary>
 public interface ISqlDialect
 {
+    /// <summary>The database's name, for messages.</summary>
     string Name { get; }
 
+    /// <summary>A table, column or alias name quoted as the database expects.</summary>
     string QuoteIdentifier(string name);
 
     /// <summary>A JSON object (as the dialect's JSON value) with these entries; null scalars become JSON null.</summary>
@@ -29,6 +31,7 @@ public interface ISqlDialect
     /// <summary>A JSON object built from foreign-key columns (a reference asked only for its key), null when the key is null.</summary>
     void WriteKeyObject(SqlWriter writer, string key, Action<SqlWriter> column, IValueKind kind);
 
+    /// <summary>A boolean literal, or the condition that stands for it where the database has no boolean.</summary>
     void WriteBoolean(SqlWriter writer, bool value);
 
     /// <summary>LIKE with <c>\</c> as escape.</summary>

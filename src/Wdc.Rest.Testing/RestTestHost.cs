@@ -15,8 +15,10 @@ public sealed class RestTestHost : IAsyncDisposable
 {
     private RestTestHost(WebApplication app) => App = app;
 
+    /// <summary>The application running in the host.</summary>
     public WebApplication App { get; }
 
+    /// <summary>The application's services.</summary>
     public IServiceProvider Services => App.Services;
 
     /// <summary>
@@ -80,6 +82,7 @@ public sealed class RestTestHost : IAsyncDisposable
         return new RestTestResponse(response.StatusCode, body, all);
     }
 
+    /// <inheritdoc/>
     public ValueTask DisposeAsync() => App.DisposeAsync();
 
     private static void Copy(HttpHeaders from, Dictionary<string, string> to)

@@ -7,6 +7,7 @@ namespace Wdc.Rest;
 /// <summary>Small helpers over <see cref="Utf8JsonWriter"/> and <see cref="Utf8JsonReader"/>.</summary>
 public static class RestJson
 {
+    /// <summary>The UTF-8 bytes of what <paramref name="write"/> writes.</summary>
     public static byte[] Write(Action<Utf8JsonWriter> write)
     {
         ArgumentNullException.ThrowIfNull(write);
@@ -48,6 +49,8 @@ public static class RestJson
         }
     }
 
+    /// <summary>The number at the reader, the value of the property <paramref name="name"/>.</summary>
+    /// <exception cref="InvalidRequestException">The value is not a 32-bit integer.</exception>
     public static int ReadInt(ref Utf8JsonReader reader, string name) =>
         reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var value)
             ? value

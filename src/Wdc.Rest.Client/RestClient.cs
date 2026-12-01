@@ -22,6 +22,7 @@ public sealed class RestClient
         _options = options ?? new RestClientOptions();
     }
 
+    /// <summary>Identifies this client instance to the server (<see cref="RestNames.ClientHeader"/>).</summary>
     public string ClientId => _options.ClientId;
 
     /// <summary>The remote transaction of the calling flow (follows <c>await</c>, like the local one).</summary>
@@ -29,6 +30,7 @@ public sealed class RestClient
 
     internal string? CurrentTransactionId => Ambient.Value is { Active: true } state ? state.Id : null;
 
+    /// <summary>A POST in the calling flow's remote transaction, if any; an error status throws (404 as <see cref="KeyNotFoundException"/>).</summary>
     public async Task<byte[]> Post(string path, byte[] body, CancellationToken cancellationToken = default) =>
         (await Send(HttpMethod.Post, path, body, nullOnNotFound: false, CurrentTransactionId, cancellationToken).ConfigureAwait(false))!;
 

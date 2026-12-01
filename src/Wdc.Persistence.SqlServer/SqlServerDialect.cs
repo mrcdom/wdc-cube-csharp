@@ -11,16 +11,20 @@ namespace Wdc.Persistence.SqlServer;
 /// <remarks>Store instants in <c>datetimeoffset</c>; bytes travel as Base64 (<c>BASE64_ENCODE</c>).</remarks>
 public sealed class SqlServerDialect : ISqlDialect
 {
+    /// <summary>The dialect; it holds no state.</summary>
     public static SqlServerDialect Instance { get; } = new();
 
+    /// <inheritdoc/>
     public string Name => "SQL Server";
 
+    /// <inheritdoc/>
     public string QuoteIdentifier(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
         return "[" + name.Replace("]", "]]", StringComparison.Ordinal) + "]";
     }
 
+    /// <inheritdoc/>
     public void WriteJsonObject(SqlWriter writer, IReadOnlyList<JsonEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -51,6 +55,7 @@ public sealed class SqlServerDialect : ISqlDialect
 
     // SQL Server refuses a subquery inside an aggregate's argument, and a row's JSON may hold subqueries (its
     // references). So each row's JSON is built in a derived table, with its sort keys, and aggregated outside.
+    /// <inheritdoc/>
     public void WriteJsonArraySubquery(SqlWriter writer, Action<SqlWriter> element,
         IReadOnlyList<(Action<SqlWriter> Expression, bool Descending)> orderBy, Action<SqlWriter> fromWhere)
     {
@@ -84,6 +89,7 @@ public sealed class SqlServerDialect : ISqlDialect
         writer.Append(") ").Identifier(rows).Append(')');
     }
 
+    /// <inheritdoc/>
     public void WriteJsonAsText(SqlWriter writer, Action<SqlWriter> json)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -91,6 +97,7 @@ public sealed class SqlServerDialect : ISqlDialect
         json(writer); // JSON_OBJECT already returns text
     }
 
+    /// <inheritdoc/>
     public void WriteKeyObject(SqlWriter writer, string key, Action<SqlWriter> column, IValueKind kind)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -102,12 +109,14 @@ public sealed class SqlServerDialect : ISqlDialect
         writer.Append(") END");
     }
 
+    /// <inheritdoc/>
     public void WriteBoolean(SqlWriter writer, bool value)
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.Append(value ? "1 = 1" : "1 = 0");
     }
 
+    /// <inheritdoc/>
     public void WriteLike(SqlWriter writer, ISqlFragment expr, string pattern, bool ignoreCase)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -126,6 +135,7 @@ public sealed class SqlServerDialect : ISqlDialect
         }
     }
 
+    /// <inheritdoc/>
     public void WriteSlice(SqlWriter writer, int? limit, int? offset)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -136,12 +146,14 @@ public sealed class SqlServerDialect : ISqlDialect
         }
     }
 
+    /// <inheritdoc/>
     public void WriteDeleteFrom(SqlWriter writer, string table, string alias)
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.Append("DELETE ").Identifier(alias).Append(" FROM ").Table(table).Append(" AS ").Identifier(alias);
     }
 
+    /// <inheritdoc/>
     public void WriteInsertReturningKey(SqlWriter writer, string table, IReadOnlyList<(string Column, object? Value)> values,
         string keyColumn)
     {

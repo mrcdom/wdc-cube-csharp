@@ -25,6 +25,9 @@ public sealed class RepositoryWire<TEntity, TCriteria>
     private const string ProjectionName = "projection";
     private const string EntityName = "entity";
 
+    /// <summary>Creates the wire of the entity <paramref name="model"/> describes.</summary>
+    /// <param name="model">The fields of the entity; it must declare a key.</param>
+    /// <param name="newCriteria">Creates an empty criteria of the entity, to read queries.</param>
     public RepositoryWire(EntityModel<TEntity> model, Func<TCriteria> newCriteria)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -38,14 +41,18 @@ public sealed class RepositoryWire<TEntity, TCriteria>
         NewCriteria = newCriteria;
     }
 
+    /// <summary>Reads and writes the entity.</summary>
     public JsonEntityCodec<TEntity> Codec { get; }
 
+    /// <summary>The fields of the entity.</summary>
     public EntityModel<TEntity> Model => Codec.Model;
 
+    /// <summary>Creates an empty criteria of the entity.</summary>
     public Func<TCriteria> NewCriteria { get; }
 
     // :: Queries
 
+    /// <summary>The body of a query: the criteria, its ordering and projection, and the slice.</summary>
     public byte[] WriteQuery(TCriteria criteria, Slice slice = default)
     {
         ArgumentNullException.ThrowIfNull(criteria);
@@ -67,6 +74,8 @@ public sealed class RepositoryWire<TEntity, TCriteria>
         });
     }
 
+    /// <summary>Reads the body of a query into a new criteria and its slice.</summary>
+    /// <exception cref="InvalidRequestException">A value or an ordering the criteria cannot take.</exception>
     public (TCriteria Criteria, Slice Slice) ReadQuery(ReadOnlySpan<byte> body)
     {
         var criteria = NewCriteria();
@@ -106,6 +115,7 @@ public sealed class RepositoryWire<TEntity, TCriteria>
 
     // :: Fetch by id
 
+    /// <summary>The body of <c>fetch-by-id</c>.</summary>
     public byte[] WriteFetchById(object key, TEntity? projection)
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -162,6 +172,7 @@ public sealed class RepositoryWire<TEntity, TCriteria>
 
     // :: Insert
 
+    /// <summary>The body of <c>insert</c>.</summary>
     public byte[] WriteInsert(TEntity bean, TEntity? projection) => RestJson.Write(w =>
     {
         w.WriteStartObject();
@@ -207,6 +218,7 @@ public sealed class RepositoryWire<TEntity, TCriteria>
         return (entity!, projection);
     }
 
+    /// <summary>The answer to <c>insert</c>: whether it inserted, the key and the stored entity.</summary>
     public byte[] WriteInsertResult(bool success, TEntity bean) => RestJson.Write(w =>
     {
         w.WriteStartObject();
@@ -271,6 +283,7 @@ public sealed class RepositoryWire<TEntity, TCriteria>
 
     // :: Results
 
+    /// <summary>The answer <c>{"success":…}</c>.</summary>
     public static byte[] WriteSuccess(bool success) => RestJson.Write(w =>
     {
         w.WriteStartObject();
@@ -278,8 +291,10 @@ public sealed class RepositoryWire<TEntity, TCriteria>
         w.WriteEndObject();
     });
 
+    /// <summary>Reads the answer <c>{"success":…}</c>.</summary>
     public static bool ReadSuccess(ReadOnlySpan<byte> body) => ReadScalar(body, "success", (ref Utf8JsonReader r) => r.TokenType == JsonTokenType.True);
 
+    /// <summary>The answer <c>{"count":N}</c>.</summary>
     public static byte[] WriteCount(int count) => RestJson.Write(w =>
     {
         w.WriteStartObject();
@@ -287,6 +302,7 @@ public sealed class RepositoryWire<TEntity, TCriteria>
         w.WriteEndObject();
     });
 
+    /// <summary>Reads the answer <c>{"count":N}</c>.</summary>
     public static int ReadCount(ReadOnlySpan<byte> body) => ReadScalar(body, "count", (ref Utf8JsonReader r) => r.GetInt32());
 
     /// <summary>The answer to a fetch: the fields <paramref name="projection"/> marks, and the key at every level, as a local fetch returns them.</summary>
@@ -303,6 +319,7 @@ public sealed class RepositoryWire<TEntity, TCriteria>
         w.WriteEndObject();
     });
 
+    /// <summary>Reads the answer of <c>fetch</c> or <c>fetch-page</c>; without a total, the total is the item count.</summary>
     public (IReadOnlyList<TEntity> Items, int TotalItems) ReadItems(ReadOnlySpan<byte> body)
     {
         var items = new List<TEntity>();
@@ -334,6 +351,7 @@ public sealed class RepositoryWire<TEntity, TCriteria>
     /// <summary>The answer to a fetch by key: the fields <paramref name="projection"/> marks, and the key at every level.</summary>
     public byte[] WriteEntity(TEntity entity, TEntity? projection) => RestJson.Write(w => Codec.Write(w, entity, Keyed(projection)));
 
+    /// <summary>Reads an entity answered alone (<c>fetch-by-id</c>).</summary>
     public TEntity ReadEntity(ReadOnlySpan<byte> body)
     {
         var reader = RestJson.Start(body);
