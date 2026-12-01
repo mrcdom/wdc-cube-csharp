@@ -14,6 +14,8 @@ namespace Wdc.Rest.Server;
 /// </summary>
 public static class RemoteTransactionRoutes
 {
+    /// <summary>Maps the routes under <paramref name="basePath"/>.</summary>
+    /// <returns>The route group, to add filters or authorization.</returns>
     public static RouteGroupBuilder MapRemoteTransactions(this IEndpointRouteBuilder routes, string basePath = RestNames.TransactionBase)
     {
         ArgumentNullException.ThrowIfNull(routes);

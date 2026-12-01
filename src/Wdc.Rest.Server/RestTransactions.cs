@@ -15,6 +15,10 @@ namespace Wdc.Rest.Server;
 /// </summary>
 public static class RestTransactions
 {
+    /// <summary>Runs <paramref name="work"/> in the transaction the request belongs to.</summary>
+    /// <param name="context">The request.</param>
+    /// <param name="write">Whether the work writes.</param>
+    /// <param name="work">What the request does.</param>
     public static async Task<T> Run<T>(HttpContext context, bool write, Func<Task<T>> work)
     {
         ArgumentNullException.ThrowIfNull(context);

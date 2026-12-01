@@ -16,16 +16,20 @@ public sealed class PostgreSqlDialect : ISqlDialect
 {
     private const int PairsPerBlock = 50;
 
+    /// <summary>The dialect; it holds no state.</summary>
     public static PostgreSqlDialect Instance { get; } = new();
 
+    /// <inheritdoc/>
     public string Name => "PostgreSQL";
 
+    /// <inheritdoc/>
     public string QuoteIdentifier(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
         return "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
     }
 
+    /// <inheritdoc/>
     public void WriteJsonObject(SqlWriter writer, IReadOnlyList<JsonEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -60,6 +64,7 @@ public sealed class PostgreSqlDialect : ISqlDialect
     }
 
     // PostgreSQL accepts subqueries inside the aggregate: order it in place.
+    /// <inheritdoc/>
     public void WriteJsonArraySubquery(SqlWriter writer, Action<SqlWriter> element,
         IReadOnlyList<(Action<SqlWriter> Expression, bool Descending)> orderBy, Action<SqlWriter> fromWhere)
     {
@@ -83,6 +88,7 @@ public sealed class PostgreSqlDialect : ISqlDialect
         writer.Append(')');
     }
 
+    /// <inheritdoc/>
     public void WriteJsonAsText(SqlWriter writer, Action<SqlWriter> json)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -92,6 +98,7 @@ public sealed class PostgreSqlDialect : ISqlDialect
         writer.Append(")::text");
     }
 
+    /// <inheritdoc/>
     public void WriteKeyObject(SqlWriter writer, string key, Action<SqlWriter> column, IValueKind kind)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -103,12 +110,14 @@ public sealed class PostgreSqlDialect : ISqlDialect
         writer.Append(") END");
     }
 
+    /// <inheritdoc/>
     public void WriteBoolean(SqlWriter writer, bool value)
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.Append(value ? "TRUE" : "FALSE");
     }
 
+    /// <inheritdoc/>
     public void WriteLike(SqlWriter writer, ISqlFragment expr, string pattern, bool ignoreCase)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -117,6 +126,7 @@ public sealed class PostgreSqlDialect : ISqlDialect
         writer.Append(ignoreCase ? " ILIKE " : " LIKE ").Parameter(pattern).Append(" ESCAPE '\\'");
     }
 
+    /// <inheritdoc/>
     public void WriteSlice(SqlWriter writer, int? limit, int? offset)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -131,12 +141,14 @@ public sealed class PostgreSqlDialect : ISqlDialect
         }
     }
 
+    /// <inheritdoc/>
     public void WriteDeleteFrom(SqlWriter writer, string table, string alias)
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.Append("DELETE FROM ").Table(table).Append(" AS ").Identifier(alias);
     }
 
+    /// <inheritdoc/>
     public void WriteInsertReturningKey(SqlWriter writer, string table, IReadOnlyList<(string Column, object? Value)> values,
         string keyColumn)
     {

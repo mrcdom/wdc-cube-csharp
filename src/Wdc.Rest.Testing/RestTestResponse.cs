@@ -6,6 +6,7 @@ namespace Wdc.Rest.Testing;
 /// <summary>The answer to a raw request of <see cref="RestTestHost"/>.</summary>
 public sealed class RestTestResponse(HttpStatusCode status, byte[] body, IReadOnlyDictionary<string, string> headers)
 {
+    /// <summary>The status code.</summary>
     public HttpStatusCode Status => status;
 
     /// <summary>The body as sent (the test host does not decompress it).</summary>

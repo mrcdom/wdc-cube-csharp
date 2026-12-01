@@ -91,6 +91,8 @@ public sealed class EntityMappingBuilder<TEntity>
         return this;
     }
 
+    /// <summary>The mapping declared so far.</summary>
+    /// <exception cref="InvalidOperationException">The key was not mapped.</exception>
     public EntityMapping<TEntity> Build() =>
         new(_model, _table, _alias, _keyColumn ?? throw new InvalidOperationException($"Map the key of {_model.Name}."),
             _keyGenerated, [.. _bindings], _conditions, _ordering);

@@ -5,14 +5,19 @@ namespace Wdc.Persistence;
 /// <summary>Building blocks of WHERE clauses. Values are converted to their database form by the caller.</summary>
 public static class Sql
 {
+    /// <summary><c>alias.column</c>, both quoted.</summary>
     public static ISqlFragment Column(string alias, string column) => new Fragment(w => w.Column(alias, column));
 
+    /// <summary>Whatever <paramref name="render"/> writes.</summary>
     public static ISqlFragment Raw(Action<SqlWriter> render) => new Fragment(render);
 
+    /// <summary>A condition always true.</summary>
     public static ISqlFragment True { get; } = new Fragment(w => w.Dialect.WriteBoolean(w, true));
 
+    /// <summary>A condition always false.</summary>
     public static ISqlFragment False { get; } = new Fragment(w => w.Dialect.WriteBoolean(w, false));
 
+    /// <summary><paramref name="left"/> compared to a parameter with <paramref name="op"/> (<c>=</c>, <c>&lt;&gt;</c>, <c>&gt;=</c>...).</summary>
     public static ISqlFragment Compare(ISqlFragment left, string op, object? value) =>
         new Fragment(w =>
         {
@@ -20,6 +25,7 @@ public static class Sql
             w.Append(' ').Append(op).Append(' ').Parameter(value);
         });
 
+    /// <summary>Two expressions equal (a join condition).</summary>
     public static ISqlFragment Equal(ISqlFragment left, ISqlFragment right) =>
         new Fragment(w =>
         {
@@ -28,18 +34,21 @@ public static class Sql
             right.Render(w);
         });
 
+    /// <summary>The expression is NULL.</summary>
     public static ISqlFragment IsNull(ISqlFragment expr) => new Fragment(w =>
     {
         expr.Render(w);
         w.Append(" IS NULL");
     });
 
+    /// <summary>The expression is not NULL.</summary>
     public static ISqlFragment IsNotNull(ISqlFragment expr) => new Fragment(w =>
     {
         expr.Render(w);
         w.Append(" IS NOT NULL");
     });
 
+    /// <summary>The expression between two parameters, inclusive.</summary>
     public static ISqlFragment Between(ISqlFragment expr, object? start, object? end) => new Fragment(w =>
     {
         expr.Render(w);
@@ -68,6 +77,7 @@ public static class Sql
     public static ISqlFragment Like(ISqlFragment expr, string pattern, bool ignoreCase) =>
         new Fragment(w => w.Dialect.WriteLike(w, expr, pattern, ignoreCase));
 
+    /// <summary>EXISTS over the subquery <paramref name="subquery"/> writes.</summary>
     public static ISqlFragment Exists(Action<SqlWriter> subquery) => new Fragment(w =>
     {
         w.Append("EXISTS (");
@@ -75,6 +85,7 @@ public static class Sql
         w.Append(')');
     });
 
+    /// <summary>The negation of <paramref name="condition"/>.</summary>
     public static ISqlFragment Not(ISqlFragment condition) => new Fragment(w =>
     {
         w.Append("NOT (");

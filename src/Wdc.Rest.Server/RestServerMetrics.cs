@@ -10,5 +10,6 @@ namespace Wdc.Rest.Server;
 /// </summary>
 public static class RestServerMetrics
 {
+    /// <summary>The name of the meter, to subscribe to it.</summary>
     public const string MeterName = "Wdc.Rest.Server";
 }

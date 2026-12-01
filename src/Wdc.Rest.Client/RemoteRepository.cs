@@ -24,22 +24,29 @@ public class RemoteRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, T
         Wire = new RepositoryWire<TEntity, TCriteria>(model, newCriteria);
     }
 
+    /// <summary>The transport.</summary>
     protected RestClient Client { get; }
 
+    /// <summary>Where the routes live, without a trailing slash.</summary>
     protected string BasePath { get; }
 
+    /// <summary>Writes the requests and reads the answers.</summary>
     protected RepositoryWire<TEntity, TCriteria> Wire { get; }
 
+    /// <summary>The fields of the entity.</summary>
     protected EntityModel<TEntity> Model => Wire.Model;
 
+    /// <inheritdoc/>
     public virtual TEntity OwnFieldsProjection() => Model.OwnFieldsProjection();
 
     // :: Reads
 
+    /// <inheritdoc/>
     public virtual async Task<int> Count(TCriteria criteria, CancellationToken cancellationToken = default) =>
         RepositoryWire<TEntity, TCriteria>.ReadCount(
             await Client.Post(Route(RestNames.Count), Wire.WriteQuery(criteria), cancellationToken).ConfigureAwait(false));
 
+    /// <inheritdoc/>
     public virtual async Task<IReadOnlyList<TEntity>> Fetch(TCriteria criteria, int offset = 0, int limit = 0,
         CancellationToken cancellationToken = default)
     {
@@ -50,6 +57,7 @@ public class RemoteRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, T
         return Wire.ReadItems(body).Items;
     }
 
+    /// <inheritdoc/>
     public virtual async Task<Page<TEntity>> FetchPage(TCriteria criteria, int page, int pageSize,
         CancellationToken cancellationToken = default)
     {
@@ -61,6 +69,7 @@ public class RemoteRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, T
         return Page<TEntity>.Of(items, page, pageSize, total);
     }
 
+    /// <inheritdoc/>
     public virtual async Task<TEntity?> FetchById(TKey id, TEntity? projection = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -71,6 +80,7 @@ public class RemoteRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, T
 
     // :: Writes
 
+    /// <inheritdoc/>
     public virtual async Task<bool> Insert(TEntity bean, TEntity? projection = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(bean);
@@ -100,6 +110,7 @@ public class RemoteRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, T
         return true;
     }
 
+    /// <inheritdoc/>
     public virtual async Task<bool> Update(TEntity newBean, TEntity? oldBean = null, TEntity? projection = null,
         CancellationToken cancellationToken = default)
     {
@@ -139,6 +150,7 @@ public class RemoteRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, T
         return RepositoryWire<TEntity, TCriteria>.ReadSuccess(body);
     }
 
+    /// <inheritdoc/>
     public virtual async Task<int> Delete(TCriteria criteria, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(criteria);
@@ -151,5 +163,6 @@ public class RemoteRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, T
             await Client.Post(Route(RestNames.Delete), Wire.WriteQuery(criteria), cancellationToken).ConfigureAwait(false));
     }
 
+    /// <summary>The path of the route <paramref name="operation"/> under <see cref="BasePath"/>.</summary>
     protected string Route(string operation) => $"{BasePath}/{operation}";
 }

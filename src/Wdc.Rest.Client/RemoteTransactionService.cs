@@ -52,6 +52,7 @@ public sealed class RemoteTransactionService : ITransactionService
     /// <summary>Whether the calling flow is inside a remote transaction.</summary>
     public bool InTransaction => _client.Ambient.Value is { Active: true };
 
+    /// <inheritdoc/>
     public Task<T> Execute<T>(Propagation propagation, Func<ITransactionContext, Task<T>> work,
         CancellationToken cancellationToken = default)
     {
@@ -73,6 +74,7 @@ public sealed class RemoteTransactionService : ITransactionService
         };
     }
 
+    /// <inheritdoc/>
     public Task AfterCommit(Func<Task> task)
     {
         ArgumentNullException.ThrowIfNull(task);

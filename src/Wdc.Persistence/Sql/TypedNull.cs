@@ -8,6 +8,7 @@ namespace Wdc.Persistence;
 /// </summary>
 public sealed record TypedNull(Type ClrType)
 {
+    /// <summary>The null of a column of <paramref name="kind"/>.</summary>
     public static object Of(IValueKind kind)
     {
         ArgumentNullException.ThrowIfNull(kind);

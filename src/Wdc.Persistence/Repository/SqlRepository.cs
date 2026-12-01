@@ -22,6 +22,7 @@ public class SqlRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, TCri
 {
     private const string Alias = "a";
 
+    /// <summary>Creates the repository and registers it on <paramref name="database"/>, for the cascades of other entities.</summary>
     public SqlRepository(Database database, EntityMapping<TEntity> mapping)
     {
         ArgumentNullException.ThrowIfNull(database);
@@ -32,18 +33,24 @@ public class SqlRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, TCri
         database.Register(mapping, this); // the repository a cascade writes this entity through
     }
 
+    /// <summary>The database the repository reads and writes.</summary>
     protected Database Database { get; }
 
+    /// <summary>How the entity maps to its table.</summary>
     protected EntityMapping<TEntity> TableMapping { get; }
 
+    /// <summary>Reads the JSON rows the statements return.</summary>
     protected JsonEntityCodec<TEntity> Codec { get; }
 
+    /// <summary>The fields of the entity.</summary>
     protected EntityModel<TEntity> Model => TableMapping.Model;
 
+    /// <inheritdoc/>
     public virtual TEntity OwnFieldsProjection() => Model.OwnFieldsProjection();
 
     // :: Reads
 
+    /// <inheritdoc/>
     public virtual Task<int> Count(TCriteria criteria, CancellationToken cancellationToken = default)
     {
         var w = Database.NewWriter();
@@ -58,6 +65,7 @@ public class SqlRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, TCri
         }, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public virtual Task<IReadOnlyList<TEntity>> Fetch(TCriteria criteria, int offset = 0, int limit = 0,
         CancellationToken cancellationToken = default)
     {
@@ -68,6 +76,7 @@ public class SqlRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, TCri
             offset == 0 ? null : offset, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public virtual async Task<Page<TEntity>> FetchPage(TCriteria criteria, int page, int pageSize,
         CancellationToken cancellationToken = default)
     {
@@ -78,6 +87,7 @@ public class SqlRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, TCri
         return Page<TEntity>.Of(items, page, pageSize, total);
     }
 
+    /// <inheritdoc/>
     public virtual async Task<TEntity?> FetchById(TKey id, TEntity? projection = null, CancellationToken cancellationToken = default)
     {
         var key = Model.Key!.ScalarKind!.ToDatabaseObject(id);
@@ -120,6 +130,7 @@ public class SqlRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, TCri
 
     // :: Writes
 
+    /// <inheritdoc/>
     public virtual Task<bool> Insert(TEntity bean, TEntity? projection = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(bean);
@@ -198,6 +209,7 @@ public class SqlRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, TCri
         }, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public virtual Task<bool> Update(TEntity newBean, TEntity? oldBean = null, TEntity? projection = null,
         CancellationToken cancellationToken = default)
     {
@@ -268,6 +280,7 @@ public class SqlRepository<TEntity, TCriteria, TKey> : IRepository<TEntity, TCri
         }, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public virtual Task<int> Delete(TCriteria criteria, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(criteria);
